@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import AxeBuilder from '@axe-core/playwright';
+import Ajv from 'ajv';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
+const jsonSchema = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'docs', 'schema-conciliacion-v1.json'), 'utf8'),
+);
 const FIXTURES_XML = path.join(ROOT, 'fixtures', 'xml');
 
 function fixtureFile(...parts: string[]): string {
@@ -511,6 +515,8 @@ test('exportación JSON: descarga resultados locales íntegros, deterministas y 
   expect(data.alerts).toHaveLength(24);
   expect(data.fileErrors).toHaveLength(6);
   expect(data.orphans).toHaveLength(1);
+  const validateJson = new Ajv({ allErrors: true, strict: false }).compile(jsonSchema);
+  expect(validateJson(data), JSON.stringify(validateJson.errors)).toBe(true);
 
   // Segunda descarga: mismo contenido (determinista)
   const [download2] = await Promise.all([

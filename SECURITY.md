@@ -92,7 +92,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 - `npm audit` → **0 vulnerabilidades** (ronda 7), tras:
   - `fast-xml-parser` 5.12.2 (corrige avisos de DoS),
   - `vite` 8.4.6, `vitest` 5.1.2, `@vitest/coverage-v8` 5.1.2, `typescript` 7.1.2,
-    `@types/node` 26.6.12, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1,
+    `@types/node` 26.6.12, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `ajv` (validador JSON Schema en pruebas),
   - `overrides` para `unzipper` 0.12.5 y `uuid` 11.1.1 (dependencias transitivas de
     `exceljs` 4.4.0; corrigen Zip Slip y falta de comprobación de límites en `uuid`).
     `exceljs` está ahora solo en `devDependencies` como lector independiente de los
@@ -134,7 +134,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 197 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, ZIP, fuzz y propiedades
+npm test                   # 199 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, ZIP, fuzz y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```

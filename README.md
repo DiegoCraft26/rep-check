@@ -125,6 +125,7 @@ src/engine/
   alertSort.ts      Ordenamiento estable de alertas (regla, código, severidad, archivo)
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   exportJson.ts     Exportación JSON determinista del resultado (schema v1)
+docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
   xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor
@@ -197,6 +198,13 @@ Libro `.xlsx` con exactamente 3 hojas:
    total MXN, seguida del detalle de cada `DoctoRelacionado`.
 3. **Alertas** — una fila por alerta (regla, código, severidad, archivo, UUID/facturas,
    mensaje) y total de alertas.
+
+### Contrato JSON
+
+El archivo que descarga **Exportar JSON** sigue el contrato
+[`docs/schema-conciliacion-v1.json`](docs/schema-conciliacion-v1.json) (JSON Schema
+draft-07, schema `rep-check/conciliacion/v1`). Se valida con Ajv en las pruebas
+unitarias y en la e2e de exportación JSON.
 
 Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=`, `+`,
 `-`, `@`, tabulador o CR se neutralizan anteponiendo un apóstrofo para evitar inyección

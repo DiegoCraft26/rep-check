@@ -50,3 +50,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:41 | 29 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Columna Alertas REP visible en Pagos + contadores aria-live; 18/18 e2e |
 | 2026-12-30 12:45 | 30 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Clon limpio verificado (npm ci, 193/193, build, 18/18 e2e, verify OK); INFORME-FINAL actualizado |
 | 2026-12-30 12:48 | 31 | 9-segunda-pasada | 197/197 | 8/8 | sí | sí | Ordenamiento de Alertas (aria-sort) + fix determinismo demo ZIP; 18/18 e2e; cobertura 98.36%/99.11% |
+| 2026-12-30 12:52 | 32 | 9-segunda-pasada | 199/199 | 8/8 | sí | sí | Contrato JSON Schema v1 validado con Ajv en unitarias/e2e; 18/18 e2e; audit 0 |

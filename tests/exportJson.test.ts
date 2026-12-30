@@ -1,10 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import Ajv from 'ajv';
 import { Decimal } from 'decimal.js';
 import { buildJsonExport, JSON_SCHEMA } from '../src/engine/exportJson';
 import { processXmlFiles } from '../src/engine/reconcile';
-import { readAllFixtureXml, readCaseInputs } from './helpers';
+import { ROOT, readAllFixtureXml, readCaseInputs } from './helpers';
 
 const allResult = processXmlFiles(readAllFixtureXml());
+const schema = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'docs', 'schema-conciliacion-v1.json'), 'utf-8'),
+);
+const ajv = new Ajv({ allErrors: true, strict: false });
+const validate = ajv.compile(schema);
 
 describe('exportación JSON de resultados', () => {
   it('incluye schema, versión de reglas, resumen y colecciones completas', () => {
@@ -67,5 +75,24 @@ describe('exportación JSON de resultados', () => {
     }));
     const parsed = JSON.parse(buildJsonExport(processXmlFiles(inputs)));
     expect(parsed.invoices[0].file).toBe('fac"tura\n<&>.xml');
+  });
+
+  it('el JSON exportado cumple el JSON Schema docs/schema-conciliacion-v1.json', () => {
+    const full = JSON.parse(buildJsonExport(allResult));
+    expect(validate(full), JSON.stringify(validate.errors)).toBe(true);
+    const empty = JSON.parse(buildJsonExport(processXmlFiles([])));
+    expect(validate(empty), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('el JSON Schema rechaza documentos inválidos (schema, estado y severidad)', () => {
+    const badSchema = { ...JSON.parse(buildJsonExport(allResult)), schema: 'otro/v9' };
+    expect(validate(badSchema)).toBe(false);
+    const badStatus = JSON.parse(buildJsonExport(allResult));
+    badStatus.invoices[0].status = 'VOLADORA';
+    expect(validate(badStatus)).toBe(false);
+    const badAlert = JSON.parse(buildJsonExport(allResult));
+    badAlert.alerts[0].severity = 'fatal';
+    expect(validate(badAlert)).toBe(false);
+    expect(validate({ schema: 'rep-check/conciliacion/v1' })).toBe(false);
   });
 });

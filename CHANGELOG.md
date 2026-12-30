@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 32 (2026-12-30, contrato JSON Schema validado con Ajv)
+
+- **Contrato `docs/schema-conciliacion-v1.json`** (JSON Schema draft-07) para el archivo
+  de **Exportar JSON** (`rep-check/conciliacion/v1`): top-level, resumen con totales
+  MXN y `statusCounts`, facturas, egresos, pagos/doctos, alertas (regla R01–R12,
+  severidad y patrón de código), errores de archivo y huérfanos; `additionalProperties:
+  false` en la raíz.
+- **Validación con Ajv** (`devDependency`): +2 pruebas unitarias en
+  `tests/exportJson.test.ts` (lote completo y vacío válidos; documentos inválidos
+  rechazados) y validación del JSON descargado en el e2e de exportación JSON →
+  **199/199** unitarias y **18/18** e2e; `npm audit` = 0.
+- **Docs:** README (sección Contrato JSON), ARQUITECTURA, TRAZABILIDAD, INFORME,
+  SECURITY, METRICS y STATUS.
+
 ## Ronda 31 (2026-12-30, ordenamiento de Alertas y ZIP demo determinista)
 
 - **Ordenamiento de la tabla de Alertas:** encabezados clicables con `aria-sort` para
