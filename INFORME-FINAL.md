@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 16) hasta la ventana de cierre (18:25 CST).
+(ronda 17) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -14,11 +14,11 @@ Se construyó `rep-check` con TypeScript + Vite + Web Worker + Vitest + Playwrig
 motor determinista sin IA en runtime, aritmética decimal exacta (`decimal.js`),
 parser CFDI 4.0 / Pagos 2.0, cruce por UUID con parcialidades y REP que paga varias
 facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
-`fixtures/generate.py`, 155 pruebas unitarias en verde, 12 pruebas e2e (incluyendo
+`fixtures/generate.py`, 160 pruebas unitarias en verde, 12 pruebas e2e (incluyendo
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 16)
+## Métricas verificadas (ronda 17)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
@@ -34,13 +34,13 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | URL publicada y verificada |
 | `npm audit` | 0 vulnerabilidades | 0 (dependencias actualizadas + overrides) |
-| Cobertura motor (`src/engine`) | — | 98.10% sentencias / 99.21% líneas / 98.94% funciones (V8) |
+| Cobertura motor (`src/engine`) | — | 98.26% sentencias / 99.22% líneas / 98.94% funciones (V8) |
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos y alertas |
 | Bundle JS principal | ligero | ~294 kB (~64 kB gzip; antes ~1.21 MB por ExcelJS) |
 
 ## Evidencia
 
-- `npm test`: 13 archivos, 155 pruebas aprobadas.
+- `npm test`: 14 archivos, 160 pruebas aprobadas.
 - `npm run build`: build Vite correcto con Web Worker empaquetado localmente.
 - `npm run test:e2e`: 10 pruebas aprobadas (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión, detalle por factura, privacidad
@@ -52,7 +52,7 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
   (`ImpPagado / EquivalenciaDR`) y R09 (`EquivalenciaDR=1` con misma moneda), reglas
   v1.1.0.
 - `npm audit`: 0 vulnerabilidades (evidencia `agente/evidencia/npm-audit-ronda7.log`).
-- `npm run test:coverage`: 98.10% sentencias / 99.21% líneas / 98.94% funciones en `src/engine/`.
+- `npm run test:coverage`: 98.26% sentencias / 99.22% líneas / 98.94% funciones en `src/engine/`.
 - `bash scripts/verify.sh`: salida `VERIFY OK` (se anexa en la sección de verificación).
 - `deploy-url.txt` / `STATUS.json`: URL de GitHub Pages.
 - `metrics.jsonl` y `METRICS.md`: bitácora de métricas por ronda.

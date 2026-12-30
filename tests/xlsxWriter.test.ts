@@ -135,4 +135,14 @@ describe('escritor XLSX propio (fflate)', () => {
     expect(contentTypes).toContain('/xl/worksheets/sheet2.xml');
     expect(contentTypes).toContain('/xl/workbook.xml');
   });
+
+  it('rechaza nombres de hoja inválidos, demasiado largos o duplicados', () => {
+    const mk = (names: string[]) => ({ sheets: names.map((name) => ({ name, columns: [10], rows: [['x']] })) });
+    expect(() => buildXlsx(mk(['']))).toThrow(/1 y 31/);
+    expect(() => buildXlsx(mk(['a'.repeat(32)]))).toThrow(/1 y 31/);
+    expect(() => buildXlsx(mk(['a/b']))).toThrow(/prohibidos/);
+    expect(() => buildXlsx(mk(['a[1]']))).toThrow(/prohibidos/);
+    expect(() => buildXlsx(mk(['Hoja', 'hoja']))).toThrow(/duplicado/);
+    expect(buildXlsx(mk(['a'.repeat(31), 'Hoja 2']))).toBeInstanceOf(Uint8Array);
+  });
 });

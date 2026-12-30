@@ -1,5 +1,24 @@
 # Changelog — rep-check
 
+## Ronda 17 (2026-12-30, fuzz determinista y validación de hojas XLSX)
+
+- **Fuzz determinista** (`tests/fuzz.test.ts`, PRNG mulberry32 con semillas fijas):
+  - Parser: 1,000 mutaciones (truncados, borrados, caracteres de control/Unicode,
+    fragmentos XML rotos, atributos basura, duplicados) sin excepciones y con códigos
+    R01/R03 válidos o documentos bien formados.
+  - Motor: lotes con XML mutados, nombres raros (`../raro & <seed>.xml`), archivos sin
+    extensión, `.txt`, duplicados y orden invertido mantienen invariantes de resumen,
+    UUID, montos con 2 decimales y determinismo.
+  - `sanitizeCellText`: 1,000 cadenas aleatorias con prefijos de fórmula conservan la
+    neutralización y el límite de 32,767 caracteres.
+  - `xlsxWriter`: 12 libros con celdas aleatorias (NaN/Infinity/Unicode/control) generan
+    OOXML bien formado y legible por ExcelJS.
+- **Validación de nombres de hoja en `buildXlsx`:** 1–31 caracteres, sin
+  `[]:*?/\` y sin duplicados (comparación sin distinguir mayúsculas) → **160/160**
+  unitarias; cobertura motor **98.26% stmts / 90.30% ramas / 98.94% funcs / 99.22%
+  líneas**; `xlsxWriter.ts` 100% stmts/funcs/lines.
+- **Docs:** README, SECURITY, ARQUITECTURA, TRAZABILIDAD, INFORME, METRICS y STATUS.
+
 ## Ronda 16 (2026-12-30, impresión completa de las tres vistas)
 
 - **Impresión / PDF de las tres vistas:** en `@media print` se muestran siempre los

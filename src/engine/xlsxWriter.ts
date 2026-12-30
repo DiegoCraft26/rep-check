@@ -200,6 +200,20 @@ function workbookRelsXml(sheetCount: number): string {
 export function buildXlsx(spec: XlsxWorkbookSpec): Uint8Array {
   const sheets = spec.sheets;
   if (sheets.length === 0) throw new Error('El libro debe tener al menos una hoja');
+  const seenNames = new Set<string>();
+  for (const sheet of sheets) {
+    if (!sheet.name || sheet.name.length > 31) {
+      throw new Error('Nombre de hoja inválido: debe tener entre 1 y 31 caracteres');
+    }
+    if (/[\[\]:*?/\\]/.test(sheet.name)) {
+      throw new Error(`Nombre de hoja inválido (caracteres prohibidos): ${sheet.name}`);
+    }
+    const key = sheet.name.toLocaleLowerCase('es');
+    if (seenNames.has(key)) {
+      throw new Error(`Nombre de hoja duplicado: ${sheet.name}`);
+    }
+    seenNames.add(key);
+  }
   const files: Record<string, Uint8Array> = {
     '[Content_Types].xml': strToU8(contentTypesXml(sheets.length)),
     '_rels/.rels': strToU8(rootRelsXml()),

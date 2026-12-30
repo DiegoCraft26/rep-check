@@ -35,3 +35,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:51 | 14 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | +22 pruebas robustez parser; fix `<Totales/>` vacío; cobertura 98.10%/99.21%/98.94%; 11/11 e2e |
 | 2026-12-30 11:54 | 15 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | Modo oscuro automático con axe WCAG 2 A/AA escritorio/móvil e impresión clara; 12/12 e2e |
 | 2026-12-30 11:58 | 16 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | Impresión/PDF de las 3 vistas con encabezados solo-impresión y conteos; e2e clara/oscura; 12/12 e2e |
+| 2026-12-30 11:58 | 17 | 9-segunda-pasada | 160/160 | 8/8 | sí | sí | Fuzz determinista (1,000 mutaciones parser, lotes hostiles, cadenas y XLSX) + validación de hojas; cobertura 98.26%/99.22%; 12/12 e2e |
