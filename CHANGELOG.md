@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 59 (2026-12-30, CI completa con cobertura, estrés y fixtures)
+
+- **`.github/workflows/ci.yml` actualizado:** en push/PR a `main` ejecuta
+  `python3 fixtures/generate.py --check`, `npm ci`, `npm run test:coverage` (con
+  umbrales 95/90/95/95), `npm run stress`, `npm run build`,
+  `npx playwright install --with-deps chromium` y `npm run test:e2e`; Node 22.
+- **Nuevas pruebas `tests/ci-config.test.ts` (+2 unitarias):** validan los pasos del
+  workflow, eventos/versión de Node y que existan los scripts/configs referenciados
+  (`stress`, `smoke:live`, `screenshots`, `test:coverage`, etc.) →
+  **233/233** unitarias (28 archivos) y **30/30** e2e.
+- **Docs:** CHANGELOG, README, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME,
+  SECURITY, METRICS y STATUS.
+
 ## Ronda 58 (2026-12-30, suite de estrés/fuzz determinista)
 
 - **Nuevo `npm run stress`** (`stress/stress.test.ts` + `vitest.stress.config.ts`,

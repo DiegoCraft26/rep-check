@@ -14,8 +14,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Verificar fixtures sintéticos
+        run: python3 fixtures/generate.py --check
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Pruebas unitarias con umbrales de cobertura
+        run: npm run test:coverage
+      - name: Estrés y fuzz determinista
+        run: npm run stress
+      - name: Build de producción
+        run: npm run build
+      - name: Navegador Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas end-to-end (Playwright + axe-core)
+        run: npm run test:e2e
