@@ -69,3 +69,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 13:56 | 48 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Enlaces Markdown 25/0 rotos + e2e fallback portapapeles; 26/26 e2e |
 | 2026-12-30 14:00 | 49 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Sanitización CR/LF en XLSX + e2e Space en dropzone; 26/26 e2e |
 | 2026-12-30 14:04 | 50 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Clon limpio commit 3c1aabd: npm ci 162, audit 0, 224/224, cobertura 98.82/93.47/100/99.50, 26/26 e2e, verify OK |
+| 2026-12-30 14:08 | 51 | 9-segunda-pasada | 227/227 | 8/8 | sí | sí | +3 tests rules-doc: códigos emitidos documentados en RULES.md y 12 reglas; 26/26 e2e |

@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 51 (2026-12-30, consistencia entre códigos del motor y RULES.md)
+
+- **Nuevas pruebas `tests/rules-doc.test.ts` (+3 unitarias):** extraen los códigos de
+  alerta emitidos por `src/engine/` (`errorResult`, `zipError`, `pushAlert` y literales)
+  y verifican que todos estén documentados en `RULES.md` (con prefijo `R01:ZIP_` para
+  los códigos ZIP); comprueban las 12 reglas, sus títulos, la versión `RULES_VERSION`
+  y que la tabla rápida de códigos liste todas las reglas.
+- **Docs:** ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, OPERACION, METRICS y STATUS.
+  **227/227** unitarias (26 archivos) y **26/26** e2e.
+
 ## Ronda 50 (2026-12-30, clon limpio del estado actual)
 
 - **Clon limpio del repo público** (commit `3c1aabd`): `generate.py --check` →
