@@ -532,6 +532,57 @@ test('accesibilidad WCAG 2 A/AA automatizada con axe-core (inicio, demo, detalle
   expect(alerts.violations).toEqual([]);
 });
 
+test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG 2 A/AA', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const format = (violations: any[]) =>
+    violations
+      .map(
+        (v) =>
+          `${v.id} [${v.impact}] ${v.help}: ${v.nodes
+            .map((n: any) => n.target.join(' '))
+            .join(' | ')}`,
+      )
+      .join('\n');
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  const initial = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (initial.violations.length) throw new Error('AXE mobile initial:\n' + format(initial.violations));
+  expect(initial.violations).toEqual([]);
+
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('invoice-row').first()).toBeVisible();
+  const wrap = page.locator('[data-testid="panel-invoices"] .table-wrap');
+  const scrollInfo = await wrap.evaluate((el) => ({
+    overflowX: getComputedStyle(el).overflowX,
+    scrollable: el.scrollWidth > el.clientWidth,
+    tabIndex: (el as HTMLElement).tabIndex,
+  }));
+  expect(scrollInfo.overflowX).toBe('auto');
+  expect(scrollInfo.scrollable).toBe(true);
+  expect(scrollInfo.tabIndex).toBe(0);
+
+  const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (results.violations.length) throw new Error('AXE mobile results:\n' + format(results.violations));
+  expect(results.violations).toEqual([]);
+
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('rule-summary')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  const alerts = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (alerts.violations.length) throw new Error('AXE mobile alerts:\n' + format(alerts.violations));
+  expect(alerts.violations).toEqual([]);
+});
+
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({
   page,
 }) => {

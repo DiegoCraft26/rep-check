@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 12) hasta la ventana de cierre (18:25 CST).
+(ronda 13) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -14,11 +14,11 @@ Se construyó `rep-check` con TypeScript + Vite + Web Worker + Vitest + Playwrig
 motor determinista sin IA en runtime, aritmética decimal exacta (`decimal.js`),
 parser CFDI 4.0 / Pagos 2.0, cruce por UUID con parcialidades y REP que paga varias
 facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
-`fixtures/generate.py`, 132 pruebas unitarias en verde, 10 pruebas e2e (incluyendo
+`fixtures/generate.py`, 133 pruebas unitarias en verde, 11 pruebas e2e (incluyendo
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 12)
+## Métricas verificadas (ronda 13)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
@@ -28,7 +28,8 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 | Pruebas e2e | — | 10 / 10 en verde (Playwright, incluye axe-core WCAG 2 A/AA) |
 | Build de producción | OK | `tsc --noEmit && vite build` OK (`dist/index.html`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.56 s (`tests/performance.test.ts`) |
-| Rendimiento UI 5,000 XML | < 10 s | ~0.72 s (`e2e/app.spec.ts`) |
+| Rendimiento UI 5,000 XML | < 10 s | ~0.8 s (`e2e/app.spec.ts`) |
+| Exportación XLSX de 5,000 XML | < 5 s | ~0.22 s, ~429 kB (`tests/performance.test.ts`) |
 | Peticiones de red al procesar/exportar | 0 | 0 + CSP `connect-src 'none'` (e2e) |
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | URL publicada y verificada |
@@ -39,7 +40,7 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
 ## Evidencia
 
-- `npm test`: 12 archivos, 132 pruebas aprobadas.
+- `npm test`: 12 archivos, 133 pruebas aprobadas.
 - `npm run build`: build Vite correcto con Web Worker empaquetado localmente.
 - `npm run test:e2e`: 10 pruebas aprobadas (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión, detalle por factura, privacidad

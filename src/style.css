@@ -145,7 +145,14 @@ header.top {
 main {
   margin-top: 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+}
+
+main > *,
+.card,
+#results {
+  min-width: 0;
 }
 
 .card {
@@ -538,6 +545,7 @@ input:focus-visible,
 
 .table-wrap {
   margin-top: 12px;
+  max-width: 100%;
   overflow: auto;
   max-height: 640px;
   border: 1px solid var(--line);

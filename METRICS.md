@@ -31,3 +31,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:44 | 10 | 9-segunda-pasada | 132/132 | 8/8 | sí | sí | Ejemplo oficial SAT EUR/USD y e2e fixture 25; foco accesible en chips/reset; 132/132 y 9/9 e2e |
 | 2026-12-30 11:48 | 11 | 9-segunda-pasada | 132/132 | 8/8 | sí | sí | Auditoría axe-core WCAG 2 A/AA sin violaciones; fixes contraste/dropzone/tablas desplazables/chips; 10/10 e2e |
 | 2026-12-30 11:47 | 12 | 9-segunda-pasada | 132/132 | 8/8 | sí | sí | docs/TRAZABILIDAD.md, script npm run verify, cobertura 91.36%/97.07%/97.91%; 10/10 e2e; audit 0 |
+| 2026-12-30 11:50 | 13 | 9-segunda-pasada | 133/133 | 8/8 | sí | sí | XLSX 5,000 XML ~216 ms; viewport móvil 390x844 con axe-core sin violaciones; fix overflow grid; 11/11 e2e |

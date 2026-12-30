@@ -141,7 +141,8 @@ Medición de referencia en este equipo (2026-12-30):
 | Prueba | Resultado |
 |---|---|
 | Motor (`processXmlFiles`) con 5,000 XML sintéticos | ~0.56 s (< 10 s) |
-| UI completa (drop de 5,000 XML, Web Worker, tabla y resumen) | ~0.72–0.75 s (< 10 s) |
+| UI completa (drop de 5,000 XML, Web Worker, tabla y resumen) | ~0.8 s (< 10 s) |
+| Exportación XLSX del lote de 5,000 XML (3 hojas) | ~216 ms (< 5 s) |
 
 Ambas métricas se verifican automáticamente:
 `tests/performance.test.ts` y `e2e/app.spec.ts` (prueba “rendimiento UI”).

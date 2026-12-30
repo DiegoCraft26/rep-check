@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 13 (2026-12-30, rendimiento XLSX y viewport móvil)
+
+- **Rendimiento de exportación XLSX:** nueva prueba con 5,000 XML sintéticos
+  (2,500 facturas + 2,500 REP): el libro de 3 hojas se genera en ~216 ms (< 5 s) y
+  pesa ~429 kB; se valida el ZIP (8 partes) y el contenido de la hoja de facturas →
+  **133/133** unitarias.
+- **Viewport móvil 390×844:** nueva prueba e2e que verifica ausencia de desbordamiento
+  horizontal, scroll horizontal accesible de la tabla (`overflow-x:auto`,
+  `tabindex=0`), demo usable y **axe-core WCAG 2 A/AA sin violaciones** en inicio,
+  resultados y alertas → **11/11** e2e.
+- **Corrección de layout móvil:** `main` con `grid-template-columns: minmax(0, 1fr)` y
+  `min-width: 0` en hijos/cards/`#results` + `max-width: 100%` en `.table-wrap`; antes
+  la tabla forzaba 1,148 px de desbordamiento horizontal en 390 px.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 12 (2026-12-30, trazabilidad, script verify y cobertura final)
 
 - **`docs/TRAZABILIDAD.md`:** matriz requisito → implementación → prueba/evidencia

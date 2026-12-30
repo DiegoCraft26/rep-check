@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { unzipSync, strFromU8 } from 'fflate';
+import { exportWorkbookBuffer } from '../src/engine/exportExcel';
 import { processXmlFiles } from '../src/engine/reconcile';
 import type { InputFile } from '../src/engine/types';
 
@@ -59,5 +61,23 @@ describe('rendimiento del motor', () => {
     expect(elapsed).toBeLessThan(10_000);
     // Diagnóstico en la salida de pruebas
     console.log(`[perf] 5,000 XML procesados en ${elapsed.toFixed(0)} ms`);
+  }, 30000);
+
+  it('exporta a XLSX un lote de 5,000 XML en menos de 5 segundos', async () => {
+    const files: InputFile[] = [];
+    for (let i = 1; i <= 2500; i++) files.push(...syntheticPair(i));
+    const result = processXmlFiles(files);
+    const t0 = performance.now();
+    const bytes = await exportWorkbookBuffer(result);
+    const elapsed = performance.now() - t0;
+    const filesMap = unzipSync(bytes);
+    expect(Object.keys(filesMap)).toHaveLength(8);
+    const sheet1 = strFromU8(filesMap['xl/worksheets/sheet1.xml']);
+    expect(sheet1).toContain('TOTAL (MXN)');
+    expect(sheet1).toContain('10000000-0000-4000-8000-000000000001');
+    expect(sheet1).toContain('10000000-0000-4000-8000-000000002500');
+    expect(bytes.length).toBeLessThan(3_000_000);
+    expect(elapsed).toBeLessThan(5000);
+    console.log(`[perf] XLSX de 5,000 XML generado en ${elapsed.toFixed(0)} ms (${bytes.length} bytes)`);
   }, 30000);
 });
