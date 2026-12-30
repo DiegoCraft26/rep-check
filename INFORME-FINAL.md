@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 56). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 57). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -96,9 +96,10 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
-- **Smoke suite en vivo (`npm run smoke:live`, ronda 54):** **32/32** comprobaciones OK
-  sobre GitHub Pages (`live-suite-ronda54.log`): demo, filtros, pestañas, detalle,
-  enlaces, portapapeles, Excel/JSON/ZIP, privacidad, CSP, `privacidad.html` y móvil.
+- **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57):** **35/35** comprobaciones
+  OK sobre GitHub Pages (`live-suite-ronda57.log`): demo, filtros, pestañas, detalle,
+  enlaces, portapapeles, Excel/JSON/ZIP, privacidad, CSP, `privacidad.html`, móvil
+  390×844, text-spacing 320 px con reglas abiertas y lote mixto con no-XML.
 - **Smoke tests en vivo** sobre GitHub Pages: demo 30 facturas/65 XML, CSP,
   `fetch` externo bloqueado, descarga XLSX leída con ExcelJS (totales 324800.00),
   descarga JSON (schema v1), ZIP demo de 65 entradas, ZIP real conciliado, filtros

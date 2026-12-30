@@ -157,7 +157,7 @@ npm run test:e2e       # Playwright contra dist/ (requiere build previo)
 npm run test:coverage  # cobertura V8 del motor con umbrales 95/90/95/95
 npm run audit          # npm audit (0 vulnerabilidades)
 npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
-npm run smoke:live     # suite de 32 comprobaciones contra el sitio publicado
+npm run smoke:live     # suite de 35 comprobaciones contra el sitio publicado
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
 npm run screenshots    # regenera docs/screenshots con Playwright y la demo sintética
 npm run deploy         # publica dist/ en la rama gh-pages (GitHub Pages)
@@ -215,7 +215,7 @@ docs/DEPENDENCIAS.md Dependencias runtime/dev, licencias y cadena de suministro
 docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
 public/manifest.webmanifest + public/icon.svg  Metadatos e ícono local de la app
 scripts/screenshots.mjs Generador reproducible de capturas de la UI
-scripts/smoke-live.mjs  Smoke suite de 32 comprobaciones contra el sitio publicado
+scripts/smoke-live.mjs  Smoke suite de 35 comprobaciones contra el sitio publicado
 METRICS.md          Bitácora de métricas por ronda
 metrics.jsonl       Métricas en JSON por línea
 STATUS.json         Estado actual del proyecto y URL desplegada

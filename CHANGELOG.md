@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 57 (2026-12-30, smoke live ampliado a 35 comprobaciones)
+
+- **`scripts/smoke-live.mjs` ampliado:** suma comprobaciones en vivo de WCAG 1.4.12
+  a 320 px con el detalle de reglas abierto (sin overflow) y de un lote mixto
+  factura + REP + `.txt` + `.pdf` (1 factura `PAGADA` y “2 archivo(s) no XML
+  ignorados”) → **35/35** comprobaciones OK contra GitHub Pages
+  (`live-suite-ronda57.log`).
+- **Docs:** README (35 comprobaciones), OPERACION, INFORME, CHANGELOG, METRICS y STATUS.
+  **231/231** unitarias y **30/30** e2e.
+
 ## Ronda 56 (2026-12-30, WCAG 1.4.12, lote mixto y guía rápida)
 
 - **Auditoría WCAG 1.4.12 (espaciado de texto) a 1280 y 320 px:** nuevo e2e con

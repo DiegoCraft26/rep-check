@@ -171,6 +171,49 @@ try {
   check('móvil detalle sin overflow', (await pm.getByTestId('invoice-detail').isVisible()) && (await overflow()) <= 1);
   await mctx.close();
 
+  // 320 px con espaciado de texto WCAG 1.4.12 y reglas abiertas
+  const tctx = await browser.newContext({ viewport: { width: 320, height: 640 } });
+  const pt = await tctx.newPage();
+  await pt.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await pt.getByTestId('status').waitFor();
+  await pt.addStyleTag({
+    content:
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+  });
+  await pt.locator('details.rules summary').click();
+  const overflow320 = await pt.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('320 text-spacing + reglas sin overflow', overflow320 <= 1, overflow320);
+  await tctx.close();
+
+  // Lote mixto: archivos no XML se ignoran y se informan
+  const fxctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const pf = await fxctx.newPage();
+  await pf.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await pf.getByTestId('status').waitFor();
+  const factura = fs.readFileSync(path.join(ROOT, 'fixtures/xml/01-pagada-total/factura.xml'), 'utf-8');
+  const rep = fs.readFileSync(path.join(ROOT, 'fixtures/xml/01-pagada-total/rep.xml'), 'utf-8');
+  await pf.evaluate(
+    ([f, r]) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([f], 'factura.xml', { type: 'application/xml' }));
+      dt.items.add(new File([r], 'rep.xml', { type: 'application/xml' }));
+      dt.items.add(new File(['notas'], 'notas.txt', { type: 'text/plain' }));
+      dt.items.add(new File(['%PDF-1.4'], 'comprobante.pdf', { type: 'application/pdf' }));
+      document.querySelector('[data-testid="dropzone"]').dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    },
+    [factura, rep],
+  );
+  await pf.waitForFunction(
+    () => document.querySelector('[data-testid="status"]')?.textContent?.includes('Listo:'),
+    null,
+    { timeout: 30_000 },
+  );
+  check('lote mixto 1 PAGADA', (await pf.getByTestId('invoice-row').count()) === 1 && (await pf.getByTestId('invoice-row').getAttribute('data-status')) === 'PAGADA');
+  check('lote mixto 2 no-XML ignorados', ((await pf.getByTestId('process-time').textContent()) || '').includes('2 archivo(s) no XML ignorados'));
+  await fxctx.close();
+
   console.log(JSON.stringify({ url: URL, checks: results.length, passed: results.filter((r) => r.ok).length, details: results }, null, 2));
 } finally {
   await browser.close();
