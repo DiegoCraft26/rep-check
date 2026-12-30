@@ -67,9 +67,9 @@ app.innerHTML = `
   <div class="wrap">
     <main id="main-content" tabindex="-1">
       <section class="card" aria-labelledby="drop-title">
-        <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone" aria-labelledby="drop-title" aria-describedby="drop-help drop-privacy">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
-          <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes arrastrar un archivo ZIP con XML o seleccionarlos manualmente.</p>
+          <p id="drop-help">Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes arrastrar un archivo ZIP con XML o seleccionarlos manualmente.</p>
           <span class="sr-only">Presiona Enter o Espacio para seleccionar archivos.</span>
         </div>
         <div class="actions" role="group" aria-label="Acciones de carga de archivos">
@@ -80,7 +80,7 @@ app.innerHTML = `
         </div>
         <input id="file-input" type="file" accept=".xml,.zip,text/xml,application/xml,application/zip" multiple hidden data-testid="file-input" />
         <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
-        <p class="privacy-note"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
+        <p class="privacy-note" id="drop-privacy"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
 
         <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-testid="status-bar">
           <span id="status-text" data-testid="status">Listo para procesar. Arrastra XML o usa la demo.</span>
@@ -410,6 +410,24 @@ function makeCell(text: string, className?: string): HTMLTableCellElement {
   if (className) td.className = className;
   td.textContent = text;
   return td;
+}
+
+const STATUS_HELP: Record<string, string> = {
+  PAGADA: 'Factura pagada en su totalidad según los complementos del lote.',
+  PARCIAL: 'Factura con pagos parciales; conserva saldo insoluto.',
+  SIN_REP: 'No hay REP de esta factura en estos archivos (no es incumplimiento).',
+  NO_PPD: 'Método de pago distinto de PPD; no requiere REP.',
+  EXCEDIDA: 'Los pagos registrados exceden el total de la factura.',
+  REVISAR: 'La factura tiene una o más alertas; abre su detalle para revisarlas.',
+};
+const SEVERITY_HELP: Record<string, string> = {
+  error: 'Alerta que requiere corrección o revisión prioritaria.',
+  warn: 'Aviso para revisar; puede ser una diferencia tolerada o informativa.',
+  info: 'Alerta informativa.',
+};
+
+function statusHelp(status: string): string {
+  return STATUS_HELP[status] ?? status;
 }
 
 function makeBadge(text: string, className: string): HTMLSpanElement {
@@ -1007,7 +1025,9 @@ function renderInvoices(focusUuid?: string) {
     tr.dataset.uuid = inv.uuid;
     tr.dataset.status = inv.status;
     const tdStatus = document.createElement('td');
-    tdStatus.append(makeBadge(inv.status, inv.status));
+    const badgeStatus = makeBadge(inv.status, inv.status);
+    badgeStatus.title = statusHelp(inv.status);
+    tdStatus.append(badgeStatus);
     tr.append(tdStatus);
     tr.append(makeCell(inv.uuid, 'mono uuid'));
     tr.append(makeCell(`${inv.serie}-${inv.folio}`));
@@ -1306,7 +1326,9 @@ function renderAlerts() {
     tr.append(makeCell(a.ruleId, 'mono'));
     tr.append(makeCell(a.code, 'mono'));
     const tdSev = document.createElement('td');
-    tdSev.append(makeBadge(a.severity, `sev-${a.severity}`));
+    const sevBadge = makeBadge(a.severity, `sev-${a.severity}`);
+    sevBadge.title = SEVERITY_HELP[a.severity] ?? a.severity;
+    tdSev.append(sevBadge);
     tr.append(tdSev);
     tr.append(makeCell(a.file, 'mono'));
     tr.append(

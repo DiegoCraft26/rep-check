@@ -62,6 +62,49 @@ consulta de estatus en el SAT ni constituye asesoría fiscal.
 - **No:** CFDI 3.3, Pagos 1.0, descarga del SAT, consulta de cancelados, nómina, backend,
   cuentas, cobro o envío de datos.
 
+## Preguntas frecuentes
+
+**¿Mis XML se suben a algún servidor?** No. Todo el parseo, cruce y exportación corre
+en tu navegador (Web Worker). La CSP de producción fija `connect-src 'none'` y la e2e
+de privacidad verifica cero peticiones de red al procesar y exportar.
+
+**¿Qué significa cada estado?** `PAGADA` (pagada por completo), `PARCIAL` (con saldo),
+`SIN_REP` (no hay REP de esa factura en estos archivos; no es incumplimiento), `NO_PPD`
+(no requiere REP), `EXCEDIDA` (pagos mayores al total) y `REVISAR` (tiene alertas).
+Pasa el cursor o el foco por el badge para ver la ayuda contextual.
+
+**¿Cómo calcula los saldos?** Con `Decimal` exacto: `pagado = Σ ImpPagado` (convertido
+a MXN con `EquivalenciaDR` en moneda extranjera) y `saldo = total − pagado`; tolerancia
+absoluta de 0.01 para diferencias de redondeo.
+
+**¿Qué hago si una factura queda en `REVISAR`?** Abre **Ver** en la fila para ver pagos
+aplicados, alertas y notas de crédito; revisa la pestaña **Alertas** y consulta el
+fundamento de cada regla en [`RULES.md`](RULES.md).
+
+**¿Por qué no detecta facturas canceladas?** El XML no incluye el estatus de
+cancelación vigente en el SAT; la herramienta concilia los comprobantes que cargas.
+Ver [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+**¿Qué comprobantes soporta?** CFDI 4.0 Ingreso/Egreso (facturas y notas de crédito)
+y Complemento de Pago Pagos 2.0 (REP). CFDI 3.3 / Pagos 1.0 se reportan como no
+soportados.
+
+**¿Puedo cargar una carpeta o un ZIP?** Sí: arrastra una carpeta, usa “Seleccionar
+carpeta” o carga un `.zip` (se expande en memoria, solo entradas `.xml`, con límites
+anti zip-bomb). **Descargar demo ZIP** genera un ZIP de prueba local de 65 XML.
+
+**¿Cómo exporto resultados?** **Exportar Excel** genera 3 hojas (Resumen y Facturas,
+Pagos, Alertas) con totales consistentes; **Exportar JSON** sigue el contrato
+[`docs/schema-conciliacion-v1.json`](docs/schema-conciliacion-v1.json); **Copiar
+resumen** copia texto plano; **Imprimir / PDF** imprime las tres vistas.
+
+**¿Funciona sin conexión?** Una vez cargada la página, todo el procesamiento es local.
+No hay service worker: para abrir la app necesitas cargar el sitio o servir `dist/`
+en local; las exportaciones tampoco requieren red.
+
+**¿Sustituye una revisión fiscal?** No. Es una herramienta de apoyo determinista;
+no sustituye asesoría fiscal ni la consulta de estatus en el SAT.
+
 ## Capturas
 
 Datos de la demo sintética (30 casos ficticios, 65 XML). Capturas generadas con

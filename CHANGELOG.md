@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 38 (2026-12-30, ayudas contextuales y preguntas frecuentes)
+
+- **Ayudas contextuales accesibles:** los badges de estado (`PAGADA`, `PARCIAL`,
+  `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`) y de severidad de alertas incluyen
+  `title` explicativo; la zona de carga usa `aria-labelledby="drop-title"` y
+  `aria-describedby="drop-help drop-privacy"` con ids en las ayudas y aviso de
+  privacidad.
+- **README:** nueva sección **Preguntas frecuentes** (privacidad, estados, cálculo de
+  saldos, `REVISAR`, cancelaciones, comprobantes soportados, ZIP, exportaciones,
+  funcionamiento sin conexión y alcance).
+- **E2E:** la prueba de accesibilidad verifica descripciones de la dropzone, `title` de
+  badges de estado y severidad → **214/214** unitarias y **21/21** e2e.
+- **Docs:** README, CHANGELOG, INFORME, METRICS y STATUS.
+
 ## Ronda 37 (2026-12-30, “Limpiar filtros” por pestaña)
 
 - **Botón “Limpiar filtros” en Facturas, Pagos y Alertas:** restablece solo los filtros,

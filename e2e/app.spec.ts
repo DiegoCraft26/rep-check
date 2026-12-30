@@ -861,6 +861,13 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
+  await expect(page.getByTestId('dropzone')).toHaveAttribute('aria-labelledby', 'drop-title');
+  await expect(page.getByTestId('dropzone')).toHaveAttribute(
+    'aria-describedby',
+    'drop-help drop-privacy',
+  );
+  await expect(page.locator('#drop-help')).toBeVisible();
+  await expect(page.locator('#drop-privacy')).toContainText('Privacidad');
   // Progreso accesible y manifest web local
   const progressEl = page.getByTestId('progress');
   await expect(progressEl).toHaveAttribute('role', 'progressbar');
@@ -877,6 +884,17 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   expect(homeHtml).toContain('manifest.webmanifest');
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  // Ayudas contextuales en badges de estado y severidad
+  const sinRep = page.locator('[data-testid="invoice-row"][data-status="SIN_REP"] .badge').first();
+  await expect(sinRep).toHaveAttribute('title', /No hay REP de esta factura/);
+  const ppd = page.locator('[data-testid="invoice-row"][data-status="NO_PPD"] .badge').first();
+  await expect(ppd).toHaveAttribute('title', /no requiere REP/);
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row').first().locator('.badge')).toHaveAttribute(
+    'title',
+    /Alerta/,
+  );
+  await page.getByTestId('tab-invoices').click();
   for (const id of ['invoice-count', 'payment-count', 'alert-count']) {
     await expect(page.getByTestId(id)).toHaveAttribute('aria-live', 'polite');
   }
