@@ -15,11 +15,25 @@ export interface InvoicePagoDetail {
   insoluto: string;
 }
 
+export interface NotaCreditoDetail {
+  uuid: string;
+  serie: string;
+  folio: string;
+  fecha: string;
+  total: string;
+  moneda: string;
+  emisorRfc: string;
+  receptorRfc: string;
+  file: string;
+}
+
 export interface InvoiceDetails {
   uuid: string;
   pagos: InvoicePagoDetail[];
   alerts: Alert[];
   ncUuids: string[];
+  /** CFDI de egreso relacionados con la factura (para revisión, no ajustan saldo). */
+  notasCredito: NotaCreditoDetail[];
 }
 
 /**
@@ -61,10 +75,36 @@ export function getInvoiceDetails(result: ReconcileResult, uuid: string): Invoic
     (a) => (a.invoiceUuids ?? []).includes(uuid) || a.uuid === uuid,
   );
   const invoice = result.invoices.find((i) => i.uuid === uuid);
+  const ncUuids = invoice ? [...invoice.ncUuids] : [];
+  const notasCredito: NotaCreditoDetail[] = [];
+  for (const eg of result.egresos) {
+    const related =
+      eg.relatedUuids.includes(uuid) ||
+      (eg.uuid ? ncUuids.includes(eg.uuid) : false);
+    if (!related) continue;
+    notasCredito.push({
+      uuid: eg.uuid,
+      serie: eg.serie,
+      folio: eg.folio,
+      fecha: eg.fecha,
+      total: eg.total,
+      moneda: eg.moneda,
+      emisorRfc: eg.emisorRfc,
+      receptorRfc: eg.receptorRfc,
+      file: eg.file,
+    });
+  }
+  notasCredito.sort(
+    (a, b) =>
+      a.fecha.localeCompare(b.fecha) ||
+      a.file.localeCompare(b.file) ||
+      a.uuid.localeCompare(b.uuid),
+  );
   return {
     uuid,
     pagos,
     alerts,
-    ncUuids: invoice ? [...invoice.ncUuids] : [],
+    ncUuids,
+    notasCredito,
   };
 }

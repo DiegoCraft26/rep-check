@@ -24,8 +24,8 @@
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
      moneda y alertas. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
-     factura: pagos aplicados en orden, alertas que la afectan y notas de crédito
-     relacionadas. Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
+     factura: pagos aplicados en orden, alertas que la afectan y la tabla de notas de
+     crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
      saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda, filtros por
@@ -203,7 +203,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.23% de sentencias y 99.05% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.25% de sentencias y 99.06% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

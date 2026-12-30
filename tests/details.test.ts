@@ -41,6 +41,53 @@ describe('detalle por factura (getInvoiceDetails)', () => {
     expect(detail.alerts.map((a) => a.code)).toContain('R12:NOTA_CREDITO_RELACIONADA');
   });
 
+  it('factura con nota de crédito incluye notasCredito con serie, folio, total, moneda y UUID', () => {
+    const result = processXmlFiles(readCaseInputs('15-nota-credito'));
+    const detail = getInvoiceDetails(result, UUID_CASE15);
+    expect(detail.notasCredito).toHaveLength(1);
+    const nc = detail.notasCredito[0];
+    expect(nc.serie).toBe('NC');
+    expect(nc.folio).toBe('501');
+    expect(nc.fecha).toBe('2026-01-10T10:00:00');
+    expect(nc.total).toBe('1160.00');
+    expect(nc.moneda).toBe('MXN');
+    expect(nc.uuid).toBe('30015000-0000-4000-8000-000000000001');
+    expect(nc.emisorRfc).toBe('AAA010101AAA');
+    expect(nc.receptorRfc).toBe('BBB010101BBB');
+    expect(nc.file).toContain('nota_credito');
+  });
+
+  it('un egreso sin relación no aparece como nota de crédito de la factura', () => {
+    const result = processXmlFiles(readCaseInputs('29-egreso-sin-relacion'));
+    const detail = getInvoiceDetails(result, '10029000-0000-4000-8000-000000000001');
+    expect(detail.notasCredito).toEqual([]);
+    expect(detail.ncUuids).toEqual([]);
+    expect(detail.alerts.some((a) => a.code === 'R12:NOTA_CREDITO_SIN_RELACION')).toBe(false);
+  });
+
+  it('varias notas de crédito relacionadas se ordenan por fecha y archivo', () => {
+    const result = processXmlFiles(readCaseInputs('15-nota-credito'));
+    const baseNc = result.egresos[0];
+    const result2 = {
+      ...result,
+      egresos: [
+        ...result.egresos,
+        { ...baseNc, uuid: '30015998-0000-4000-8000-000000000001', folio: '502', fecha: '2026-01-05T10:00:00', file: 'nota_credito_2.xml' },
+        { ...baseNc, uuid: '30015999-0000-4000-8000-000000000001', folio: '503', fecha: '2026-01-15T10:00:00', file: 'nota_credito_3.xml' },
+      ],
+      invoices: result.invoices.map((inv) => ({
+        ...inv,
+        ncUuids: [
+          ...inv.ncUuids,
+          '30015998-0000-4000-8000-000000000001',
+          '30015999-0000-4000-8000-000000000001',
+        ],
+      })),
+    };
+    const detail = getInvoiceDetails(result2, UUID_CASE15);
+    expect(detail.notasCredito.map((n) => n.folio)).toEqual(['502', '501', '503']);
+  });
+
   it('UUID inexistente devuelve detalle vacío sin lanzar error', () => {
     const result = processXmlFiles(readCaseInputs('01-pagada-total'));
     const detail = getInvoiceDetails(result, 'ffffffff-ffff-4fff-8fff-ffffffffffff');

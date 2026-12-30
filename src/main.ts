@@ -866,10 +866,40 @@ function buildInvoiceDetailRow(result: ReconcileResult, inv: InvoiceResult): HTM
     }
     wrap.append(ul);
   }
-  if (details.ncUuids.length > 0) {
+  if (details.notasCredito.length > 0) {
+    const ncTitle = document.createElement('h4');
+    ncTitle.textContent = `Notas de crédito relacionadas (${details.notasCredito.length})`;
+    wrap.append(ncTitle);
+    const table = document.createElement('table');
+    table.className = 'data detail-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    for (const label of ['Serie-Folio', 'Fecha', 'Total', 'Moneda', 'UUID']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      if (label === 'Total') th.className = 'num';
+      th.textContent = label;
+      hr.append(th);
+    }
+    thead.append(hr);
+    const tbody = document.createElement('tbody');
+    for (const nc of details.notasCredito) {
+      const row = document.createElement('tr');
+      row.append(
+        makeCell(`${nc.serie}-${nc.folio}`),
+        makeCell(nc.fecha.slice(0, 10)),
+        makeCell(`$${nf.format(Number(nc.total))}`, 'num'),
+        makeCell(nc.moneda),
+        makeCell(nc.uuid, 'mono uuid'),
+      );
+      tbody.append(row);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
     const nc = document.createElement('p');
     nc.className = 'notice';
-    nc.textContent = `Notas de crédito relacionadas: ${details.ncUuids.join(', ')}`;
+    nc.textContent =
+      'Revisa si la nota de crédito disminuye el saldo de la factura; el motor no lo ajusta automáticamente.';
     wrap.append(nc);
   }
   td.append(wrap);

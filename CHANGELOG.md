@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 23 (2026-12-30, notas de crédito en el detalle por factura)
+
+- **Detalle por factura enriquecido:** `getInvoiceDetails` (`src/engine/details.ts`)
+  ahora devuelve `notasCredito` con `uuid`, `serie`, `folio`, `fecha`, `total`,
+  `moneda`, `emisorRfc`, `receptorRfc` y `file` de los CFDI de egreso relacionados
+  (ordenados por fecha/archivo/UUID), además de `ncUuids`.
+- **UI:** el detalle expandible muestra la tabla “Notas de crédito relacionadas (N)”
+  (Serie-Folio, Fecha, Total, Moneda, UUID) y el aviso de que el motor no ajusta el
+  saldo automáticamente.
+- **Pruebas:** +3 unitarias en `tests/details.test.ts` (campos de la NC, egreso sin
+  relación no aparece, varias NC ordenadas) y e2e de detalle ampliado para la factura
+  con nota de crédito → **180/180** unitarias y **16/16** e2e; cobertura motor
+  **98.25% stmts / 90.56% ramas / 99.09% funcs / 99.06% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 22 (2026-12-30, página de privacidad en el sitio y e2e en CI)
 
 - **Página estática de privacidad desplegada:** `public/privacidad.html` → servida en

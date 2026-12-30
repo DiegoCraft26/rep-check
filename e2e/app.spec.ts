@@ -534,6 +534,17 @@ test('detalle por factura: muestra parcialidades y alertas, conserva foco y se l
   await expect(detail3).toContainText('Sin pagos aplicados en estos archivos.');
   await expect(detail3).toContainText('R02:SIN_REP');
 
+  // Factura con nota de crédito relacionada muestra tabla de NC (sin ajustar saldo)
+  await page.getByTestId('invoice-search').fill('10015000-0000-4000-8000-000000000001');
+  await page.getByTestId('invoice-toggle').first().click();
+  const detailNc = page.getByTestId('invoice-detail');
+  await expect(detailNc).toContainText('Notas de crédito relacionadas (1)');
+  await expect(detailNc).toContainText('NC-501');
+  await expect(detailNc).toContainText('$1,160.00');
+  await expect(detailNc).toContainText('30015000-0000-4000-8000-000000000001');
+  await expect(detailNc).toContainText('no lo ajusta automáticamente');
+  await expect(detailNc).toContainText('R12:NOTA_CREDITO_RELACIONADA');
+
   await page.getByTestId('reset-btn').click();
   await expect(page.getByTestId('results')).toBeHidden();
 });
