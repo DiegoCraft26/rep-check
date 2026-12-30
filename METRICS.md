@@ -80,3 +80,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 14:42 | 59 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | CI con fixtures/coverage/stress/build/e2e + tests ci-config; 233/233 unitarias y 30/30 e2e |
 | 2026-12-30 14:46 | 60 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | docs:check (60 checks) en verify.sh + CI run documentado; 233/233 y 30/30 e2e |
 | 2026-12-30 14:50 | 61 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | Detalles colapsados en nuevo lote/openInvoiceDetail + e2e; CI 52822912464 success; 31/31 e2e |
+| 2026-12-30 14:58 | 63 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | Clon limpio commit 775dec6 (233/233, coverage, stress 4/4, 31/31 e2e) y CI 52823470691 success |

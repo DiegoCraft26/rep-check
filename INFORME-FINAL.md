@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 62). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 63). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -43,7 +43,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
 | Bundle JS principal | ligero | ~313 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
-| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + build + e2e + `verify.sh` → OK (ronda 50, commit `3c1aabd`) |
+| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 63, commit `775dec6`) |
 
 ## Requisitos del objetivo vs. cumplimiento
 
@@ -87,8 +87,10 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;
   incluye `npm run docs:check` (60 comprobaciones documentales) y salidas en
   `agente/evidencia/verify-ronda*.log`.
-- **GitHub Actions CI:** runs `52821637363` (commit `426a77f`, 1m28s), `52822912464`
-  (commit `9a8415e`, 1m20s) y el run del commit final de documentación → **success**; jobs con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y e2e:
+- **GitHub Actions CI:** runs `52821637363` (`426a77f`), `52822912464` (`9a8415e`) y
+  `52823470691` (`775dec6`) → **success**; jobs con fixtures `--check`,
+  `test:coverage`, `stress`, `build`, Playwright y e2e (`github-ci-ronda59.log`,
+  `github-ci-ronda62.log`):
   con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y `test:e2e`
   (`github-ci-ronda59.log`).
 - **Clon limpio (ronda 50, commit `3c1aabd`):** `generate.py --check` → `FIXTURES OK`;

@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 63 (2026-12-30, clon limpio y CI del estado actual)
+
+- **Clon limpio del repo público (commit `775dec6`):** `python3 fixtures/generate.py
+  --check` → `FIXTURES OK`; `npm ci` (162 paquetes); `npm audit` → 0; `npm test` →
+  233/233; `npm run test:coverage` → 98.82% / 93.47% / 100% / 99.50%; `npm run stress`
+  → 4/4; `npm run build` → JS 313.12 kB (68.29 kB gzip), CSS 15.02 kB, worker
+  126.42 kB; `npm run test:e2e` → 31/31; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda62.log`). Temporal eliminado.
+- **CI:** run `52823470691` del commit `775dec6` → **success**
+  (`github-ci-ronda62.log`).
+- **Docs:** INFORME-FINAL (reproducibilidad y CI actualizadas), CHANGELOG, METRICS y
+  STATUS. **233/233** unitarias y **31/31** e2e.
+
 ## Ronda 61 (2026-12-30, colapso de detalles al cargar nuevo lote y CI 52822912464)
 
 - **UI:** al iniciar el procesamiento de un lote nuevo se limpian los detalles
