@@ -1,18 +1,18 @@
 {
   "project": "rep-check",
   "started_at": "2026-12-30T10:55:00-06:00",
-  "fase": "8-cierre-mvp",
+  "fase": "9-segunda-pasada",
   "features_total": 8,
   "features_done": 8,
-  "tests_passed": 80,
-  "tests_total": 80,
+  "tests_passed": 96,
+  "tests_total": 96,
   "e2e_passed": 5,
   "e2e_total": 5,
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T11:13:00-06:00",
-  "notes": "MVP completo y desplegado en GitHub Pages (HTTP 200): motor, parser, 12 reglas, 30 fixtures, Excel 3 hojas, UI, privacidad e2e, 80 unitarias y 5 e2e en verde. Continúa segunda pasada hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T11:18:00-06:00",
+  "notes": "Ronda 2: +16 pruebas de casos límite (96/96 unitarias), accesibilidad de UI (skip link, sin botones anidados en dropzone, teclado en pestañas, aria-busy), corrección de truncado seguro en Excel; 5/5 e2e; GitHub Pages redeployado; verify.sh OK. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true
 }

@@ -21,8 +21,8 @@ const TOTAL_FILL: ExcelJS.Fill = {
 export function sanitizeCellText(value: unknown): string {
   if (value === undefined || value === null) return '';
   let s = String(value);
-  if (s.length > 32767) s = s.slice(0, 32767);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (s.length > 32767) s = s.slice(0, 32767);
   return s;
 }
 

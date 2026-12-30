@@ -5,8 +5,8 @@ Complementos de Pago (REP / Pagos 2.0).
 **Fecha de inicio:** 2026-12-30 10:56 CST (run autónoma de 8 h).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
-**Estado de esta edición:** MVP completo desplegado al cierre de la ronda 1; continúa
-segunda pasada de calidad hasta la ventana de cierre (18:25 CST).
+**Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
+(ronda 2) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -14,17 +14,17 @@ Se construyó `rep-check` con TypeScript + Vite + Web Worker + Vitest + Playwrig
 motor determinista sin IA en runtime, aritmética decimal exacta (`decimal.js`),
 parser CFDI 4.0 / Pagos 2.0, cruce por UUID con parcialidades y REP que paga varias
 facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
-`fixtures/generate.py`, 80 pruebas unitarias en verde, 5 pruebas e2e (incluyendo
+`fixtures/generate.py`, 96 pruebas unitarias en verde, 5 pruebas e2e (incluyendo
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 1)
+## Métricas verificadas (ronda 2)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
 | Reglas SAT documentadas | 12 | 12 (`RULES.md`, `src/engine/rules.ts`) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML (`fixtures/manifest.json`) |
-| Pruebas unitarias | ≥ 40 | 80 / 80 en verde (Vitest) |
+| Pruebas unitarias | ≥ 40 | 96 / 96 en verde (Vitest) |
 | Pruebas e2e | — | 5 / 5 en verde (Playwright) |
 | Build de producción | OK | `tsc --noEmit && vite build` OK (`dist/index.html`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.56 s (`tests/performance.test.ts`) |
@@ -35,7 +35,7 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
 ## Evidencia
 
-- `npm test`: 6 archivos, 80 pruebas aprobadas.
+- `npm test`: 7 archivos, 96 pruebas aprobadas.
 - `npm run build`: build Vite correcto con Web Worker empaquetado localmente.
 - `npm run test:e2e`: 5 pruebas aprobadas (demo/filtros/Excel, privacidad sin red,
   carpeta `webkitdirectory`, accesibilidad/alcance, rendimiento 5,000 XML).

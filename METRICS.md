@@ -20,3 +20,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 8. Cierre: README, privacidad, fallas conocidas, informe.
 | 2026-12-30 11:09 | 1 | 8-cierre-mvp | 80/80 | 8/8 | sí | no | MVP implementado y probado: 80 unitarias + 5 e2e; 5000 XML en 0.72 s UI; falta publicar |
 | 2026-12-30 11:13 | 1 | 8-cierre-mvp | 80/80 | 8/8 | sí | sí | GitHub Pages publicado (HTTP 200, assets 200); URL en deploy-url.txt/STATUS.json; demo ficticia incluida |
+| 2026-12-30 11:18 | 2 | 9-segunda-pasada | 96/96 | 8/8 | sí | sí | +16 pruebas de casos límite; accesibilidad (skip link, sin botones anidados, teclado); fix truncado Excel; 5/5 e2e |

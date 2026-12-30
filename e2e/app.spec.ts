@@ -30,7 +30,7 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'rep-check' })).toBeVisible();
   await expect(page.getByTestId('dropzone')).toContainText('Arrastra tu carpeta o archivos XML');
-  await expect(page.getByTestId('dropzone')).toContainText('Privacidad');
+  await expect(page.locator('.privacy-note')).toContainText('Privacidad');
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
 
   await page.getByTestId('demo-btn').click();
@@ -208,6 +208,32 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
+  // Sin controles interactivos anidados dentro de la zona de drop
+  await expect(page.getByTestId('dropzone').locator('button, input, a')).toHaveCount(0);
+  // Enlace de salto al contenido principal
+  const skip = page.locator('a.skip-link');
+  await expect(skip).toHaveAttribute('href', '#main-content');
+  await expect(page.locator('#main-content')).toHaveCount(1);
+  // Teclado: Enter en la zona abre el selector de archivos
+  await page.getByTestId('dropzone').focus();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.keyboard.press('Enter'),
+  ]);
+  expect(chooser.isMultiple()).toBe(true);
+
+  // Teclado en pestañas: flecha derecha cambia de panel (tras cargar demo)
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-invoices').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('tab-payments')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('panel-payments')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByTestId('tab-alerts')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('tab-invoices')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('results')).toHaveAttribute('aria-busy', 'false');
 });
 
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({

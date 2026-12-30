@@ -34,6 +34,7 @@ const STATUS_LABEL: Record<string, string> = {
 const app = document.getElementById('app')!;
 
 app.innerHTML = `
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
   <header class="top">
     <div class="wrap top-inner">
       <div class="brand">
@@ -50,22 +51,22 @@ app.innerHTML = `
   </header>
 
   <div class="wrap">
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="card" aria-labelledby="drop-title">
         <div id="dropzone" class="dropzone" role="button" tabindex="0"
-             aria-label="Arrastra aquí una carpeta o archivos XML CFDI 4.0 y complementos de pago, o presiona Enter para seleccionar archivos"
+             aria-label="Zona para arrastrar una carpeta o archivos XML CFDI 4.0 y complementos de pago. Presiona Enter o Espacio para seleccionar archivos."
              data-testid="dropzone">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
           <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes seleccionarlos manualmente.</p>
-          <div class="actions">
-            <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
-            <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
-            <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
-          </div>
-          <input id="file-input" type="file" accept=".xml,text/xml,application/xml" multiple hidden data-testid="file-input" />
-          <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
-          <p class="privacy-note"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
         </div>
+        <div class="actions" role="group" aria-label="Acciones de carga de archivos">
+          <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
+          <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
+          <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
+        </div>
+        <input id="file-input" type="file" accept=".xml,text/xml,application/xml" multiple hidden data-testid="file-input" />
+        <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
+        <p class="privacy-note"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
 
         <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-testid="status-bar">
           <span id="status-text" data-testid="status">Listo para procesar. Arrastra XML o usa la demo.</span>
@@ -74,7 +75,7 @@ app.innerHTML = `
         </div>
       </section>
 
-      <section id="results" hidden aria-label="Resultados de la conciliación">
+      <section id="results" hidden aria-label="Resultados de la conciliación" data-testid="results">
         <div class="card">
           <div class="results-head">
             <h2>Resultados de la conciliación</h2>
@@ -311,6 +312,7 @@ function setBusy(value: boolean, text?: string) {
   progress.hidden = !value;
   resetBtn.disabled = value;
   exportBtn.disabled = value || !currentResult;
+  resultsSection.setAttribute('aria-busy', String(value));
   if (value) {
     setStatus('busy', text ?? 'Procesando…');
     processTime.textContent = '';
@@ -680,10 +682,14 @@ for (const tabId of ['invoices', 'payments', 'alerts'] as TabId[]) {
 const tabsEl = document.querySelector('.tabs')!;
 tabsEl.addEventListener('keydown', (ev) => {
   const e = ev as KeyboardEvent;
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const order: TabId[] = ['invoices', 'payments', 'alerts'];
+  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
   const idx = order.indexOf(activeTab);
-  const next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+  let next: TabId;
+  if (e.key === 'Home') next = order[0];
+  else if (e.key === 'End') next = order[order.length - 1];
+  else next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
   activeTab = next;
   renderActiveTab();
   $(`tab-${next}`).focus();
@@ -1021,8 +1027,11 @@ resetBtn.addEventListener('click', (ev) => {
   currentResult = null;
   activeRun = -1;
   resultsSection.hidden = true;
+  resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;
   processTime.textContent = '';
+  fileInput.value = '';
+  folderInput.value = '';
   setStatus('idle', 'Listo para procesar. Arrastra XML o usa la demo.');
   ($('invoice-search') as HTMLInputElement).value = '';
   ($('invoice-status') as HTMLSelectElement).value = '';
