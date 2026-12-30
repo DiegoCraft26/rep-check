@@ -125,3 +125,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 18:06 | 105 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Clon limpio c01b10c (240/240, 39/39 e2e), e2e 12× 468/468 y smoke 35/35 |
 | 2026-12-30 18:10 | 106 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Evidencia clon limpio c01b10c y CI 52850130730 success consolidada en INFORME |
 | 2026-12-30 18:18 | 107 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Clon limpio 19d38a3 (240/240, 39/39 e2e), e2e 12× 468/468, smoke 35/35 y CI 52850410955 success |
+| 2026-12-30 18:30 | 108 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Evidencia clon limpio 19d38a3 y CI 52852716883 success consolidada en INFORME |

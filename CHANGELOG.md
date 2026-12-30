@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 108 (2026-12-30, clon limpio 19d38a3 y CI 52852716883 consolidados)
+
+- **Evidencia consolidada:** `INFORME-FINAL.md` documenta el clon limpio ronda 107
+  (`19d38a3`; 240/240, cobertura 98.84% / 94.73% / 100% / 99.51%, stress 4/4, build
+  315.23 kB / 68.87 kB gzip, 39/39 e2e) y el run CI `52852716883` (`12985a2`) →
+  **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y
+  **39/39** e2e.
+
 ## Ronda 107 (2026-12-30, clon limpio 19d38a3, e2e 12× 468/468 y CI 52850410955)
 
 - **Clon limpio del repo público (commit `19d38a3`):** `FIXTURES OK`; `npm ci`;
