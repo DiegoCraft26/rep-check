@@ -78,3 +78,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 14:34 | 57 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | Smoke-live 35/35 checks (text spacing 320 + reglas, lote mixto); 30/30 e2e |
 | 2026-12-30 14:38 | 58 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | Suite stress/fuzz npm run stress 4/4: 4,000 mutados, 8,000 facturas ~0.6s; 30/30 e2e |
 | 2026-12-30 14:42 | 59 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | CI con fixtures/coverage/stress/build/e2e + tests ci-config; 233/233 unitarias y 30/30 e2e |
+| 2026-12-30 14:46 | 60 | 9-segunda-pasada | 233/233 | 8/8 | sí | sí | docs:check (60 checks) en verify.sh + CI run documentado; 233/233 y 30/30 e2e |

@@ -18,7 +18,8 @@
     "verify": "bash scripts/verify.sh",
     "screenshots": "node scripts/screenshots.mjs",
     "smoke:live": "node scripts/smoke-live.mjs",
-    "stress": "vitest run --config vitest.stress.config.ts"
+    "stress": "vitest run --config vitest.stress.config.ts",
+    "docs:check": "python3 scripts/check-docs.py"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

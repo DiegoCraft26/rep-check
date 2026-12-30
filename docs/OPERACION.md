@@ -33,6 +33,7 @@ el sitio publicado.
 | `npm run test:e2e` | 30 pruebas Playwright contra `dist/` (requiere build previo; `verify.sh` lo hace). Incluye privacidad/CSP, axe-core WCAG 2 A/AA (claro/oscuro/móvil), ZIP, exportaciones, impresión/PDF, paginación, enlaces Alerta/Pago→Factura y rendimiento 5,000 XML. |
 | `npm run build` | `tsc --noEmit && vite build` → `dist/` con CSP, worker y página de privacidad. |
 | `npm run audit` | `npm audit` (debe reportar 0 vulnerabilidades). |
+| `npm run docs:check` | Consistencia documental: archivos requeridos, enlaces locales, referencias HTML, fixtures sintéticos, STATUS/metrics/METRICS, sin secretos evidentes y cifras clave (también corre dentro de `verify.sh`). |
 | `npm run stress` | Suite de estrés/fuzz separada: 4,000 XML mutados, 200 lotes aleatorios, 8,000 facturas válidas (~2 s). |
 | `npm run fixtures` | Regenera `fixtures/xml/` (30 casos, 65 XML) y `fixtures/manifest.json` desde `fixtures/generate.py`. |
 | `python3 fixtures/generate.py --check` | Verifica que fixtures y manifest están sincronizados (`FIXTURES OK`). |

@@ -12,7 +12,10 @@ test -f dist/index.html
 echo "== 3) E2E =="
 npm run test:e2e
 
-echo "== 4) STATUS / metrics / deploy =="
+echo "== 4) Consistencia documental =="
+python3 scripts/check-docs.py
+
+echo "== 5) STATUS / metrics / deploy =="
 python3 - <<'PY'
 import json, pathlib, sys
 root = pathlib.Path(".")
@@ -32,7 +35,7 @@ print("STATUS OK:", status.get("fase"), "features:", status.get("features_done")
 PY
 
 URL="$(cat deploy-url.txt)"
-echo "== 5) Deploy HTTP check: $URL =="
+echo "== 6) Deploy HTTP check: $URL =="
 HTTP_CODE="$(curl -fsS -L --max-time 25 -o /tmp/rep-check-live.html -w '%{http_code}' "$URL" || true)"
 if [ "$HTTP_CODE" != "200" ]; then
   echo "ERROR: deploy URL devolvió HTTP $HTTP_CODE"

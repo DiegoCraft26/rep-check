@@ -47,6 +47,8 @@ describe('configuración de integración continua', () => {
     expect(fs.existsSync(path.join(ROOT, 'vitest.stress.config.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'stress', 'stress.test.ts'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'scripts', 'smoke-live.mjs'))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'scripts', 'check-docs.py'))).toBe(true);
+    expect(read('scripts/verify.sh')).toContain('python3 scripts/check-docs.py');
     expect(fs.existsSync(path.join(ROOT, 'scripts', 'screenshots.mjs'))).toBe(true);
   });
 });

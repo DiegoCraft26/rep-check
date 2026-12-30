@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 60 (2026-12-30, verificador de consistencia documental)
+
+- **Nuevo `scripts/check-docs.py` (`npm run docs:check`), integrado en
+  `scripts/verify.sh`:** 60 comprobaciones de archivos requeridos, enlaces/imágenes
+  locales de Markdown y HTML, 30 casos/65 XML sintéticos, `STATUS.json`/`metrics.jsonl`
+  (JSON, campos, rounds monótonos, coherencia con `METRICS.md`), enlaces clave del
+  README, ausencia de secretos evidentes y cifras clave de tests/e2e en README e
+  INFORME.
+- **README:** menciona 233 pruebas unitarias y 30 e2e; añade `npm run docs:check`.
+- **docs/OPERACION y tests/ci-config:** documentan y verifican el nuevo paso del
+  verificador. **233/233** unitarias y **30/30** e2e.
+
 ## Ronda 59 (2026-12-30, CI completa con cobertura, estrés y fixtures)
 
 - **`.github/workflows/ci.yml` actualizado:** en push/PR a `main` ejecuta

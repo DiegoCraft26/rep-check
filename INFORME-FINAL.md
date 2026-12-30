@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 59). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 60). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -85,7 +85,11 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - `npm audit` → **0 vulnerabilidades** (`npm-audit-ronda7.log`, `npm-audit-ronda8.log`,
   `npm-audit-ronda11.log`).
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;
-  salidas en `agente/evidencia/verify-ronda*.log`.
+  incluye `npm run docs:check` (60 comprobaciones documentales) y salidas en
+  `agente/evidencia/verify-ronda*.log`.
+- **GitHub Actions CI:** run `52821637363` del commit `426a77f` → **success** en 1m28s
+  con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y `test:e2e`
+  (`github-ci-ronda59.log`).
 - **Clon limpio (ronda 50, commit `3c1aabd`):** `generate.py --check` → `FIXTURES OK`;
   `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 233/233; cobertura 98.82% /
   93.47% / 100% / 99.50%; `npm run build` OK; `npm run test:e2e` → 26/26;

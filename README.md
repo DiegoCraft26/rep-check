@@ -3,7 +3,7 @@
 **Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
-- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`).
+- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **233 pruebas unitarias** y **30 e2e** en verde.
 - **12 reglas SAT** documentadas en [RULES.md](RULES.md).
 - Exportación a **Excel de 3 hojas** (Resumen y Facturas / Pagos / Alertas) con totales idénticos a pantalla.
 - Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).
@@ -151,12 +151,13 @@ Requisitos: Node 20+ (probado con Node 24), npm y Python 3 (solo para regenerar 
 ```bash
 npm install
 npm run dev            # servidor local Vite
-npm test               # pruebas unitarias (Vitest)
+npm test               # 233 pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
 npm run test:coverage  # cobertura V8 del motor con umbrales 95/90/95/95
 npm run stress         # estrés/fuzz determinista (4,000 XML mutados + 8,000 facturas)
 npm run audit          # npm audit (0 vulnerabilidades)
+npm run docs:check     # consistencia de enlaces, métricas, STATUS y artefactos
 npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
 npm run smoke:live     # suite de 35 comprobaciones contra el sitio publicado
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
