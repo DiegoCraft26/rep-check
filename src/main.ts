@@ -1,5 +1,6 @@
 import './style.css';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
+import { summarizeAlertsByRule } from './engine/alertSummary';
 import { getInvoiceDetails } from './engine/details';
 import { isInvoiceSortKey, sortInvoices, type InvoiceSortKey, type SortDir } from './engine/sort';
 import { processXmlFiles } from './engine/reconcile';
@@ -83,6 +84,7 @@ app.innerHTML = `
             <h2>Resultados de la conciliación</h2>
             <div class="actions" style="margin-top:0">
               <button type="button" class="btn btn-primary" id="export-btn" data-testid="export-btn" disabled>Exportar Excel (.xlsx)</button>
+              <button type="button" class="btn no-print" id="print-btn" data-testid="print-btn">Imprimir / PDF</button>
               <button type="button" class="btn" id="reset-btn" data-testid="reset-btn">Limpiar</button>
             </div>
           </div>
@@ -187,6 +189,7 @@ app.innerHTML = `
           </div>
 
           <div id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden data-testid="panel-alerts">
+            <div id="rule-summary" class="rule-summary" aria-label="Resumen de alertas por regla" data-testid="rule-summary"></div>
             <div class="toolbar">
               <label class="field">Buscar
                 <input id="alert-search" type="search" placeholder="Código, archivo, mensaje…" data-testid="alert-search" />
@@ -1079,6 +1082,53 @@ function alertMatches(a: Alert, q: string, rule: string, severity: string): bool
   return true;
 }
 
+function renderRuleSummary() {
+  const container = $('rule-summary');
+  const result = currentResult;
+  if (!result) {
+    container.replaceChildren();
+    return;
+  }
+  const summary = summarizeAlertsByRule(result.alerts);
+  const currentRule = ($('alert-rule') as HTMLSelectElement).value;
+  const frag = document.createDocumentFragment();
+  for (const r of summary) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = [
+      'rule-chip',
+      currentRule === r.ruleId ? 'active' : '',
+      r.total === 0 ? 'zero' : '',
+      r.errors > 0 ? 'has-errors' : r.warns > 0 ? 'has-warns' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    btn.dataset.testid = 'rule-chip';
+    btn.dataset.rule = r.ruleId;
+    btn.setAttribute('aria-pressed', String(currentRule === r.ruleId));
+    btn.setAttribute(
+      'aria-label',
+      `${r.ruleId} ${r.title}: ${r.total} alerta(s), ${r.errors} error(es), ${r.warns} aviso(s). ${
+        currentRule === r.ruleId ? 'Quitar filtro' : 'Filtrar alertas'
+      }`,
+    );
+    btn.title = `${r.ruleId} — ${r.title}`;
+    const id = document.createElement('strong');
+    id.textContent = r.ruleId;
+    const count = document.createElement('span');
+    count.className = 'rule-count';
+    count.textContent = String(r.total);
+    btn.append(id, count);
+    btn.addEventListener('click', () => {
+      const select = $('alert-rule') as HTMLSelectElement;
+      select.value = select.value === r.ruleId ? '' : r.ruleId;
+      renderAlerts();
+    });
+    frag.append(btn);
+  }
+  container.replaceChildren(frag);
+}
+
 function renderAlerts() {
   const result = currentResult;
   if (!result) return;
@@ -1136,6 +1186,7 @@ function renderAlerts() {
       ? `${filtered.length} alerta(s)`
       : `${filtered.length} de ${result.alerts.length} alerta(s)`;
   if (filtered.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+  renderRuleSummary();
 }
 
 ($('alert-search') as HTMLInputElement).addEventListener('input', renderAlerts);
@@ -1207,6 +1258,11 @@ resetBtn.addEventListener('click', (ev) => {
   ($('alert-search') as HTMLInputElement).value = '';
   ($('alert-rule') as HTMLSelectElement).value = '';
   ($('alert-severity') as HTMLSelectElement).value = '';
+  $('rule-summary').replaceChildren();
+});
+
+$('print-btn').addEventListener('click', () => {
+  window.print();
 });
 
 // Compatibilidad para pruebas de rendimiento sin UI: API mínima de solo lectura.

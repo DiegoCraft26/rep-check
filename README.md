@@ -27,7 +27,9 @@
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
      saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
-     regla, severidad y texto.
+     regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
+     con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
+     la impresión del navegador con estilos `@media print` que ocultan los controles.
 4. Pulsa **Exportar Excel (.xlsx)** para descargar el libro generado localmente.
 
 ### Qué significa “SIN_REP”
@@ -82,6 +84,7 @@ src/engine/
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
+  alertSummary.ts   Resumen determinista de alertas por regla (R01–R12)
   exportExcel.ts    Libro Excel de 3 hojas con ExcelJS y neutralización de fórmulas
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor

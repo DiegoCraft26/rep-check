@@ -255,6 +255,59 @@ test('entradas inválidas: archivos no XML, drop vacío, XML roto y archivo vac�
   await expect(page.getByTestId('alert-row').first()).toContainText('R01:XML_INVALIDO');
 });
 
+test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('rule-summary')).toBeVisible();
+  await expect(page.getByTestId('rule-chip')).toHaveCount(12);
+
+  const chipR05 = page.locator('[data-testid="rule-chip"][data-rule="R05"]');
+  await expect(chipR05).toContainText('R05');
+  await expect(chipR05).toContainText('1');
+  await expect(chipR05).toHaveAttribute('aria-pressed', 'false');
+  await chipR05.click();
+  await expect(page.getByTestId('alert-rule')).toHaveValue('R05');
+  await expect(chipR05).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row').first()).toContainText('R05:UUID_HUERFANO');
+
+  // Segundo clic en el chip quita el filtro
+  await chipR05.click();
+  await expect(page.getByTestId('alert-rule')).toHaveValue('');
+  await expect(chipR05).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.getByTestId('alert-row').count()).toBeGreaterThan(10);
+
+  // El select sincroniza el estado del chip y el conteo de R10 (2 alertas)
+  await page.getByTestId('alert-rule').selectOption('R10');
+  await expect(page.locator('[data-testid="rule-chip"][data-rule="R10"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByTestId('alert-row')).toHaveCount(2);
+  await page.getByTestId('alert-rule').selectOption('');
+
+  // Botón Imprimir / PDF llama a window.print()
+  await page.evaluate(() => {
+    (window as any).__printed = false;
+    window.print = () => {
+      (window as any).__printed = true;
+    };
+  });
+  await page.getByTestId('print-btn').click();
+  expect(await page.evaluate(() => (window as any).__printed)).toBe(true);
+
+  // En media print se ocultan controles y se muestra la tabla de alertas
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('header.top')).toBeHidden();
+  await expect(page.getByTestId('tab-invoices')).toBeHidden();
+  await expect(page.getByTestId('print-btn')).toBeHidden();
+  await expect(page.getByTestId('alerts-table')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.locator('header.top')).toBeVisible();
+});
+
 test('detalle por factura: muestra parcialidades y alertas, conserva foco y se limpia al reiniciar', async ({
   page,
 }) => {

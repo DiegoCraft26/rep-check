@@ -809,3 +809,132 @@ th[aria-sort='descending'] .sort-icon {
   color: var(--brand-2);
   font-weight: 800;
 }
+
+.rule-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.rule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rule-chip:hover {
+  border-color: #9db6d1;
+  background: #f4f8fc;
+}
+
+.rule-chip:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+}
+
+.rule-chip .rule-count {
+  background: #e6edf5;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-chip.has-errors {
+  border-color: #e7b2b6;
+  color: var(--err);
+}
+
+.rule-chip.has-errors .rule-count {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.rule-chip.has-warns {
+  border-color: #ead9a5;
+  color: var(--warn);
+}
+
+.rule-chip.has-warns .rule-count {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.rule-chip.zero {
+  opacity: 0.55;
+}
+
+.rule-chip.active {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 1px;
+  background: #eaf3fb;
+  opacity: 1;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .top,
+  .skip-link,
+  .dropzone + .actions,
+  .privacy-note,
+  .status-bar,
+  .toolbar,
+  .tabs,
+  .actions,
+  footer.foot,
+  .no-print,
+  section[aria-labelledby='rules-title'] {
+    display: none !important;
+  }
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+  main {
+    margin-top: 0;
+    gap: 10px;
+  }
+  .card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+    border-color: #999;
+  }
+  table.data th {
+    position: static;
+    background: #eee !important;
+    color: #000;
+  }
+  table.data td,
+  table.data th {
+    border-bottom: 1px solid #bbb;
+  }
+  .badge {
+    border: 1px solid #666;
+    background: transparent !important;
+    color: #000 !important;
+  }
+  .stat {
+    box-shadow: none;
+    border-color: #999;
+  }
+  tr,
+  .rule-item {
+    break-inside: avoid;
+  }
+}

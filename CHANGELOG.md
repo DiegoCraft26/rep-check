@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 6 (2026-12-30, resumen por regla e impresión)
+
+- **Resumen por regla en Alertas:** 12 chips clicables (R01–R12) con conteo de
+  alertas, severidad visual (errores/avisos/cero) y filtro rápido sincronizado con el
+  selector de regla; `aria-pressed` y etiquetas accesibles. Módulo puro
+  `src/engine/alertSummary.ts` con 5 pruebas unitarias nuevas → **120/120**.
+- **Impresión / PDF:** botón “Imprimir / PDF” (`window.print()`) y hoja `@media print`
+  que oculta cabecera, controles, pestañas y pie, expande tablas sin scroll y evita
+  cortar filas.
+- **E2E:** nueva prueba de resumen por regla, sincronización chip/selector y estilos
+  de impresión → **9/9 e2e**.
+- **Docs:** README, INFORME-FINAL, METRICS y STATUS actualizados.
+
 ## Ronda 5 (2026-12-30, propiedades aleatorias y CSP estricta)
 
 - **Pruebas de propiedades deterministas:** `tests/properties.test.ts` con PRNG
