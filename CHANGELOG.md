@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 112 (2026-12-30, clon limpio 121a0c7 y CI 52856704604 consolidados)
+
+- **Evidencia consolidada:** `INFORME-FINAL.md` documenta el clon limpio ronda 111
+  (`121a0c7`; 240/240, cobertura 98.84% / 94.73% / 100% / 99.51%, stress 4/4, build
+  315.23 kB / 68.87 kB gzip, 39/39 e2e) y los runs CI `52856704604` (`121a0c7`) y
+  `52859131149` (`750df0a`) → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y
+  **39/39** e2e.
+
 ## Ronda 111 (2026-12-30, clon limpio 121a0c7 y e2e 14× 546/546)
 
 - **Clon limpio del repo público (commit `121a0c7`):** `FIXTURES OK`; `npm ci`;
