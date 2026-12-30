@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 87). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 88). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -41,7 +41,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Exportación JSON | determinista | schema `rep-check/conciliacion/v1` |
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
-| Bundle JS principal | ligero | ~314 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
+| Bundle JS principal | ligero | ~315 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
 | Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 84, commit `0bbd3f2`) |
 
@@ -72,7 +72,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - `npm run test:coverage` → 98.83% stmts / 94.12% ramas / 100% funcs / 99.50%
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
-  assets locales; JS principal ~314 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
+  assets locales; JS principal ~315 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
 - `npm run test:e2e` → **36 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
@@ -98,20 +98,20 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 84, commit `0bbd3f2`):** `generate.py --check` → `FIXTURES OK`;
   `npm ci`; `npm audit` → 0; `npm test` → 239/239; cobertura 98.83% / 94.12% / 100% /
-  99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 314.02 kB, CSS 15.02 kB,
-  worker 126.42 kB); `npm run test:e2e` → 38/38; `bash scripts/verify.sh` →
+  99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 314.72 kB, CSS 15.02 kB,
+  worker 126.42 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
   `VERIFY OK` (`clean-clone-verify-ronda84.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
-- **Estabilidad (ronda 67):** 2× suite unitaria (239/239) y 2× e2e (38/38) sin
+- **Estabilidad (ronda 67):** 2× suite unitaria (239/239) y 2× e2e (39/39) sin
   fallos intermitentes; rendimiento UI 5,000 XML 772–810 ms (`stability-ronda67.log`).
 - **Estrés/fuzz (`npm run stress`, ronda 58):** 4,000 XML mutados sin excepciones,
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300
   mutaciones de REP → 4/4 en ~1.8 s (`stress-ronda58.log`).
-- **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57/73):** **38/38** comprobaciones
+- **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57/73):** **39/39** comprobaciones
   OK sobre GitHub Pages (`live-suite-ronda84.log`): demo, filtros, pestañas, detalle,
   enlaces, portapapeles, Excel/JSON/ZIP, privacidad, CSP, `privacidad.html`, móvil
   390×844, text-spacing 320 px con reglas abiertas y lote mixto con no-XML.

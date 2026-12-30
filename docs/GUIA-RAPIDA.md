@@ -95,6 +95,8 @@ MXN excluyen facturas en moneda extranjera (se informa cuántas hay).
   red** (CSP `connect-src 'none'`). No se usa `localStorage`, cookies ni analítica.
 - Puedes cambiar entre pestañas con `←` / `→`, `Home` / `End` cuando el foco está en
   las pestañas; `Enter` o `Espacio` en la zona de carga abren el selector de archivos.
+- Atajos de búsqueda: `/` enfoca la búsqueda de Facturas (y cambia a esa pestaña);
+  `Escape` limpia la búsqueda de Facturas, Pagos o Alertas.
 - El enlace **Saltar al contenido principal** aparece al tabular desde el inicio.
 - La interfaz respeta `prefers-color-scheme` (claro/oscuro) y
   `prefers-reduced-motion`.

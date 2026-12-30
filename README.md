@@ -6,7 +6,7 @@
 **Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
-- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **239 pruebas unitarias** y **38 e2e** en verde.
+- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **239 pruebas unitarias** y **39 e2e** en verde.
 - **12 reglas SAT** documentadas en [RULES.md](RULES.md).
 - Exportación a **Excel de 3 hojas** (Resumen y Facturas / Pagos / Alertas) con totales idénticos a pantalla.
 - Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).
@@ -39,7 +39,7 @@
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
      moneda, alertas (con/sin o por regla específica R01–R12), **RFC** de emisor o
      receptor y rango de fechas Desde/Hasta, con botón **Limpiar filtros** propio de la
-     vista. El botón
+     vista. Atajos: `/` enfoca la búsqueda de Facturas y `Escape` limpia la búsqueda activa. El botón
      **Ver/Ocultar** de cada fila despliega el detalle de la
      factura: pagos aplicados en orden, alertas que la afectan y la tabla de notas de
      crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
@@ -284,7 +284,7 @@ Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=
 `-`, `@`, tabulador, CR o LF se neutralizan anteponiendo un apóstrofo para evitar
 inyección de fórmulas. El XLSX se genera con un escritor OOXML propio sobre `fflate` (celdas
 `inlineStr`, estilos, anchos, paneles congelados y autofiltro), por lo que el bundle
-principal queda en ~314 kB (~68 kB gzip). ExcelJS se usa solo como lector independiente
+principal queda en ~315 kB (~68 kB gzip). ExcelJS se usa solo como lector independiente
 en las pruebas.
 
 ### Fixtures sintéticos

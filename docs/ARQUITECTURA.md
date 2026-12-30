@@ -166,7 +166,8 @@ reglas tengan casos esperados en el manifest.
 - **Tablas:** encabezado `position: sticky`, contenedores `tabindex=0 role=region`,
   render inicial de 300 filas con **Mostrar más** (+300), contadores `aria-live`.
 - **Teclado y preferencias:** skip link, pestañas con flechas/Home/End, Enter/Space en
-  dropzone, Enter en orden/detalle/enlaces; `prefers-color-scheme` (claro/oscuro),
+  dropzone, Enter en orden/detalle/enlaces, `/` enfoca la búsqueda de Facturas y
+  `Escape` limpia búsquedas; `prefers-color-scheme` (claro/oscuro),
   `prefers-reduced-motion` y espaciado de texto WCAG 1.4.12 verificados.
 - **Privacidad de UI:** todo el texto de XML/archivos se inserta con `textContent`/
   `createElement` (probado contra payloads XSS); único `innerHTML` es la plantilla
@@ -210,7 +211,7 @@ ExcelJS queda en `devDependencies` como lector independiente en las pruebas.
   líneas en `src/engine/`, con umbrales 95/90/95/95 en `vitest.config.ts`.
 - **Estrés (`npm run stress`, separado):** 4,000 XML mutados, 200 lotes aleatorios,
   8,000 facturas válidas (~0.6 s) y 300 mutaciones de REP.
-- **E2E (Playwright, 38):** demo/filtros/fechas/limpiar, Excel/JSON/ZIP y roundtrip
+- **E2E (Playwright, 39):** demo/filtros/fechas/limpiar, Excel/JSON/ZIP y roundtrip
   demo ZIP, ordenamiento, entradas inválidas, resumen por regla e impresión/PDF,
   detalle/NC, privacidad (0 peticiones, CSP, storage 0), carpeta `webkitdirectory`,
   enlaces Alertas/Pagos→Factura, límite >5 MB, XSS de renderizado, paginación

@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 88 (2026-12-30, atajos / y Escape para búsquedas)
+
+- **Atajos de teclado:** `/` (fuera de campos editables, con resultados cargados y sin
+  modificadores) cambia a Facturas y enfoca su búsqueda; `Escape` limpia la búsqueda de
+  Facturas, Pagos o Alertas conservando el foco. El placeholder de búsqueda indica `/`.
+  Nuevo e2e (39/39): `/` desde Alertas, escritura, `Escape`, `/` literal dentro del
+  campo y `Escape` en Pagos; **239/239** unitarias.
+- **Build:** JS 314.72 kB (68.64 kB gzip), CSS 15.14 kB. Cobertura 98.83% / 94.12% /
+  100% / 99.50%.
+- **Docs:** README, GUIA-RAPIDA, ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS,
+  KNOWN_ISSUES, PLAN, INFORME, SECURITY, CHANGELOG, METRICS y STATUS.
+
 ## Ronda 87 (2026-12-30, fix de reflow 200% detectado por CI)
 
 - **Fix real de accesibilidad (WCAG 1.4.4/1.4.10):** la nueva prueba de zoom de

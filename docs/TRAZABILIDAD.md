@@ -11,7 +11,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
 | 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **239/239** pruebas (29 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **38/38** pruebas |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **39/39** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser*.test.ts`; `tests/edge-cases.test.ts`; `tests/fixtures.test.ts` (30 casos); `tests/rules-doc.test.ts` |
@@ -75,7 +75,7 @@ reglas tienen al menos un caso en los fixtures.
 | Privacidad: CSP en producción | `vite.config.ts` inyecta `default-src 'self'; script-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`; e2e verifica meta, `fetch` bloqueado, script inline bloqueado, 0 peticiones, 0 storage/cookies al procesar |
 | Seguridad de entrada | XML validado, límite 5 MB/archivo, sin resolución de entidades externas (prueba XXE), DOM con `textContent`, Excel con neutralización de fórmulas (`= + - @ tab CR LF`) y prueba XSS de renderizado sin ejecución |
 | Dependencias | `npm audit` = **0 vulnerabilidades**; runtime: `decimal.js`, `fast-xml-parser` 5.12.2, `fflate`; `exceljs` solo devDependency (lector independiente); overrides `unzipper` 0.12.5 / `uuid` 11.1.1 |
-| Bundle | JS principal ~314 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB; escritor XLSX propio con fflate |
+| Bundle | JS principal ~315 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB; escritor XLSX propio con fflate |
 | Accesibilidad | axe-core WCAG 2 A/AA sin violaciones en inicio, resultados, detalle, Pagos, Alertas, 320/390 px, oscuro y privacidad; teclado completo; `prefers-reduced-motion`; WCAG 1.4.12; `aria-sort`, `aria-expanded`, `aria-busy`, `aria-pressed`; estilos `@media print` |
 | Documentación | `README.md`, `RULES.md`, `PRIVACY.md`, `SECURITY.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `docs/ARQUITECTURA.md`, `docs/TRAZABILIDAD.md`, `docs/OPERACION.md`, `docs/GUIA-RAPIDA.md`, `docs/DEPENDENCIAS.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (6), `INFORME-FINAL.md`, `METRICS.md`, `metrics.jsonl`, `STATUS.json` |
 | Documentación SAT | Verificada el 2026-12-30 con browse MCP (pestaña propia) y PDFs oficiales HTTP 200 (Anexo 20 CFDI 4.0, Guía de pagos 4.0); URLs y extractos en `RULES.md` |
@@ -89,10 +89,10 @@ python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest
 npm test                               # 236/239 unitarias (Vitest)
 npm run test:coverage                  # cobertura V8 motor: 98.83% stmts / 99.50% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 38/38 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 39/39 e2e (Playwright, incl. axe-core y privacidad)
 npm run stress                         # 4/4 estrés/fuzz separado
 npm run docs:check                     # DOCS OK (70 comprobaciones)
-npm run smoke:live                     # 38/38 comprobaciones contra GitHub Pages
+npm run smoke:live                     # 39/39 comprobaciones contra GitHub Pages
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```

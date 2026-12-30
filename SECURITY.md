@@ -126,7 +126,7 @@ Inventario de dependencias, licencias y cadena de suministro en
 - **Disponibilidad del navegador:** un lote enorme de XML válidos puede consumir
   memoria/CPU; se limita el tamaño por archivo, no el número total de archivos. Las
   tablas renderizan inicialmente 300 filas por vista con botón “Mostrar más” (+300).
-- **Dependencias en el bundle:** el JS principal pesa ~314 kB (~68 kB gzip) y el
+- **Dependencias en el bundle:** el JS principal pesa ~315 kB (~68 kB gzip) y el
   Web Worker ~126 kB; es código local del mismo origen. No se ejecuta código remoto.
 - **Dependencias de desarrollo:** las herramientas de build/pruebas no se despliegan
   al sitio; los avisos actuales están en 0 con las versiones fijadas.

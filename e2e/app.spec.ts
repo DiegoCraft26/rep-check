@@ -1359,6 +1359,33 @@ test('zoom de texto 200% a 1280 px: sin desbordamiento horizontal y UI usable', 
   await expect(page.getByTestId('rule-summary')).toBeVisible();
 });
 
+test('atajos de teclado: / enfoca búsqueda de Facturas y Escape la limpia', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-alerts').click();
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('/');
+  await expect(page.getByTestId('tab-invoices')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('invoice-search')).toBeFocused();
+  await page.keyboard.type('10001000-0000-4000-8000-000000000001');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('invoice-search')).toHaveValue('');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await expect(page.getByTestId('invoice-search')).toBeFocused();
+  // Escribir '/' dentro de un campo no dispara el atajo
+  await page.keyboard.type('/');
+  await expect(page.getByTestId('invoice-search')).toHaveValue('/');
+  // Escape en búsqueda de Pagos también limpia
+  await page.getByTestId('tab-payments').click();
+  await page.getByTestId('payment-search').fill('13-rep-totales-mal');
+  await expect(page.getByTestId('payment-row')).toHaveCount(1);
+  await page.getByTestId('payment-search').press('Escape');
+  await expect(page.getByTestId('payment-search')).toHaveValue('');
+  await expect(page.getByTestId('payment-row')).toHaveCount(30);
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

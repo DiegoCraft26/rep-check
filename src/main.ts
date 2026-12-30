@@ -1189,6 +1189,53 @@ document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) 
 });
 
 ($('invoice-search') as HTMLInputElement).addEventListener('input', () => renderInvoices());
+($('invoice-search') as HTMLInputElement).addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    const input = ev.currentTarget as HTMLInputElement;
+    if (input.value) {
+      input.value = '';
+      renderInvoices();
+      ev.preventDefault();
+    }
+  }
+});
+($('payment-search') as HTMLInputElement).addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    const input = ev.currentTarget as HTMLInputElement;
+    if (input.value) {
+      input.value = '';
+      renderPayments();
+      ev.preventDefault();
+    }
+  }
+});
+($('alert-search') as HTMLInputElement).addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    const input = ev.currentTarget as HTMLInputElement;
+    if (input.value) {
+      input.value = '';
+      renderAlerts();
+      ev.preventDefault();
+    }
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  const target = ev.target as HTMLElement | null;
+  const editable =
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      target.isContentEditable);
+  if (ev.key === '/' && !editable && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    if (currentResult && !busy) {
+      ev.preventDefault();
+      activeTab = 'invoices';
+      renderActiveTab();
+      ($('invoice-search') as HTMLInputElement).focus();
+    }
+  }
+});
 ($('invoice-status') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-currency') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-alerts') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
