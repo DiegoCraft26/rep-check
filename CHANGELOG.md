@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 55 (2026-12-30, prefers-reduced-motion y contenido del README)
+
+- **E2E de `prefers-reduced-motion`:** con movimiento reducido verifica que las
+  transiciones de `.dropzone`/`.btn` son ≤ 1 ms, que `scroll-behavior` es `auto` y que
+  la demo sigue funcionando (30 facturas) → **28/28** e2e.
+- **README:** nueva sección **Contenido** con enlaces a Uso, Preguntas frecuentes,
+  Capturas, Privacidad, Desarrollo y Licencia.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME, SECURITY,
+  METRICS y STATUS. **231/231** unitarias.
+
 ## Ronda 54 (2026-12-30, suite de smoke en vivo reutilizable)
 
 - **Nuevo `scripts/smoke-live.mjs` (`npm run smoke:live`):** 32 comprobaciones contra

@@ -1077,6 +1077,39 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   expect(alerts.violations).toEqual([]);
 });
 
+test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const res = await page.evaluate(() => {
+    const dur = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      return getComputedStyle(el).transitionDuration;
+    };
+    const peak = (value: string | null) =>
+      Math.max(
+        ...(value ?? '0s')
+          .split(',')
+          .map((v) => (v.trim().endsWith('ms') ? parseFloat(v) / 1000 : parseFloat(v) || 0)),
+      );
+    return {
+      drop: peak(dur('.dropzone')),
+      btn: peak(dur('.btn')),
+      scroll: getComputedStyle(document.documentElement).scrollBehavior,
+    };
+  });
+  expect(res.drop).toBeLessThanOrEqual(0.001);
+  expect(res.btn).toBeLessThanOrEqual(0.001);
+  expect(res.scroll).toBe('auto');
+  // La funcionalidad sigue intacta con movimiento reducido
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+});
+
 test('accesibilidad 320px y estados filtrados: sin desbordamiento y axe WCAG 2 A/AA', async ({
   page,
 }) => {

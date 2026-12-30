@@ -12,6 +12,15 @@
 > No uses XML reales en este repositorio ni en el sitio: todos los fixtures son sintéticos
 > (`fixtures/generate.py`). El sitio publicado funciona con datos ficticios.
 
+## Contenido
+
+- [Uso](#uso)
+- [Preguntas frecuentes](#preguntas-frecuentes)
+- [Capturas](#capturas)
+- [Privacidad](#privacidad)
+- [Desarrollo](#desarrollo)
+- [Licencia / uso](#licencia--uso)
+
 ## Uso
 
 1. Abre **https://diegocraft26.github.io/rep-check/** (o `npm run dev` en local).

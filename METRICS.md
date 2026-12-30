@@ -73,3 +73,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 14:12 | 52 | 9-segunda-pasada | 227/227 | 8/8 | sí | sí | Axe 320px en estados filtrados/vacío/pagos/alertas; 27/27 e2e |
 | 2026-12-30 14:16 | 53 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | docs/DEPENDENCIAS.md + 4 tests supply-chain; 27 archivos unitarios; audit 0; 27/27 e2e |
 | 2026-12-30 14:20 | 54 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | Suite smoke:live de 32 checks contra GitHub Pages (32/32 OK); 27/27 e2e |
+| 2026-12-30 14:24 | 55 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | E2E prefers-reduced-motion + README Contenido; 28/28 e2e |
