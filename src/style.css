@@ -770,3 +770,42 @@ main:focus {
   display: grid;
   gap: 4px;
 }
+
+.th-sort {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.th-sort:hover {
+  color: var(--brand-2);
+  text-decoration: underline;
+}
+
+.th-sort:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sort-icon {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+th[aria-sort='ascending'] .sort-icon,
+th[aria-sort='descending'] .sort-icon {
+  opacity: 1;
+  color: var(--brand-2);
+  font-weight: 800;
+}

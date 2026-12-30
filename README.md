@@ -22,7 +22,8 @@
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
      moneda y alertas. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
      factura: pagos aplicados en orden, alertas que la afectan y notas de crédito
-     relacionadas.
+     relacionadas. Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
+     pueden ordenar con un clic (indicador `aria-sort`).
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
      saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
@@ -77,6 +78,7 @@ src/engine/
   parser.ts         Parser CFDI 4.0 y Pagos 2.0 con fast-xml-parser; nunca lanza por XML roto
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
+  sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
   exportExcel.ts    Libro Excel de 3 hojas con ExcelJS y neutralización de fórmulas
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor

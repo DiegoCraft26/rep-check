@@ -1,6 +1,7 @@
 import './style.css';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { getInvoiceDetails } from './engine/details';
+import { isInvoiceSortKey, sortInvoices, type InvoiceSortKey, type SortDir } from './engine/sort';
 import { processXmlFiles } from './engine/reconcile';
 import { RULES, RULES_VERSION } from './engine/rules';
 import type { Alert, InvoiceResult, ReconcileResult, StatusCounts } from './engine/types';
@@ -134,17 +135,17 @@ app.innerHTML = `
                 <caption class="sr-only">Facturas del lote con estado de conciliación, pagos y saldo</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Estado</th>
-                    <th scope="col">UUID</th>
+                    <th scope="col" data-sort-key="status" aria-sort="none"><button type="button" class="th-sort" data-sort="status">Estado <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" data-sort-key="uuid" aria-sort="none"><button type="button" class="th-sort" data-sort="uuid">UUID <span class="sort-icon" aria-hidden="true">↕</span></button></th>
                     <th scope="col">Serie-Folio</th>
-                    <th scope="col">Fecha</th>
+                    <th scope="col" data-sort-key="fecha" aria-sort="none"><button type="button" class="th-sort" data-sort="fecha">Fecha <span class="sort-icon" aria-hidden="true">↕</span></button></th>
                     <th scope="col">Emisor RFC</th>
                     <th scope="col">Receptor RFC</th>
                     <th scope="col">Moneda</th>
-                    <th scope="col" class="num">Total</th>
-                    <th scope="col" class="num">Pagado</th>
-                    <th scope="col" class="num">Saldo</th>
-                    <th scope="col" class="num">Parc.</th>
+                    <th scope="col" class="num" data-sort-key="total" aria-sort="none"><button type="button" class="th-sort" data-sort="total">Total <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="num" data-sort-key="pagado" aria-sort="none"><button type="button" class="th-sort" data-sort="pagado">Pagado <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="num" data-sort-key="saldo" aria-sort="none"><button type="button" class="th-sort" data-sort="saldo">Saldo <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="num" data-sort-key="parcialidades" aria-sort="none"><button type="button" class="th-sort" data-sort="parcialidades">Parc. <span class="sort-icon" aria-hidden="true">↕</span></button></th>
                     <th scope="col">Alertas</th>
                     <th scope="col">Archivo</th>
                     <th scope="col">Detalle</th>
@@ -292,6 +293,8 @@ let busy = false;
 
 type TabId = 'invoices' | 'payments' | 'alerts';
 let activeTab: TabId = 'invoices';
+let invoiceSortKey: InvoiceSortKey | null = null;
+let invoiceSortDir: SortDir = 'asc';
 const expandedInvoices = new Set<string>();
 
 const nf = new Intl.NumberFormat('es-MX', {
@@ -827,6 +830,23 @@ function buildInvoiceDetailRow(result: ReconcileResult, inv: InvoiceResult): HTM
   return tr;
 }
 
+function updateSortHeaders() {
+  document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) => {
+    const key = btn.dataset.sort ?? '';
+    const th = btn.closest('th');
+    if (!th) return;
+    const active = invoiceSortKey === key;
+    th.setAttribute(
+      'aria-sort',
+      active ? (invoiceSortDir === 'asc' ? 'ascending' : 'descending') : 'none',
+    );
+    const icon = btn.querySelector('.sort-icon');
+    if (icon) {
+      icon.textContent = active ? (invoiceSortDir === 'asc' ? '↑' : '↓') : '↕';
+    }
+  });
+}
+
 function renderInvoices(focusUuid?: string) {
   const tbody = $('invoices-body');
   const result = currentResult;
@@ -838,7 +858,8 @@ function renderInvoices(focusUuid?: string) {
   const filtered = result.invoices.filter((inv) =>
     invoiceMatches(inv, q, status, currency, alerts),
   );
-  const shown = filtered.slice(0, MAX_RENDER_ROWS);
+  const sorted = sortInvoices(filtered, invoiceSortKey, invoiceSortDir);
+  const shown = sorted.slice(0, MAX_RENDER_ROWS);
   const frag = document.createDocumentFragment();
   for (const inv of shown) {
     const tr = document.createElement('tr');
@@ -917,7 +938,22 @@ function renderInvoices(focusUuid?: string) {
       }
     }
   }
+  updateSortHeaders();
 }
+
+document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.sort ?? '';
+    if (!isInvoiceSortKey(key)) return;
+    if (invoiceSortKey === key) {
+      invoiceSortDir = invoiceSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      invoiceSortKey = key;
+      invoiceSortDir = 'asc';
+    }
+    renderInvoices();
+  });
+});
 
 ($('invoice-search') as HTMLInputElement).addEventListener('input', () => renderInvoices());
 ($('invoice-status') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
@@ -1153,6 +1189,9 @@ resetBtn.addEventListener('click', (ev) => {
   currentResult = null;
   activeRun = -1;
   expandedInvoices.clear();
+  invoiceSortKey = null;
+  invoiceSortDir = 'asc';
+  updateSortHeaders();
   resultsSection.hidden = true;
   resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;

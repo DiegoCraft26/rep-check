@@ -141,6 +141,120 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   expect(alertRows).toBe(Number(alertasUi));
 });
 
+test('ordenamiento de facturas: Total y Estado con aria-sort, orden exacto y reinicio', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+
+  const totalTh = page.locator('th[data-sort-key="total"]');
+  const totalBtn = page.locator('button[data-sort="total"]');
+  await expect(totalTh).toHaveAttribute('aria-sort', 'none');
+  await totalBtn.click();
+  await expect(totalTh).toHaveAttribute('aria-sort', 'ascending');
+  const readTotals = () =>
+    page.$$eval('[data-testid="invoice-row"]', (rows) =>
+      rows.map((r) => Number((r.querySelector('td.num[data-raw]') as HTMLElement).dataset.raw)),
+    );
+  const ascTotals = await readTotals();
+  expect(ascTotals).toHaveLength(30);
+  expect(ascTotals).toEqual([...ascTotals].sort((a, b) => a - b));
+
+  await totalBtn.click();
+  await expect(totalTh).toHaveAttribute('aria-sort', 'descending');
+  const descTotals = await readTotals();
+  expect(descTotals).toEqual([...descTotals].sort((a, b) => b - a));
+  expect(descTotals[0]).toBe(23200);
+  expect(descTotals[descTotals.length - 1]).toBe(1000);
+
+  const statusBtn = page.locator('button[data-sort="status"]');
+  await statusBtn.click();
+  await expect(page.locator('th[data-sort-key="status"]')).toHaveAttribute('aria-sort', 'ascending');
+  const statuses = await page.$$eval('[data-testid="invoice-row"]', (rows) =>
+    rows.map((r) => r.querySelector('.badge')?.textContent ?? ''),
+  );
+  expect(statuses).toEqual([...statuses].sort((a, b) => a.localeCompare(b, 'es')));
+  expect(statuses[0]).toBe('EXCEDIDA');
+  expect(statuses[statuses.length - 1]).toBe('SIN_REP');
+
+  // Saldo ascendente: el saldo negativo (-400.00) queda primero
+  await page.locator('button[data-sort="saldo"]').click();
+  const firstRow = page.getByTestId('invoice-row').first();
+  await expect(firstRow).toHaveAttribute('data-status', 'EXCEDIDA');
+  const firstSaldo = await firstRow
+    .locator('td.num[data-raw]')
+    .nth(2)
+    .getAttribute('data-raw');
+  expect(firstSaldo).toBe('-400.00');
+
+  // Reiniciar limpia filtros y orden
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('results')).toBeHidden();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.locator('th[data-sort-key="total"]')).toHaveAttribute('aria-sort', 'none');
+  await expect(page.getByTestId('invoice-row').first()).toHaveAttribute(
+    'data-uuid',
+    '10001000-0000-4000-8000-000000000001',
+  );
+});
+
+test('entradas inválidas: archivos no XML, drop vacío, XML roto y archivo vacío', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+
+  // Archivo que no es XML
+  await page.setInputFiles('[data-testid="file-input"]', {
+    name: 'notas.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('esto no es xml'),
+  });
+  await expect(page.getByTestId('status')).toContainText('No se encontraron archivos .xml');
+  await expect(page.getByTestId('results')).toBeHidden();
+
+  // Drop vacío
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    document.querySelector('[data-testid="dropzone"]')!.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(page.getByTestId('status')).toContainText(
+    'No se encontraron archivos en la selección',
+  );
+  await expect(page.getByTestId('results')).toBeHidden();
+
+  // Solo un XML roto: se muestra en Alertas sin tronar
+  await page.setInputFiles('[data-testid="file-input"]', fixtureFile('16-xml-roto', 'roto.xml'));
+  await expect(page.getByTestId('status')).toContainText('Listo: 0 factura(s)', {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId('status')).toContainText('1 alerta(s)');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  await expect(page.getByTestId('invoice-count')).toContainText('0 factura');
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row').first()).toContainText('R01:XML_INVALIDO');
+  await expect(page.getByTestId('alert-row').first()).toContainText('error');
+
+  // Archivo XML vacío
+  await page.getByTestId('reset-btn').click();
+  await page.setInputFiles('[data-testid="file-input"]', {
+    name: 'vacio.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.alloc(0),
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo: 0 factura(s)', {
+    timeout: 30_000,
+  });
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row').first()).toContainText('R01:XML_INVALIDO');
+});
+
 test('detalle por factura: muestra parcialidades y alertas, conserva foco y se limpia al reiniciar', async ({
   page,
 }) => {

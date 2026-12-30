@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 3) hasta la ventana de cierre (18:25 CST).
+(ronda 4) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -14,18 +14,18 @@ Se construyó `rep-check` con TypeScript + Vite + Web Worker + Vitest + Playwrig
 motor determinista sin IA en runtime, aritmética decimal exacta (`decimal.js`),
 parser CFDI 4.0 / Pagos 2.0, cruce por UUID con parcialidades y REP que paga varias
 facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
-`fixtures/generate.py`, 102 pruebas unitarias en verde, 6 pruebas e2e (incluyendo
+`fixtures/generate.py`, 110 pruebas unitarias en verde, 8 pruebas e2e (incluyendo
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 3)
+## Métricas verificadas (ronda 4)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
 | Reglas SAT documentadas | 12 | 12 (`RULES.md`, `src/engine/rules.ts`) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML (`fixtures/manifest.json`) |
-| Pruebas unitarias | ≥ 40 | 102 / 102 en verde (Vitest) |
-| Pruebas e2e | — | 6 / 6 en verde (Playwright) |
+| Pruebas unitarias | ≥ 40 | 110 / 110 en verde (Vitest) |
+| Pruebas e2e | — | 8 / 8 en verde (Playwright) |
 | Build de producción | OK | `tsc --noEmit && vite build` OK (`dist/index.html`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.56 s (`tests/performance.test.ts`) |
 | Rendimiento UI 5,000 XML | < 10 s | ~0.72 s (`e2e/app.spec.ts`) |
@@ -35,11 +35,11 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
 ## Evidencia
 
-- `npm test`: 8 archivos, 102 pruebas aprobadas.
+- `npm test`: 9 archivos, 110 pruebas aprobadas.
 - `npm run build`: build Vite correcto con Web Worker empaquetado localmente.
-- `npm run test:e2e`: 6 pruebas aprobadas (demo/filtros/Excel, detalle por factura,
-  privacidad sin red, carpeta `webkitdirectory`, accesibilidad/alcance, rendimiento
-  5,000 XML).
+- `npm run test:e2e`: 8 pruebas aprobadas (demo/filtros/Excel, ordenamiento,
+  entradas inválidas, detalle por factura, privacidad sin red, carpeta
+  `webkitdirectory`, accesibilidad/alcance, rendimiento 5,000 XML).
 - `python3 fixtures/generate.py --check`: `FIXTURES OK`.
 - `bash scripts/verify.sh`: salida `VERIFY OK` (se anexa en la sección de verificación).
 - `deploy-url.txt` / `STATUS.json`: URL de GitHub Pages.

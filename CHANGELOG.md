@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 4 (2026-12-30, ordenamiento y entradas inválidas)
+
+- **Ordenamiento de facturas:** encabezados clicables con `aria-sort` e indicador
+  visual (Estado, UUID, Fecha, Total, Pagado, Saldo, Parcialidades), orden estable con
+  `Decimal` exacto para importes, empates en orden original y reinicio a orden base al
+  pulsar “Limpiar”. Módulo puro `src/engine/sort.ts` con 8 pruebas unitarias nuevas.
+- **E2E:** nueva prueba de ordenamiento (Total asc/desc, Estado, Saldo negativo,
+  `aria-sort`, reinicio) y nueva prueba de entradas inválidas (archivo no XML, drop
+  vacío, XML roto mostrado en Alertas y archivo XML vacío) → **8/8 e2e**.
+- **Docs:** README, INFORME-FINAL, METRICS y STATUS actualizados.
+
 ## Ronda 3 (2026-12-30, detalle por factura)
 
 - **Detalle expandible por factura:** botón “Ver/Ocultar” con `aria-expanded` y
