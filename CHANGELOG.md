@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 81 (2026-12-30, ramas de exportExcel y cobertura 94.08% ramas)
+
+- **Nueva prueba en `tests/branches.test.ts`:** exportExcel con pago sin `doctos`, sin
+  `tipoCambioP`, archivo sin alertas y alerta con regla desconocida/sin UUID → sin
+  errores, hojas generadas; `exportExcel.ts` alcanza **100% stmts/branches/funcs/lines**
+  y cobertura motor **98.82% stmts / 94.08% ramas / 100% funcs / 99.50% líneas** →
+  **238/238** unitarias; **36/36** e2e.
+- **Docs:** README, INFORME, KNOWN_ISSUES, ARQUITECTURA, TRAZABILIDAD, OPERACION,
+  DEPENDENCIAS, SECURITY, CHANGELOG, METRICS y STATUS.
+
 ## Ronda 80 (2026-12-30, lote mixto ZIP+XML+no-XML en una carga)
 
 - **Nuevo e2e:** una sola selección con `parcial.zip` (factura + REP dentro), un XML

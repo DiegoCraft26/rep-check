@@ -121,8 +121,8 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     `build`, Chromium y `test:e2e` (Node 22). Usa `actions/checkout@v7` y
     `actions/setup-node@v7` (sin aviso de deprecación de Node 20). La publicación en
     GitHub Pages se hace con `scripts/deploy.sh` (rama `gh-pages`) y no depende de la CI.
-29. **Cobertura y estrés:** la suite normal son 237 pruebas unitarias (cobertura motor
-    98.82% stmts / 93.77% ramas / 100% funcs / 99.50% líneas, con umbrales) y 36 e2e.
+29. **Cobertura y estrés:** la suite normal son 238 pruebas unitarias (cobertura motor
+    98.82% stmts / 94.08% ramas / 100% funcs / 99.50% líneas, con umbrales) y 36 e2e.
     `npm run stress` (separado) añade 4,000 XML mutados, 200 lotes aleatorios, 8,000
     facturas válidas (~0.6 s) y 300 mutaciones de REP; no sustituye una validación con
     CFDIs reales timbrados.

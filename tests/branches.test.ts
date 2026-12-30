@@ -25,4 +25,35 @@ describe('ramas defensivas de exportExcel y motor', () => {
     expect(r.summary.saldoMxn).toBe('11600.00');
     expect(r.payments).toHaveLength(0);
   });
+
+  it('exportExcel tolera pagos sin doctos/moneda, alertas sin UUID o regla desconocida', () => {
+    const base = processXmlFiles(readCaseInputs('01-pagada-total'));
+    const pagoBase = base.payments[0].pagos[0];
+    const weird = {
+      ...base,
+      alerts: [
+        { ruleId: 'R99', code: 'R99:DESCONOCIDA', severity: 'warn', file: 'raro.xml', message: 'alerta rara' },
+      ],
+      payments: [
+        {
+          ...base.payments[0],
+          file: 'nuevo-pago.xml',
+          pagos: [
+            {
+              ...pagoBase,
+              tipoCambioP: undefined as any,
+              monto: '10.00',
+              doctos: [],
+            },
+          ],
+        },
+      ],
+    } as any;
+    const sheets = buildSheets(weird);
+    expect(sheets).toHaveLength(3);
+    const pagosRows = sheets[1].rows;
+    expect(pagosRows.some((r) => String(r[0]?.value ?? '') === 'nuevo-pago.xml')).toBe(true);
+    const alertasRows = sheets[2].rows;
+    expect(alertasRows.some((r) => String(r[0]?.value ?? '') === 'R99')).toBe(true);
+  });
 });
