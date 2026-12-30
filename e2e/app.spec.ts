@@ -1077,6 +1077,64 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   expect(alerts.violations).toEqual([]);
 });
 
+test('accesibilidad 320px y estados filtrados: sin desbordamiento y axe WCAG 2 A/AA', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const assertAxe = async (label: string) => {
+    const res = await new AxeBuilder({ page }).withTags(tags).analyze();
+    if (res.violations.length) {
+      throw new Error(
+        `AXE 320 ${label}:\n` +
+          res.violations.map((v) => `${v.id} [${v.impact}] ${v.help}`).join('\n'),
+      );
+    }
+    expect(res.violations).toEqual([]);
+  };
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  await page.goto('/');
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('inicio');
+
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('demo');
+
+  // Facturas filtradas por estado + detalle expandido
+  await page.getByTestId('invoice-status').selectOption('REVISAR');
+  await expect(page.getByTestId('invoice-row').first()).toBeVisible();
+  await page.getByTestId('invoice-toggle').first().click();
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('facturas filtradas y detalle');
+
+  // Estado vacío de filtros
+  await page.getByTestId('invoice-search').fill('zzz-sin-resultados');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('estado vacío');
+
+  // Pagos filtrados con alertas REP
+  await page.getByTestId('tab-payments').click();
+  await page.getByTestId('payment-alerts').selectOption('__CON__');
+  await expect(page.getByTestId('payment-row').first()).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('pagos filtrados');
+
+  // Alertas filtradas por regla y ordenadas
+  await page.getByTestId('tab-alerts').click();
+  await page.getByTestId('alert-rule').selectOption('R08');
+  await page.locator('button[data-alert-sort="severity"]').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(3);
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await assertAxe('alertas filtradas y ordenadas');
+});
+
 test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móvil e impresión clara', async ({
   page,
 }) => {

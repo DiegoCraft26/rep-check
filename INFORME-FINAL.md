@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 51). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 52). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -30,7 +30,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
 | Pruebas unitarias | ≥ 40 | **227 / 227** en verde (Vitest, 26 archivos) |
-| Pruebas e2e | — | **26 / 26** en verde (Playwright) |
+| Pruebas e2e | — | **27 / 27** en verde (Playwright) |
 | Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.47% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
@@ -73,14 +73,15 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
-- `npm run test:e2e` → **26 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
+- `npm run test:e2e` → **27 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
   factura, privacidad sin red, carpeta `webkitdirectory`, rango de fechas, limpiar
   filtros por pestaña, enlaces Alerta/Pago→Factura, accesibilidad/alcance,
   axe-core WCAG 2 A/AA escritorio/móvil/modo oscuro, página de privacidad,
   paginación incremental 305 alertas, seguridad de renderizado/XSS, límite >5 MB en
-  UI, fallback de portapapeles y rendimiento 5,000 XML).
+  UI, fallback de portapapeles, accesibilidad 320 px en estados filtrados y
+  rendimiento 5,000 XML).
 - `npm audit` → **0 vulnerabilidades** (`npm-audit-ronda7.log`, `npm-audit-ronda8.log`,
   `npm-audit-ronda11.log`).
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;

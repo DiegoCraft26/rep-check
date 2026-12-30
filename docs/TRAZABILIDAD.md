@@ -11,7 +11,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
 | 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **227/227** pruebas (26 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **26/26** pruebas |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **27/27** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser.test.ts` (16); `tests/edge-cases.test.ts` (22); `tests/fixtures.test.ts` (30 casos) |
@@ -89,7 +89,7 @@ python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest
 npm test                               # 227/227 unitarias (Vitest)
 npm run test:coverage                  # cobertura V8 motor: 98.82% stmts / 99.50% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 26/26 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 27/27 e2e (Playwright, incl. axe-core y privacidad)
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```

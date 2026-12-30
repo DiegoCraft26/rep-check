@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 52 (2026-12-30, auditoría axe a 320 px y estados filtrados)
+
+- **Nuevo e2e de accesibilidad a 320×640:** recorre inicio, demo, Facturas filtradas
+  por estado con detalle expandido, estado vacío de filtros, Pagos filtrados con
+  alertas REP y Alertas filtradas/ordenadas; exige axe-core WCAG 2 A/AA sin
+  violaciones y sin desbordamiento horizontal en cada estado → **27/27** e2e;
+  **227/227** unitarias.
+- **Docs:** README, INFORME, ARQUITECTURA, TRAZABILIDAD, OPERACION, SECURITY, METRICS
+  y STATUS. Sin cambios de `src`/`dist`.
+
 ## Ronda 51 (2026-12-30, consistencia entre códigos del motor y RULES.md)
 
 - **Nuevas pruebas `tests/rules-doc.test.ts` (+3 unitarias):** extraen los códigos de
