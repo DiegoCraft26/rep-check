@@ -180,10 +180,10 @@ describe('fuzz determinista: entradas hostiles nunca lanzan excepciones', () => 
         const len = randInt(rng, 0, 60);
         let raw = '';
         for (let j = 0; j < len; j++) raw += pick(rng, WEIRD_CHARS);
-        if (i % 3 === 0) raw = pick(rng, ['=', '+', '-', '@', '\t', '\r']) + raw;
+        if (i % 3 === 0) raw = pick(rng, ['=', '+', '-', '@', '\t', '\r', '\n']) + raw;
         const clean = sanitizeCellText(raw);
         expect(clean.length).toBeLessThanOrEqual(32767);
-        if (/^[=+\-@\t\r]/.test(raw)) {
+        if (/^[=+\-@\t\r\n]/.test(raw)) {
           expect(clean.startsWith("'")).toBe(true);
         } else {
           expect(clean).toBe(raw.length > 32767 ? raw.slice(0, 32767) : raw);
