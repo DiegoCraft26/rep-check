@@ -1077,6 +1077,69 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   expect(alerts.violations).toEqual([]);
 });
 
+test('WCAG 1.4.12 espaciado de texto: sin pérdida de contenido ni overflow a 1280/320 px', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const spacing =
+    '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 320, height: 640 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.addStyleTag({ content: spacing });
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await expect(page.getByTestId('dropzone')).toBeVisible();
+    await expect(page.getByTestId('pick-files')).toBeVisible();
+    // También con el detalle de reglas abierto
+    await page.locator('details.rules summary').click();
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await page.locator('details.rules summary').click();
+    await page.getByTestId('demo-btn').click();
+    await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+    await page.addStyleTag({ content: spacing });
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await expect(page.getByTestId('summary')).toBeVisible();
+    await expect(page.getByTestId('invoice-row').first()).toBeVisible();
+    await page.getByTestId('tab-payments').click();
+    expect(await overflow()).toBeLessThanOrEqual(1);
+    await page.getByTestId('tab-alerts').click();
+    await expect(page.getByTestId('rule-summary')).toBeVisible();
+    expect(await overflow()).toBeLessThanOrEqual(1);
+  }
+});
+
+test('lote mixto: archivos no XML se ignoran y se informan sin afectar la conciliación', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const factura = fs.readFileSync('fixtures/xml/01-pagada-total/factura.xml', 'utf8');
+  const rep = fs.readFileSync('fixtures/xml/01-pagada-total/rep.xml', 'utf8');
+  await page.evaluate(
+    ([f, r]) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([f], 'factura.xml', { type: 'application/xml' }));
+      dt.items.add(new File([r], 'rep.xml', { type: 'application/xml' }));
+      dt.items.add(new File(['notas'], 'notas.txt', { type: 'text/plain' }));
+      dt.items.add(new File(['%PDF-1.4'], 'comprobante.pdf', { type: 'application/pdf' }));
+      document.querySelector('[data-testid="dropzone"]')!.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    },
+    [factura, rep],
+  );
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('1 factura(s)');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row')).toHaveAttribute('data-status', 'PAGADA');
+  await expect(page.getByTestId('process-time')).toContainText('2 archivo(s) no XML ignorados');
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

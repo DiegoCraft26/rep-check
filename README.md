@@ -14,6 +14,7 @@
 
 ## Contenido
 
+- [Guía rápida](docs/GUIA-RAPIDA.md)
 - [Uso](#uso)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Capturas](#capturas)
@@ -208,6 +209,7 @@ KNOWN_ISSUES.md     Limitaciones y fallas conocidas
 CHANGELOG.md        Bitácora de rondas de mejora
 docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
 docs/TRAZABILIDAD.md Matriz requisito→implementación→prueba/evidencia
+docs/GUIA-RAPIDA.md  Guía de uso paso a paso con estados, exportaciones y problemas comunes
 docs/OPERACION.md   Runbook: desarrollo, pruebas, deploy, troubleshooting y release
 docs/DEPENDENCIAS.md Dependencias runtime/dev, licencias y cadena de suministro
 docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv

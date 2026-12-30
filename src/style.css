@@ -133,7 +133,9 @@ header.top {
   color: #e6fff8;
   font-size: 0.86rem;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .privacy-pill .dot {
@@ -629,7 +631,7 @@ details.rules summary {
 
 .rules-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 10px;
   margin-top: 8px;
 }
@@ -640,6 +642,8 @@ details.rules summary {
   padding: 11px 12px;
   background: var(--surface-2);
   font-size: 0.82rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .rule-item code {

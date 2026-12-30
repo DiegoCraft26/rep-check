@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 56 (2026-12-30, WCAG 1.4.12, lote mixto y guía rápida)
+
+- **Auditoría WCAG 1.4.12 (espaciado de texto) a 1280 y 320 px:** nuevo e2e con
+  line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em y margen de párrafo 2em;
+  detectó y corrigió desbordamientos en `.privacy-pill` (ahora permite salto de línea)
+  y `.rules-list`/`.rule-item` (`minmax(min(260px, 100%), 1fr)` y
+  `overflow-wrap:anywhere`), probando también el detalle de reglas abierto.
+- **E2E lote mixto:** arrastra factura + REP + `.txt` + `.pdf`; verifica 1 factura
+  PAGADA y “2 archivo(s) no XML ignorados”.
+- **Nueva guía `docs/GUIA-RAPIDA.md`:** inicio rápido, carga, pestañas, estados,
+  exportaciones, privacidad/atajos, problemas comunes y capturas; enlazada desde el
+  README (Contenido y estructura).
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME,
+  SECURITY, METRICS y STATUS. **231/231** unitarias y **30/30** e2e.
+
 ## Ronda 55 (2026-12-30, prefers-reduced-motion y contenido del README)
 
 - **E2E de `prefers-reduced-motion`:** con movimiento reducido verifica que las
