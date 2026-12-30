@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 35 (2026-12-30, umbrales de cobertura y pruebas de ramas)
+
+- **Umbrales de cobertura en `vitest.config.ts`:** `npm run test:coverage` ahora falla
+  si el motor baja de 95% sentencias, 90% ramas, 95% funciones o 95% líneas.
+- **Pruebas de ramas faltantes:** +11 unitarias repartidas en `decimal.test.ts`
+  (parseAmount numérico/NaN/Infinity), `alertSort.test.ts` (severidad desconocida),
+  `sort.test.ts` (clave no válida), `paymentView.test.ts` (monto inválido y fecha
+  vacía), `invoiceView.test.ts` (fecha vacía y filtro de alerta no-R),
+  `details.test.ts` (desempates de pagos/NC, alerta solo por uuid, NC solo por
+  `ncUuids`) y `tests/branches.test.ts` (importes numéricos/inválidos en Excel y lote
+  sin REP) → **210/210** unitarias.
+- **Cobertura motor:** **98.72% stmts / 92.86% ramas / 99.18% funcs / 99.37% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 34 (2026-12-30, copiar resumen al portapapeles)
 
 - **Botón “Copiar resumen”** en la barra de resultados: copia al portapapeles

@@ -60,4 +60,16 @@ describe('ordenamiento de alertas (alertSort)', () => {
     expect(isAlertSortKey('severity')).toBe(true);
     expect(isAlertSortKey('mensaje')).toBe(false);
   });
+
+  it('severidad desconocida usa rango de respaldo al final', () => {
+    const sample = [
+      { ruleId: 'R01', code: 'R01:X', severity: 'raro', file: 'x.xml', message: 'raro' },
+      { ruleId: 'R01', code: 'R01:Y', severity: 'info', file: 'y.xml', message: 'info' },
+      { ruleId: 'R01', code: 'R01:Z', severity: 'error', file: 'z.xml', message: 'error' },
+    ] as unknown as Alert[];
+    const asc = sortAlerts(sample, 'severity', 'asc');
+    expect(asc.map((a) => a.file)).toEqual(['z.xml', 'y.xml', 'x.xml']);
+    const desc = sortAlerts(sample, 'severity', 'desc');
+    expect(desc.map((a) => a.file)).toEqual(['x.xml', 'y.xml', 'z.xml']);
+  });
 });

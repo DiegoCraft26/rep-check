@@ -36,6 +36,9 @@ describe('decimales exactos', () => {
     expect(parseAmount('')).toBeNull();
     expect(parseAmount(undefined)).toBeNull();
     expect(parseAmount('12.34.56')).toBeNull();
+    expect(parseAmount(12.34)?.toString()).toBe('12.34');
+    expect(parseAmount(Number.NaN)).toBeNull();
+    expect(parseAmount(Number.POSITIVE_INFINITY)).toBeNull();
   });
 
   it('tolerancia de 0.01 funciona en ambos sentidos', () => {

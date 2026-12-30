@@ -106,4 +106,52 @@ describe('detalle por factura (getInvoiceDetails)', () => {
     expect(d2.pagos[0].pagado).toBe('5800.00');
     expect(d2.pagos[0].montoPago).toBe('40600.00');
   });
+
+  it('cubre desempates de orden de pagos, alertas por uuid y NC solo por ncUuids', () => {
+    const base = processXmlFiles(readCaseInputs('01-pagada-total'));
+    const inv = base.invoices[0];
+    const fakeResult = {
+      ...base,
+      invoices: [{ ...inv, ncUuids: ['EG-SOLO-NC'] }],
+      alerts: [
+        { ruleId: 'R01', code: 'R01:SOLO_UUID', severity: 'warn', file: 'f.xml', uuid: inv.uuid, message: 'alerta por uuid' },
+      ],
+      egresos: [
+        { ...base.invoices[0], uuid: 'EG-SOLO-NC', tipo: 'E', relatedUuids: [], file: 'nc_b.xml', fecha: '2026-01-10T10:00:00' },
+        { ...base.invoices[0], uuid: 'EG-VACIO', tipo: 'E', relatedUuids: [inv.uuid], file: '' as any, fecha: '2026-01-10T10:00:00' },
+        { ...base.invoices[0], uuid: '', tipo: 'E', relatedUuids: [], file: 'x.xml', fecha: '2026-01-10T10:00:00' },
+      ],
+      payments: [
+        {
+          ...base.payments[0],
+          file: 'a.xml',
+          uuid: 'REP-2',
+          pagos: [{ ...base.payments[0].pagos[0], fechaPago: '2026-01-15T12:00:00', doctos: [{ ...base.payments[0].pagos[0].doctos[0], idDocumento: inv.uuid, numParcialidad: 2 }] }],
+        },
+        {
+          ...base.payments[0],
+          file: 'a.xml',
+          uuid: 'REP-1',
+          pagos: [{ ...base.payments[0].pagos[0], fechaPago: '2026-01-15T12:00:00', doctos: [{ ...base.payments[0].pagos[0].doctos[0], idDocumento: inv.uuid, numParcialidad: 1 }] }],
+        },
+        {
+          ...base.payments[0],
+          file: 'b.xml',
+          uuid: 'REP-3',
+          pagos: [{ ...base.payments[0].pagos[0], fechaPago: '2026-01-15T12:00:00', doctos: [{ ...base.payments[0].pagos[0].doctos[0], idDocumento: inv.uuid, numParcialidad: 1 }] }],
+        },
+        {
+          ...base.payments[0],
+          file: 'a.xml',
+          uuid: 'REP-0',
+          pagos: [{ ...base.payments[0].pagos[0], fechaPago: '2026-01-14T12:00:00', doctos: [{ ...base.payments[0].pagos[0].doctos[0], idDocumento: inv.uuid, numParcialidad: 1 }] }],
+        },
+      ],
+    } as any;
+    const detail = getInvoiceDetails(fakeResult, inv.uuid);
+    expect(detail.alerts.map((a) => a.code)).toEqual(['R01:SOLO_UUID']);
+    expect(detail.notasCredito.map((n) => n.uuid)).toEqual(['EG-VACIO', 'EG-SOLO-NC']);
+    expect(detail.pagos.map((p) => p.repUuid)).toEqual(['REP-0', 'REP-1', 'REP-2', 'REP-3']);
+    expect(detail.pagos.map((p) => p.numParcialidad)).toEqual([1, 1, 2, 1]);
+  });
 });

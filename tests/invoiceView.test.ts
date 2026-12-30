@@ -55,4 +55,10 @@ describe('vista de facturas (invoiceView)', () => {
     expect(invoiceMatches(target, { status: 'EXCEDIDA', from: '2026-01-11' })).toBe(false);
     expect(invoiceMatches(target, { alerts: 'R11' })).toBe(false);
   });
+
+  it('fecha vacía no se excluye por rango y filtro de alerta no-R se ignora', () => {
+    const base = invoices[0];
+    expect(invoiceMatches({ ...base, fecha: '' }, { from: '2026-01-01', to: '2026-12-31' })).toBe(true);
+    expect(invoiceMatches(base, { alerts: 'ZZ' })).toBe(true);
+  });
 });

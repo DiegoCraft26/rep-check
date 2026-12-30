@@ -123,4 +123,9 @@ describe('ordenamiento de facturas (sortInvoices)', () => {
     const weird = [makeInv({ uuid: 'x', total: 'n/a' }), makeInv({ uuid: 'y', total: '10.00' })];
     expect(sortInvoices(weird, 'total', 'asc').map((i) => i.uuid)).toEqual(['x', 'y']);
   });
+
+  it('clave de texto desconocida cae a comparación vacía estable', () => {
+    const out = sortInvoices(sample, 'otro' as any, 'asc');
+    expect(out.map((i) => i.uuid)).toEqual(['u3', 'u1', 'u2', 'u4']);
+  });
 });

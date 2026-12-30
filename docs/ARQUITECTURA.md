@@ -174,8 +174,9 @@ lector independiente en las pruebas.
   `webkitdirectory`, archivo ZIP, filtros/orden de Pagos, exportación JSON,
   página de privacidad, accesibilidad desktop/móvil y modo oscuro (axe-core WCAG
   2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
-- **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
-  worker se ejerce vía e2e).
+- **Cobertura (V8):** 98.72% sentencias / 92.86% ramas / 99.18% funciones / 99.37%
+  líneas en `src/engine/`, con umbrales mínimos en `vitest.config.ts` (95/90/95/95);
+  el código de UI y worker se ejerce vía e2e.
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,
   pagos y alertas, en modo claro y oscuro y en móvil; regiones desplazables enfocables,
   contraste >= 4.5:1, foco visible y nombres accesibles. Impresión siempre en paleta clara. Matriz de requisitos en `docs/TRAZABILIDAD.md`.

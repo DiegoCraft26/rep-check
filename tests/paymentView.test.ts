@@ -112,4 +112,13 @@ describe('vista de pagos (paymentView)', () => {
     const usdFeb = filterAndSortPagos(allRows, { from: '2026-02-01', to: '2026-02-28', moneda: 'USD' });
     expect(usdFeb.every((r) => r.monedaDR === 'USD')).toBe(true);
   });
+
+  it('maneja montos inválidos al ordenar y fechas vacías', () => {
+    const base = { ...allRows[0], montoPago: 'n/a' };
+    const rows = [base, { ...allRows[0], file: 'b.xml', montoPago: '10.00' }];
+    const sorted = filterAndSortPagos(rows, { sortKey: 'monto', sortDir: 'asc' });
+    expect(sorted[0].montoPago).toBe('n/a');
+    const sinFecha = { ...allRows[0], fechaPago: '' };
+    expect(pagoMatchesFilters(sinFecha, { from: '2026-01-01', to: '2026-12-31' })).toBe(true);
+  });
 });

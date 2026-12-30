@@ -13,6 +13,12 @@ export default defineConfig({
       exclude: ['src/engine/types.ts'],
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
+      thresholds: {
+        statements: 95,
+        branches: 90,
+        functions: 95,
+        lines: 95,
+      },
     },
   },
 });
