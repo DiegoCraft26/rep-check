@@ -14,18 +14,20 @@ export interface InvoiceSpec {
   folio?: string;
   metodoPago?: 'PPD' | 'PUE';
   moneda?: string;
+  tipoCambio?: string;
 }
 
 export function makeInvoiceXml(spec: InvoiceSpec): string {
   const fecha = spec.fecha ?? '2026-01-10T10:00:00';
   const metodo = spec.metodoPago ?? 'PPD';
   const moneda = spec.moneda ?? 'MXN';
+  const tipoCambio = spec.tipoCambio ? ` TipoCambio="${spec.tipoCambio}"` : '';
   const total = moneyFromCents(spec.totalCents);
   const forma = metodo === 'PUE' ? '03' : '99';
   const serie = spec.serie ?? 'A';
   const folio = spec.folio ?? '1';
   return `<?xml version="1.0" encoding="UTF-8"?>
-<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="${serie}" Folio="${folio}" Fecha="${fecha}" SubTotal="${total}" Moneda="${moneda}" Total="${total}" TipoDeComprobante="I" Exportacion="01" MetodoPago="${metodo}" FormaPago="${forma}" LugarExpedicion="64000">
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="${serie}" Folio="${folio}" Fecha="${fecha}" SubTotal="${total}" Moneda="${moneda}"${tipoCambio} Total="${total}" TipoDeComprobante="I" Exportacion="01" MetodoPago="${metodo}" FormaPago="${forma}" LugarExpedicion="64000">
 <cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/>
 <cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="G03"/>
 <cfdi:Conceptos/>

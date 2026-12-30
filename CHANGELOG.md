@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 10 (2026-12-30, ejemplo oficial SAT y foco accesible)
+
+- **Prueba con el ejemplo oficial SAT EUR/USD** (`tests/engine.test.ts`):
+  factura USD 104.66, pago 100 EUR con `EquivalenciaDR=1.0465711361` e
+  `ImpPagado=104.66`; el motor divide `ImpPagado / EquivalenciaDR` y valida sin
+  alertas; con `Monto=100.02` detecta `R10:TOTALES_INCONSISTENTES` → **132/132**.
+- **E2E:** verificación de la factura USD/MXN del fixture 25 en la demo (estado
+  `PAGADA`, detalle con `USD`, monto `$17,500.00` y sin alertas), pie de página con
+  `reglas v1.1.0` y foco en la zona de carga tras “Limpiar”.
+- **Accesibilidad/UX:** al pulsar un chip de regla, el foco se conserva en el chip
+  reconstruido; tras “Limpiar” el foco vuelve a la dropzone. 9/9 e2e.
+- **Docs:** INFORME, SECURITY, ARQUITECTURA, METRICS y STATUS actualizados.
+
 ## Ronda 9 (2026-12-30, verificación SAT y corrección R10/R09)
 
 - **Documentación oficial del SAT verificada** (pestaña propia de browse MCP + PDFs

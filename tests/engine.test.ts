@@ -5,6 +5,7 @@ import { Decimal } from 'decimal.js';
 import { processXmlFiles } from '../src/engine/reconcile';
 import { RULES } from '../src/engine/rules';
 import { ROOT, loadManifest, readAllFixtureXml, readCaseInputs, readFixtureFile } from './helpers';
+import { makeInvoiceXml, makeRepXml } from './xmlBuilders';
 
 const manifest = loadManifest();
 
@@ -132,6 +133,62 @@ describe('motor de conciliación (reglas y agregados)', () => {
     expect(r.invoices[0].status).toBe('NO_PPD');
     expect(r.invoices[0].pagado).toBe('0.00');
     expect(r.alerts.map((a) => a.code)).toContain('R02:DOCTO_A_NO_PPD');
+  });
+
+  it('ejemplo oficial SAT EUR/USD: ImpPagado 104.66 / EquivalenciaDR 1.0465711361 = Monto 100 EUR', () => {
+    const invUuid = '10099000-0000-4000-8000-000000000001';
+    const baseRep = {
+      uuid: '20099000-0000-4000-8000-000000000001',
+      pagos: [
+        {
+          fechaPago: '2026-01-20T12:00:00',
+          monedaP: 'EUR',
+          tipoCambioP: '20.00',
+          montoCents: 10000,
+          doctos: [
+            {
+              idDocumento: invUuid,
+              numParcialidad: 1,
+              saldoAntCents: 10466,
+              pagadoCents: 10466,
+              insolutoCents: 0,
+              monedaDR: 'USD',
+              equivalenciaDR: '1.0465711361',
+            },
+          ],
+        },
+      ],
+    };
+    const factura = {
+      name: 'factura.xml',
+      text: makeInvoiceXml({
+        uuid: invUuid,
+        totalCents: 10466,
+        moneda: 'USD',
+        tipoCambio: '17.5',
+      }),
+    };
+    const ok = processXmlFiles([
+      factura,
+      { name: 'rep.xml', text: makeRepXml(baseRep) },
+    ]);
+    expect(ok.alerts).toHaveLength(0);
+    expect(ok.invoices[0].status).toBe('PAGADA');
+    expect(ok.invoices[0].pagado).toBe('104.66');
+    expect(ok.invoices[0].saldo).toBe('0.00');
+
+    const bad = processXmlFiles([
+      factura,
+      {
+        name: 'rep.xml',
+        text: makeRepXml({
+          ...baseRep,
+          pagos: [{ ...baseRep.pagos[0], montoCents: 10002, doctos: baseRep.pagos[0].doctos }],
+        }),
+      },
+    ]);
+    expect(bad.alerts.map((a) => a.code)).toContain('R10:TOTALES_INCONSISTENTES');
+    expect(bad.invoices[0].status).toBe('REVISAR');
   });
 
   it('fixture 07 (un REP paga 3 facturas): pagado total exacto 40600.00 y saldo 0', () => {

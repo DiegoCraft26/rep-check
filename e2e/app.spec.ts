@@ -69,6 +69,20 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   await expect(page.getByTestId('invoice-row')).toHaveCount(2);
   await page.getByTestId('invoice-currency').selectOption('');
 
+  // Fixture 25 (USD pagada en MXN con EquivalenciaDR, regla SAT de división)
+  await page.getByTestId('invoice-search').fill('10025000-0000-4000-8000-000000000001');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row').first()).toHaveAttribute('data-status', 'PAGADA');
+  await page.getByTestId('invoice-toggle').first().click();
+  const detailUsd = page.getByTestId('invoice-detail');
+  await expect(detailUsd).toContainText('Pagos aplicados (1)');
+  await expect(detailUsd).toContainText('USD');
+  await expect(detailUsd).toContainText('$17,500.00');
+  await expect(detailUsd).toContainText('Sin alertas para esta factura.');
+  await page.getByTestId('invoice-toggle').first().click();
+  await page.getByTestId('invoice-search').fill('');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+
   // Pestaña de alertas y filtro por regla
   await page.getByTestId('tab-alerts').click();
   await expect(page.getByTestId('panel-alerts')).toBeVisible();
@@ -269,7 +283,11 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await expect(chipR05).toHaveAttribute('aria-pressed', 'false');
   await chipR05.click();
   await expect(page.getByTestId('alert-rule')).toHaveValue('R05');
-  await expect(chipR05).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('rule-chip').filter({ hasText: 'R05' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('[data-testid="rule-chip"][data-rule="R05"]')).toBeFocused();
   await expect(page.getByTestId('alert-row')).toHaveCount(1);
   await expect(page.getByTestId('alert-row').first()).toContainText('R05:UUID_HUERFANO');
 
@@ -413,6 +431,7 @@ test('carpeta: seleccionar carpeta con webkitdirectory procesa los 65 XML y mues
   await page.getByTestId('reset-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   await expect(page.getByTestId('results')).toBeHidden();
+  await expect(page.getByTestId('dropzone')).toBeFocused();
 });
 
 test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos externos al cargar', async ({
@@ -432,6 +451,7 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('.rule-item')).toHaveCount(12);
   await expect(page.locator('details.rules')).toContainText('R01');
   await expect(page.locator('details.rules')).toContainText('R12');
+  await expect(page.locator('footer.foot')).toContainText('reglas v1.1.0');
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');

@@ -1123,6 +1123,11 @@ function renderRuleSummary() {
       const select = $('alert-rule') as HTMLSelectElement;
       select.value = select.value === r.ruleId ? '' : r.ruleId;
       renderAlerts();
+      // renderRuleSummary reconstruye los chips; conservar el foco en el chip pulsado.
+      const again = container.querySelector<HTMLButtonElement>(
+        `[data-testid="rule-chip"][data-rule="${r.ruleId}"]`,
+      );
+      if (again) again.focus();
     });
     frag.append(btn);
   }
@@ -1259,6 +1264,7 @@ resetBtn.addEventListener('click', (ev) => {
   ($('alert-rule') as HTMLSelectElement).value = '';
   ($('alert-severity') as HTMLSelectElement).value = '';
   $('rule-summary').replaceChildren();
+  dropzone.focus();
 });
 
 $('print-btn').addEventListener('click', () => {
