@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 90 (2026-12-30, auditoría de higiene del repo y smoke live)
+
+- **Higiene del repo:** 163 archivos versionados; 6 capturas (máx. 148 kB) y
+  `package-lock.json` (104 kB) son los mayores; sin nombres sospechosos
+  (`.env`, `.pem`, `.key`, secretos, tokens); 30 casos/65 XML sintéticos con
+  `synthetic_only=true` y marcadores sintéticos (`SIN DATOS REALES`, RFC genéricos,
+  sello `c2VsbG8tc2ludGV0aWNv`); `git status` limpio (`repo-hygiene-ronda90.log`).
+- **Auditoría repetida:** `fixtures --check` → `FIXTURES OK`; `npm audit` 0;
+  `npm run stress` → 4/4; `npm run smoke:live` → **35/35** (`live-suite-ronda90.log`,
+  `full-audit-ronda90.log`).
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS. **239/239** unitarias y **39/39** e2e.
+
 ## Ronda 89 (2026-12-30, clon limpio 239/39, smoke 35/35 y CI 52832792403)
 
 - **Clon limpio del repo público (commit `45dd9d3`):** `FIXTURES OK`; `npm ci`;

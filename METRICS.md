@@ -107,3 +107,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:34 | 87 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Fix real reflow zoom 200% (grid/min-width/overflow-wrap); CI 52832024978 success; 38/38 e2e |
 | 2026-12-30 16:38 | 88 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Atajos / y Escape en búsquedas + e2e; 39/39 e2e; JS 314.72 kB |
 | 2026-12-30 16:42 | 89 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit 45dd9d3 (239/239, 39/39 e2e), smoke live 35/35, CI 52832792403 success |
+| 2026-12-30 16:46 | 90 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Higiene repo (163 archivos, sin secretos) + smoke 35/35 + audit 0 + stress 4/4; 39/39 e2e |
