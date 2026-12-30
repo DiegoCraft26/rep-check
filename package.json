@@ -17,7 +17,8 @@
     "audit": "npm audit",
     "verify": "bash scripts/verify.sh",
     "screenshots": "node scripts/screenshots.mjs",
-    "smoke:live": "node scripts/smoke-live.mjs"
+    "smoke:live": "node scripts/smoke-live.mjs",
+    "stress": "vitest run --config vitest.stress.config.ts"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

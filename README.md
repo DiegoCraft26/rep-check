@@ -155,6 +155,7 @@ npm test               # pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
 npm run test:coverage  # cobertura V8 del motor con umbrales 95/90/95/95
+npm run stress         # estrés/fuzz determinista (4,000 XML mutados + 8,000 facturas)
 npm run audit          # npm audit (0 vulnerabilidades)
 npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
 npm run smoke:live     # suite de 35 comprobaciones contra el sitio publicado
@@ -193,6 +194,7 @@ fixtures/
   generate.py       Generador determinista de 30 casos sintéticos
   manifest.json     Resultado esperado por caso
   xml/<caso>/*.xml  65 XML sintéticos
+stress/             Suite de estrés/fuzz separada (npm run stress): XML mutados, lotes aleatorios y 8,000 facturas
 tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
                     ordenamiento, detalles, propiedades aleatorias, invariantes, ZIP, fuzz,
                     tolerancia, estáticos y rendimiento

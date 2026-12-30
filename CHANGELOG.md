@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 58 (2026-12-30, suite de estrés/fuzz determinista)
+
+- **Nuevo `npm run stress`** (`stress/stress.test.ts` + `vitest.stress.config.ts`,
+  separado de la suite normal): 4,000 XML mutados (sin excepciones; 3613 rechazados,
+  lote resultante serializable), 200 lotes aleatorios de fixtures en ida y vuelta
+  (invariantes y JSON determinista), lote grande de **8,000 facturas válidas** en
+  ~0.6 s (facturado 92,800,000.00) y 300 mutaciones sobre un REP real con contrato de
+  alertas íntegro → **4/4** en verde en ~1.8 s (`stress-ronda58.log`).
+- **Docs:** README (comando/estructura), OPERACION (comando), INFORME (evidencia),
+  METRICS y STATUS. **231/231** unitarias y **30/30** e2e.
+
 ## Ronda 57 (2026-12-30, smoke live ampliado a 35 comprobaciones)
 
 - **`scripts/smoke-live.mjs` ampliado:** suma comprobaciones en vivo de WCAG 1.4.12
