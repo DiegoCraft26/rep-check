@@ -873,10 +873,10 @@ def build_cases() -> list[dict]:
         },
     )
 
-    # 25 USD pagada en MXN con equivalencia
+    # 25 USD pagada en MXN con equivalencia (SAT: ImpPagado / EquivalenciaDR)
     add(
         "25-moneda-usd-pago-mxn",
-        "Factura USD pagada con REP en MXN usando EquivalenciaDR.",
+        "Factura USD pagada con REP en MXN usando EquivalenciaDR (USD por MXN, 10 decimales); la conversión SAT divide ImpPagado / EquivalenciaDR.",
         {
             "factura.xml": invoice_xml(
                 uuid_value=inv1, subtotal="1000.00", total="1000.00", moneda="USD",
@@ -890,7 +890,7 @@ def build_cases() -> list[dict]:
                         moneda="MXN", tipo_cambio="1", monto="17500.00",
                         doctos=[
                             docto_xml(
-                                id_documento=inv1, moneda_dr="USD", equivalencia="17.5",
+                                id_documento=inv1, moneda_dr="USD", equivalencia="0.0571428571",
                                 saldo_ant="1000.00", pagado="1000.00", insoluto="0.00", objeto_imp="01",
                             )
                         ],

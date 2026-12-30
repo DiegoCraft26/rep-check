@@ -5,7 +5,9 @@ CFDI 4.0 con método de pago **PPD** contra Complementos de Pago (REP) **Pagos 2
 Cada alerta lleva el identificador de regla (`R01`–`R12`), un código estable
 (p. ej. `R06:SALDO_INSOLUTO`), severidad (`error` / `warn`), archivo y mensaje.
 
-- **Versión de reglas:** `1.0.0` (constante `RULES_VERSION` en `src/engine/rules.ts`).
+- **Versión de reglas:** `1.1.0` (constante `RULES_VERSION` en `src/engine/rules.ts`).
+- **Verificación de fuentes:** 2026-12-30, documentación oficial del SAT consultada y
+descargada (ver “Fuentes oficiales verificadas” al final de este documento).
 - **Tolerancia de redondeo:** `0.01` (un centavo) en comparaciones de importes.
 - **Aritmética:** `decimal.js` con precisión de 28 dígitos y redondeo comercial
   (`ROUND_HALF_UP`); nunca se comparan ni suman montos con punto flotante.
@@ -17,17 +19,24 @@ Cada alerta lleva el identificador de regla (`R01`–`R12`), un código estable
 Las reglas se basan en la documentación pública del SAT y en el Código Fiscal de la
 Federación (CFF):
 
-- **Anexo 20, Guía de llenado del Comprobante Fiscal Digital por Internet (CFDI) 4.0** (SAT):
-  atributos obligatorios del `cfdi:Comprobante`, `Version="4.0"`, `MetodoPago`,
-  `FormaPago`, `Moneda`, `TipoCambio`, `TipoDeComprobante`, `CfdiRelacionados` y
-  `TimbreFiscalDigital (UUID)`.
-- **Anexo 20, Guía de llenado del Complemento de Pago versión 2.0 (Pagos 2.0)** (SAT):
-  `pago20:Pagos Version="2.0"`, `Totales.MontoTotalPagos`, nodos `Pago`
+- **Anexo 20, Guía de llenado de los comprobantes fiscales digitales por Internet
+  (CFDI) versión 4.0** (SAT, 123 páginas): atributos obligatorios del
+  `cfdi:Comprobante`, `Version="4.0"`, `MetodoPago`, `FormaPago`, `Moneda`,
+  `TipoCambio`, `TipoDeComprobante`, `Exportacion`, `CfdiRelacionados` y
+  `TimbreFiscalDigital (UUID)`. La guía indica que `FormaPago` y `MetodoPago` no
+  existen para `TipoDeComprobante` `T` o `P`, y que `MetodoPago` usa el catálogo
+  `c_MetodoPago` (`PUE` / `PPD`).
+- **Guía de llenado del comprobante al que se le incorpore el complemento para
+  recepción de pagos** (SAT, 111 páginas, “Aplica para la versión 4.0 del CFDI”): el
+  complemento `pago20:Pagos Version="2.0"` con `Totales.MontoTotalPagos`, nodos `Pago`
   (`FechaPago`, `FormaDePagoP`, `MonedaP`, `TipoCambioP`, `Monto`) y
   `DoctoRelacionado` (`IdDocumento`, `MonedaDR`, `EquivalenciaDR`,
   `NumParcialidad`, `ImpSaldoAnt`, `ImpPagado`, `ImpSaldoInsoluto`).
-- **CFF Art. 29-A**: requisitos de los comprobantes fiscales y del complemento de pago
-  cuando el pago se realiza en parcialidades o diferido (método PPD).
+- **CFF y RMF citados en la guía oficial:** artículo 29, segundo párrafo, fracción VI
+  y artículo 29-A, primer párrafo, fracción VII, inciso b del CFF (facturación de
+  operaciones pagadas en parcialidades o diferidas); Reglas 2.7.1.29 y 2.7.1.32 de la
+  Resolución Miscelánea Fiscal vigente (emisión del CFDI con complemento para recepción
+  de pagos / REP).
 
 > Nota de alcance: esta documentación es de apoyo técnico y no sustituye la normativa
 > vigente ni la asesoría de un contador. La versión de reglas y el fundamento se
@@ -73,9 +82,9 @@ Federación (CFF):
 - **Descripción:** el CFDI tipo `P` debe incluir `Complemento/Pagos` con
   `Version="2.0"`, nodo `Totales` con `MontoTotalPagos` numérico, al menos un nodo
   `Pago` con `FechaPago`, `FormaDePagoP`, `MonedaP`, `Monto` y al menos un
-  `DoctoRelacionado` con `IdDocumento` (UUID válido), `MonedaDR`, `EquivalenciaDR`,
-  `NumParcialidad` entero ≥ 1, `ImpSaldoAnt`, `ImpPagado` e `ImpSaldoInsoluto`
-  numéricos.
+  `DoctoRelacionado` con `IdDocumento` (UUID válido), `MonedaDR`, `EquivalenciaDR`
+  numérica **mayor que cero**, `NumParcialidad` entero ≥ 1, `ImpSaldoAnt`, `ImpPagado`
+  e `ImpSaldoInsoluto` numéricos.
 - **Códigos:** `R03:SIN_COMPLEMENTO_PAGOS`, `R03:VERSION_PAGOS`,
   `R03:REP_INCOMPLETO`.
 - **Comportamiento:** un REP inválido no aporta pagos al cruce; las facturas que
@@ -147,13 +156,17 @@ Federación (CFF):
 - **Severidad:** error.
 - **Fuente:** Anexo 20 CFDI 4.0; Guía de llenado Complemento de Pago 2.0 (SAT),
   `MonedaDR`, `EquivalenciaDR`, `TipoCambio`, `TipoCambioP`.
-- **Descripción:**
-  - `MonedaDR` debe coincidir con la moneda de la factura (`R09:MONEDA_MISMATCH`).
+- **Descripción (verificada contra la guía SAT):**
+  - `MonedaDR` debe coincidir con la moneda de la factura de ingreso relacionada
+    (`R09:MONEDA_MISMATCH`).
   - Si la moneda de la factura no es `MXN`, su `TipoCambio` debe existir y ser > 0.
   - Si `MonedaP` del pago no es `MXN`, `TipoCambioP` debe existir y ser > 0
     (`R09:TIPOCAMBIO_INVALIDO`).
-  - Para convertir `ImpPagado` a la moneda del pago se usa factor 1 cuando
-    `MonedaDR == MonedaP`, y `EquivalenciaDR` cuando difieren (regla R10).
+  - Si `MonedaDR == MonedaP`, la guía exige `EquivalenciaDR = 1`
+    (`R09:EQUIVALENCIA_INVALIDA`).
+  - Si `MonedaDR != MonedaP`, `EquivalenciaDR` son las unidades de `MonedaDR` que
+    equivalen a una unidad de `MonedaP` (la guía pide registrarla hasta 10 decimales)
+    y R10 convierte **dividiendo** `ImpPagado / EquivalenciaDR`.
 - **Efecto:** alerta adjunta a la factura; estado `REVISAR`.
 - **Fixture:** `12-moneda-usd-ok`, `19-moneda-dr-mismatch`,
   `25-moneda-usd-pago-mxn`.
@@ -163,10 +176,14 @@ Federación (CFF):
 - **Severidad:** error.
 - **Fuente:** Guía de llenado Complemento de Pago 2.0 (SAT),
   `Totales.MontoTotalPagos`, `Pago.Monto`.
-- **Descripción:**
+- **Descripción (verificada contra la guía SAT):**
   - `Totales.MontoTotalPagos` debe igualar la suma de `Pago.Monto` (tolerancia 0.01).
   - Cada `Pago.Monto` debe igualar la suma convertida de `ImpPagado` de sus
-    `DoctoRelacionado` (factor 1 si `MonedaDR == MonedaP`; `EquivalenciaDR` si no).
+    `DoctoRelacionado`: factor 1 si `MonedaDR == MonedaP`; y **división**
+    `ImpPagado / EquivalenciaDR` si las monedas difieren (la guía SAT indica
+    literalmente “convertir los importes pagados (dividiendo ImpPagado/EquivalenciaDR)
+    de cada Documento Relacionado a la moneda de pago”; tolerancia 0.01 para absorber
+    el truncado/redondeo a los decimales de la moneda de pago).
   - Debe existir el nodo `Totales`.
 - **Código:** `R10:TOTALES_INCONSISTENTES` (una alerta por REP).
 - **Efecto:** las facturas referenciadas por ese REP pasan a `REVISAR`.
@@ -230,7 +247,55 @@ Federación (CFF):
 | R06 | `SALDO_INSOLUTO` |
 | R07 | `PARCIALIDAD_ORDEN` |
 | R08 | `PAGO_EXCEDE_SALDO`, `SOBREPAGO` |
-| R09 | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO` |
+| R09 | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO`, `EQUIVALENCIA_INVALIDA` |
 | R10 | `TOTALES_INCONSISTENTES` |
 | R11 | `FECHA_PAGO_ANTERIOR` |
 | R12 | `NOTA_CREDITO_RELACIONADA`, `NOTA_CREDITO_SIN_RELACION` |
+
+---
+
+## Fuentes oficiales verificadas (2026-12-30)
+
+Consultadas con el navegador (pestaña propia) y descargadas desde el sitio oficial
+del SAT; los PDF respondieron HTTP 200 y se extrajo su texto para comprobar los
+campos y reglas citados:
+
+1. **Páginas del SAT (guías de llenado CFDI 4.0):**
+   - <https://www.sat.gob.mx/minisitio/Factura/emite_materialdeayudaparafactura.htm>
+     (sección “Guías de llenado para la versión 4.0 del CFDI”: Factura (Anexo 20),
+     Complemento de pagos, entre otras).
+   - <https://www.sat.gob.mx/minisitio/Factura/emite_complementosdefactura.htm>
+   - <https://www.sat.gob.mx/portal/public/tramites/complemento-recepcion-de-pagos>
+2. **Anexo 20 — Guía de llenado de los comprobantes fiscales digitales por Internet**
+   (PDF, 123 páginas, 1,503,078 bytes):
+   <http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/Anexo_20_Guia_de_llenado_CFDI.pdf>
+   (incluye el Apéndice 7 “Preguntas y respuestas sobre el Anexo 20 versión 4.0”).
+3. **Guía de llenado del comprobante al que se le incorpore el complemento para
+   recepción de pagos** (PDF, 111 páginas, 1,962,569 bytes; portada: “Aplica para la
+   versión 4.0 del CFDI”):
+   <http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/Guia_llenado_pagos.pdf>
+
+Extractos relevantes comprobados en la guía de pagos:
+
+- Fundamento: CFF artículo 29, segundo párrafo, fracción VI y artículo 29-A, primer
+  párrafo, fracción VII, inciso b; RMF reglas 2.7.1.29 y 2.7.1.32.
+- `MonedaDR`: “Los importes registrados en los campos ImpSaldoAnt, ImpPagado e
+  ImpSaldoInsoluto de esta sección deben corresponder a esta moneda”.
+- `EquivalenciaDR`: “Se debe registrar el número de unidades de la moneda señalada en
+  el documento relacionado que equivalen a una unidad de la moneda del pago”;
+  “Si el valor de este campo y el campo MonedaP contienen la misma moneda se debe
+  registrar el valor ‘1’ en el campo EquivalenciaDR”; se registra hasta 10 decimales.
+- `Monto`: la suma de `ImpPagado` convertidos a la moneda del pago se obtiene
+  “dividiendo ImpPagado/EquivalenciaDR”, y debe ser menor o igual al `Monto`.
+- `ImpSaldoAnt`: “monto del saldo insoluto de la parcialidad anterior. En el caso de
+  que sea la primer parcialidad este campo debe contener el importe total del documento
+  relacionado”.
+- `ImpSaldoInsoluto`: “Debe ser mayor o igual a 0 y debe calcularse de los campos:
+  ImpSaldoAnt menos el ImpPagado”.
+- `ImpPagado`: “debe ser mayor a 0” y corresponder a `MonedaDR`.
+- `TipoCambioP`: obligatorio y > 0 cuando `MonedaP` es diferente de MXN.
+
+> La corrección derivada de esta verificación (división por `EquivalenciaDR` en R10 y
+> validación de `EquivalenciaDR = 1` en R09) se aplicó en la versión de reglas
+> `1.1.0` y en el fixture sintético `25-moneda-usd-pago-mxn` (EquivalenciaDR
+> `0.0571428571` USD/MXN, 10 decimales).

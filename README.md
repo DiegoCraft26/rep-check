@@ -50,7 +50,8 @@ consulta de estatus en el SAT ni constituye asesoría fiscal.
 
 ## Privacidad
 
-El procesamiento es local y **cero peticiones de red al procesar o exportar**. El build de
+Reglas en versión **1.1.0** (verificadas contra la documentación oficial del SAT; ver
+`RULES.md`). El procesamiento es local y **cero peticiones de red al procesar o exportar**. El build de
 producción incluye una **Content-Security-Policy** estricta con `connect-src 'none'`,
 `script-src 'self'` y `worker-src 'self'` (inyectada por un plugin de Vite solo en build;
 no afecta al servidor de desarrollo). Consulta [PRIVACY.md](PRIVACY.md). La prueba e2e

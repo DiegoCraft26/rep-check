@@ -1,3 +1,4 @@
+import { summarizeAlertsByRule } from './alertSummary';
 import { formatMoney, parseAmount, dec } from './decimal';
 import { RULES_BY_ID } from './rules';
 import type { Alert, ReconcileResult } from './types';
@@ -317,6 +318,37 @@ export function buildSheets(result: ReconcileResult): XlsxSheet[] {
       `${alertRows.length} alerta(s): ${summary.errores} error(es), ${summary.avisos} aviso(s)`,
       'total',
     ),
+  ]);
+  // Resumen por regla R01–R12 debajo de la tabla de alertas
+  rows3.push([]);
+  rows3.push([text('Resumen por regla (R01–R12)', 'title')]);
+  rows3.push(
+    ['Regla', 'Título', 'Total', 'Errores', 'Avisos', 'Códigos'].map((h) => text(h, 'header')),
+  );
+  const ruleSummary = summarizeAlertsByRule(result.alerts);
+  let reglaTotal = 0;
+  let reglaErrores = 0;
+  let reglaAvisos = 0;
+  for (const r of ruleSummary) {
+    reglaTotal += r.total;
+    reglaErrores += r.errors;
+    reglaAvisos += r.warns;
+    rows3.push([
+      text(r.ruleId),
+      text(r.title),
+      { value: r.total },
+      { value: r.errors },
+      { value: r.warns },
+      text(r.codes.join('; ')),
+    ]);
+  }
+  rows3.push([
+    text('TOTAL', 'total'),
+    null,
+    { value: reglaTotal, style: 'total' },
+    { value: reglaErrores, style: 'total' },
+    { value: reglaAvisos, style: 'total' },
+    null,
   ]);
   const sheet3: XlsxSheet = {
     name: SHEET_NAMES[2],

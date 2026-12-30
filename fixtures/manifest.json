@@ -605,7 +605,7 @@
     },
     {
       "id": "25-moneda-usd-pago-mxn",
-      "description": "Factura USD pagada con REP en MXN usando EquivalenciaDR.",
+      "description": "Factura USD pagada con REP en MXN usando EquivalenciaDR (USD por MXN, 10 decimales); la conversión SAT divide ImpPagado / EquivalenciaDR.",
       "files": [
         "25-moneda-usd-pago-mxn/factura.xml",
         "25-moneda-usd-pago-mxn/rep.xml"

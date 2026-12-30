@@ -169,6 +169,38 @@ describe('exportación Excel de 3 hojas', () => {
     );
   });
 
+  it('hoja Alertas incluye resumen por regla R01–R12 con totales consistentes', async () => {
+    const wb = await readBuffer(allResult);
+    const sheet = wb.getWorksheet(SHEET_NAMES[2])!;
+    const ruleHeader = findRowNumber(
+      sheet,
+      (r) => r.getCell(1).value === 'Regla' && r.getCell(2).value === 'Título',
+    );
+    expect(ruleHeader).toBeGreaterThan(0);
+    const rules: Record<string, number> = {};
+    let totalRow = 0;
+    let r = ruleHeader + 1;
+    for (; r <= sheet.rowCount; r++) {
+      const id = sheet.getRow(r).getCell(1).value;
+      if (id === 'TOTAL') {
+        totalRow = r;
+        break;
+      }
+      if (typeof id === 'string' && /^R\d\d$/.test(id)) {
+        rules[id] = Number(sheet.getRow(r).getCell(3).value);
+      }
+    }
+    expect(Object.keys(rules)).toHaveLength(12);
+    expect(rules.R05).toBe(1);
+    expect(rules.R01).toBe(6);
+    const sum = Object.values(rules).reduce((a, b) => a + b, 0);
+    expect(sum).toBe(allResult.alerts.length);
+    expect(totalRow).toBeGreaterThan(0);
+    expect(sheet.getRow(totalRow).getCell(3).value).toBe(sum);
+    expect(sheet.getRow(totalRow).getCell(4).value).toBe(allResult.summary.errores);
+    expect(sheet.getRow(totalRow).getCell(5).value).toBe(allResult.summary.avisos);
+  });
+
   it('neutraliza inyección de fórmulas en celdas de texto', () => {
     expect(sanitizeCellText('=1+1')).toBe("'=1+1");
     expect(sanitizeCellText('+SUM(A1)')).toBe("'+SUM(A1)");

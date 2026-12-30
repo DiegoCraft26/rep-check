@@ -1,5 +1,28 @@
 # Changelog — rep-check
 
+## Ronda 9 (2026-12-30, verificación SAT y corrección R10/R09)
+
+- **Documentación oficial del SAT verificada** (pestaña propia de browse MCP + PDFs
+  oficiales HTTP 200, con extracción de texto): Anexo 20 Guía de llenado CFDI versión
+  4.0 (123 pp.) y Guía de llenado del comprobante con complemento para recepción de
+  pagos versión 4.0 (111 pp.). `RULES.md` ahora cita URLs verificadas, CFF art. 29 /
+  29-A y RMF reglas 2.7.1.29 y 2.7.1.32.
+- **Corrección de semántica SAT en R10:** la conversión de `ImpPagado` a la moneda del
+  pago cuando las monedas difieren se hace **dividiendo `ImpPagado / EquivalenciaDR`**
+  (antes se multiplicaba). El fixture 25 se corrigió a `EquivalenciaDR=0.0571428571`
+  (USD por MXN, 10 decimales); la guía indica que con `MonedaDR == MonedaP`,
+  `EquivalenciaDR` debe ser `1`.
+- **R09 ampliada:** nueva alerta `R09:EQUIVALENCIA_INVALIDA` si `EquivalenciaDR != 1`
+  con misma moneda; el parser rechaza `EquivalenciaDR <= 0` (`R03:REP_INCOMPLETO`).
+  Versión de reglas **1.1.0** (`RULES_VERSION` usada directamente en el resultado).
+- **Excel hoja Alertas:** nueva sección “Resumen por regla (R01–R12)” con totales,
+  errores, avisos y códigos por regla, más fila TOTAL.
+- **Pruebas:** +4 unitarias (división R10, tolerancia, R09 equivalencia, parser
+  EquivalenciaDR<=0) y prueba de resumen por regla en Excel → **131/131** unitarias;
+  9/9 e2e.
+- **Docs:** RULES, README, KNOWN_ISSUES, SECURITY, ARQUITECTURA, INFORME, METRICS y
+  STATUS actualizados; evidencia en `sat-verification-ronda9.txt`.
+
 ## Ronda 8 (2026-12-30, escritor XLSX propio y bundle ligero)
 
 - **Escritor XLSX propio (`src/engine/xlsxWriter.ts`)** con `fflate`: paquete OOXML

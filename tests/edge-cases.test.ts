@@ -91,6 +91,55 @@ ${factura01()
     expect(serialized).not.toContain('/bin/bash');
   });
 
+  it('R10: la conversión SAT divide ImpPagado / EquivalenciaDR cuando las monedas difieren', () => {
+    const factura = readFixtureFile('25-moneda-usd-pago-mxn', 'factura.xml');
+    const repOk = readFixtureFile('25-moneda-usd-pago-mxn', 'rep.xml');
+    const ok = processXmlFiles([
+      { name: 'factura.xml', text: factura },
+      { name: 'rep.xml', text: repOk },
+    ]);
+    expect(ok.alerts).toHaveLength(0);
+    expect(ok.invoices[0].status).toBe('PAGADA');
+
+    // Con la dirección equivocada (multiplicar 17.5) el REP queda inconsistente.
+    const repMal = repOk.replace('EquivalenciaDR="0.0571428571"', 'EquivalenciaDR="17.5"');
+    const mal = processXmlFiles([
+      { name: 'factura.xml', text: factura },
+      { name: 'rep.xml', text: repMal },
+    ]);
+    expect(mal.alerts.map((a) => a.code)).toContain('R10:TOTALES_INCONSISTENTES');
+    expect(mal.invoices[0].status).toBe('REVISAR');
+
+    // Diferencia mayor a la tolerancia de 0.01 en Monto también se detecta.
+    const repTol = repOk.replace('Monto="17500.00"', 'Monto="17500.02"');
+    const tol = processXmlFiles([
+      { name: 'factura.xml', text: factura },
+      { name: 'rep.xml', text: repTol },
+    ]);
+    expect(tol.alerts.map((a) => a.code)).toContain('R10:TOTALES_INCONSISTENTES');
+  });
+
+  it('R09: EquivalenciaDR distinta de 1 con MonedaDR = MonedaP marca EQUIVALENCIA_INVALIDA', () => {
+    const rep = rep01().replace('EquivalenciaDR="1"', 'EquivalenciaDR="17.5"');
+    const r = processXmlFiles([
+      { name: 'factura.xml', text: factura01() },
+      { name: 'rep.xml', text: rep },
+    ]);
+    expect(r.alerts.map((a) => a.code)).toContain('R09:EQUIVALENCIA_INVALIDA');
+    expect(r.invoices[0].status).toBe('REVISAR');
+  });
+
+  it('EquivalenciaDR cero o negativa se rechaza como R03:REP_INCOMPLETO', () => {
+    for (const valor of ['0', '-1']) {
+      const rep = rep01().replace('EquivalenciaDR="1"', `EquivalenciaDR="${valor}"`);
+      const parsed = parseXmlFile('rep.xml', rep);
+      expect(parsed.kind).toBe('error');
+      if (parsed.kind !== 'error') continue;
+      expect(parsed.error.code).toBe('R03:REP_INCOMPLETO');
+      expect(parsed.error.message).toContain('EquivalenciaDR(> 0)');
+    }
+  });
+
   it('R09: TipoCambioP cero en pago extranjero marca TIPOCAMBIO_INVALIDO', () => {
     const factura = readFixtureFile('12-moneda-usd-ok', 'factura.xml');
     const rep = readFixtureFile('12-moneda-usd-ok', 'rep.xml').replace(

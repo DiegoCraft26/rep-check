@@ -21,11 +21,13 @@ Documento vivo. Se actualiza en cada ronda de mejora.
    facturas `MXN`. Las facturas en moneda extranjera se muestran por separado y se cuenta
    cuántas hay; no se convierten a MXN entre sí. El tipo de cambio de la factura solo se
    valida como presente y positivo, no se usa para convertir el total de la factura.
-6. **Regla R10 y pagos con moneda distinta a `MonedaDR`.** La conversión de `ImpPagado`
-   a la moneda del pago usa la regla documentada: factor 1 si `MonedaDR == MonedaP` y
-   `EquivalenciaDR` si difieren. Casos atípicos con `EquivalenciaDR` inconsistente pueden
-   generar falsos positivos de `R10:TOTALES_INCONSISTENTES`; quedan marcados para
-   revisión, no se descartan.
+6. **Regla R10 y pagos con moneda distinta a `MonedaDR`.** Conforme a la guía oficial
+   del SAT, si `MonedaDR == MonedaP` se usa factor 1 (y `EquivalenciaDR` debe ser 1),
+   y si difieren se **divide `ImpPagado / EquivalenciaDR`** (con hasta 10 decimales en
+   `EquivalenciaDR`). La comparación contra `Pago.Monto` usa tolerancia de 0.01; la
+   guía SAT contempla además truncado/redondeo de la moneda y un margen de variación
+   por redondeo de hasta 10 decimales que el motor no replica exactamente en casos
+   extremos (se marca `R10:TOTALES_INCONSISTENTES` para revisión, no se descarta).
 7. **Comparación de RFC y fechas.** Los RFC se comparan como texto exacto en mayúsculas
    tal como aparecen en el XML (sin validar dígito verificador ni régimen fiscal). Las
    fechas se comparan por la parte `YYYY-MM-DD` de `FechaPago` contra la fecha de la
@@ -86,8 +88,11 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 23. **Fixtures sintéticos:** 30 casos (65 XML) cubren todas las reglas, pero no
     sustituyen una validación con CFDIs timbrados reales contra el SAT. No se incluyen
     XML reales por privacidad.
-24. **Fundamento SAT:** las 12 reglas se documentan con referencia al Anexo 20 (CFDI 4.0
-    y Complemento de Pago 2.0) y CFF Art. 29-A. No sustituye asesoría fiscal.
+24. **Fundamento SAT:** las 12 reglas se documentan con referencia al Anexo 20
+    (CFDI 4.0) y a la Guía de llenado del complemento para recepción de pagos versión
+    4.0, ambas verificadas en el sitio oficial del SAT el 2026-12-30 (URLs y extractos
+    en `RULES.md`), más CFF art. 29/29-A y RMF reglas 2.7.1.29/2.7.1.32. No sustituye
+    asesoría fiscal ni la validación de sellos/cancelaciones del SAT.
 25. **Verificación de URL publicada:** `scripts/verify.sh` descarga la URL y exige HTTP
     200; GitHub Pages puede tardar algunos segundos/minutos en propagar un despliegue
     nuevo (se reintenta durante el despliegue).

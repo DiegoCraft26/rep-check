@@ -4,15 +4,15 @@
   "fase": "9-segunda-pasada",
   "features_total": 8,
   "features_done": 8,
-  "tests_passed": 127,
-  "tests_total": 127,
+  "tests_passed": 131,
+  "tests_total": 131,
   "e2e_passed": 9,
   "e2e_total": 9,
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T11:37:00-06:00",
-  "notes": "Ronda 8: escritor XLSX propio con fflate (3 hojas, estilos, freeze, autofiltro) y ExcelJS movido a devDependencies como lector de pruebas; bundle principal 1.21MB -> 294KB (64KB gzip); +7 pruebas xlsxWriter (127/127); cobertura 91.13% stmts/96.97% lines; npm audit 0; 9/9 e2e; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T11:42:00-06:00",
+  "notes": "Ronda 9: documentación oficial SAT verificada con browse MCP + PDFs (Anexo 20 CFDI 4.0, Guía pagos 4.0); corregida R10 para dividir ImpPagado/EquivalenciaDR y R09 con EQUIVALENCIA_INVALIDA + EquivalenciaDR>0 en parser; fixture 25 actualizado; reglas v1.1.0; resumen por regla en hoja Alertas del Excel; 131/131 unitarias y 9/9 e2e; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -20,5 +20,6 @@
   "coverage_lines_pct": 96.97,
   "coverage_functions_pct": 97.89,
   "bundle_main_kb": 294.48,
-  "bundle_main_gzip_kb": 63.51
+  "bundle_main_gzip_kb": 63.51,
+  "rules_version": "1.1.0"
 }

@@ -1,6 +1,7 @@
 import { Decimal } from 'decimal.js';
 import { TOL, ZERO, formatMoney, parseAmount, withinTol } from './decimal';
 import { isXmlFileName, parseXmlFile } from './parser';
+import { RULES_VERSION } from './rules';
 import type {
   Alert,
   DoctoRelacionado,
@@ -256,6 +257,31 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
           );
         }
 
+        // R09: EquivalenciaDR debe ser 1 cuando MonedaDR == MonedaP
+        if (docto.monedaDR === pago.monedaP) {
+          const eq = d(docto.equivalenciaDR);
+          if (!withinTol(eq, new Decimal(1), TOL)) {
+            addInvoiceAlert(
+              {
+                ruleId: 'R09',
+                code: 'R09:EQUIVALENCIA_INVALIDA',
+                severity: 'error',
+                file: pay.file,
+                uuid: inv.uuid,
+                invoiceUuids: [inv.uuid],
+                message: `EquivalenciaDR ${docto.equivalenciaDR} debe ser 1 cuando MonedaDR ${docto.monedaDR} coincide con MonedaP ${pago.monedaP} (factura ${inv.uuid}).`,
+              },
+              [
+                'R09:EQUIVALENCIA_INVALIDA',
+                pay.file,
+                inv.uuid,
+                String(pagoIndex),
+                docto.idDocumento,
+              ],
+            );
+          }
+        }
+
         // R11 fecha de pago anterior a la factura
         if (datePart(pago.fechaPago) < datePart(inv.fecha)) {
           addInvoiceAlert(
@@ -423,9 +449,13 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
       sumPagos = sumPagos.plus(monto);
       let converted = ZERO;
       for (const docto of pago.doctos) {
-        const factor =
-          docto.monedaDR === pago.monedaP ? new Decimal(1) : d(docto.equivalenciaDR);
-        converted = converted.plus(d(docto.impPagado).times(factor));
+        // Guía SAT Pagos 2.0: con monedas distintas se divide ImpPagado / EquivalenciaDR
+        // (EquivalenciaDR = unidades de MonedaDR por una unidad de MonedaP).
+        const convertedDocto =
+          docto.monedaDR === pago.monedaP
+            ? d(docto.impPagado)
+            : d(docto.impPagado).dividedBy(d(docto.equivalenciaDR));
+        converted = converted.plus(convertedDocto);
       }
       if (!withinTol(converted, monto, TOL)) {
         problems.push(
@@ -600,7 +630,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
       fileErrors: fileErrors.length,
       statusCounts,
     },
-    rulesVersion: '1.0.0',
+    rulesVersion: RULES_VERSION,
     elapsedMs: Math.max(0, finished - started),
     filesProcessed,
     filesIgnored,

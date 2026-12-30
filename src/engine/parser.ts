@@ -225,6 +225,9 @@ function parseDocto(node: any): DoctoRelacionado | string {
   if (pagado && parseAmount(pagado) === null) missing.push('ImpPagado(numérico)');
   if (insoluto && parseAmount(insoluto) === null) missing.push('ImpSaldoInsoluto(numérico)');
   if (equivalenciaDR && parseAmount(equivalenciaDR) === null) missing.push('EquivalenciaDR(numérico)');
+  else if (equivalenciaDR && parseAmount(equivalenciaDR)!.lte(0)) {
+    missing.push('EquivalenciaDR(> 0)');
+  }
   const numParcialidad = Number(numRaw);
   if (numRaw && (!Number.isInteger(numParcialidad) || numParcialidad < 1)) {
     missing.push('NumParcialidad(entero >= 1)');

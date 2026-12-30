@@ -46,6 +46,10 @@ describe('motor de conciliación (reglas y agregados)', () => {
     expect(md).toMatch(/SAT/);
     expect(md).toMatch(/29-A/);
     expect(md).toMatch(/Pagos 2\.0/);
+    expect(md).toContain('Anexo_20_Guia_de_llenado_CFDI.pdf');
+    expect(md).toContain('Guia_llenado_pagos.pdf');
+    expect(md).toContain('ImpPagado / EquivalenciaDR');
+    expect(md).toContain('2.7.1.32');
   });
 
   it('los 30 fixtures en conjunto ejercitan las 12 reglas', () => {

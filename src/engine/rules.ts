@@ -1,6 +1,6 @@
 import type { RuleInfo } from './types';
 
-export const RULES_VERSION = '1.0.0';
+export const RULES_VERSION = '1.1.0';
 
 /**
  * Las 12 reglas SAT que aplica el motor determinista.
@@ -83,9 +83,9 @@ export const RULES: RuleInfo[] = [
     id: 'R10',
     title: 'Totales del REP consistentes',
     severity: 'error',
-    source: 'Guía de llenado Complemento de Pago 2.0 (SAT), Totales.MontoTotalPagos, Pago.Monto',
+    source: 'Guía de llenado del complemento para recepción de pagos 2.0 (SAT), Totales.MontoTotalPagos, Pago.Monto, DoctoRelacionado.ImpPagado/EquivalenciaDR',
     description:
-      'Totales.MontoTotalPagos debe igualar la suma de Pago.Monto, y cada Pago.Monto debe igualar la suma de ImpPagado de sus DoctoRelacionado convertidos a la moneda del pago con EquivalenciaDR, con tolerancia de 0.01.',
+      'Totales.MontoTotalPagos debe igualar la suma de Pago.Monto, y cada Pago.Monto debe igualar la suma de ImpPagado de sus DoctoRelacionado convertidos a la moneda del pago: factor 1 si MonedaDR = MonedaP y división ImpPagado / EquivalenciaDR si difieren, con tolerancia de 0.01.',
   },
   {
     id: 'R11',

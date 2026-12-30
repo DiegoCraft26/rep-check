@@ -136,7 +136,8 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
    exactas que el resumen (`summary.facturadoMxn`, etc.).
 2. **Pagos:** una fila por nodo `Pago` (con total MXN) y debajo el detalle de cada
    `DoctoRelacionado`.
-3. **Alertas:** una fila por alerta y total consistente con `summary.alertasTotales`.
+3. **Alertas:** una fila por alerta, total consistente con `summary.alertasTotales` y
+   sección “Resumen por regla (R01–R12)” con total/errores/avisos/códigos por regla.
 
 Las celdas de texto pasan por `sanitizeCellText` (apóstrofo inicial ante `= + - @ tab CR`
 y truncado a 32,767 caracteres). El paquete OOXML usa celdas `inlineStr`, 6 estilos
@@ -156,7 +157,7 @@ lector independiente en las pruebas.
 
 ## Pruebas y verificación
 
-- **Unitarias (Vitest, 127):** decimales, parser, fixtures (30), reglas/agregados,
+- **Unitarias (Vitest, 131):** decimales, parser, fixtures (30), reglas/agregados,
   casos límite, propiedades con PRNG semilla, detalles, ordenamiento, resumen de
   alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
 - **E2E (Playwright, 9):** demo+filtros+Excel, ordenamiento, entradas inválidas,
