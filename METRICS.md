@@ -52,3 +52,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:48 | 31 | 9-segunda-pasada | 197/197 | 8/8 | sí | sí | Ordenamiento de Alertas (aria-sort) + fix determinismo demo ZIP; 18/18 e2e; cobertura 98.36%/99.11% |
 | 2026-12-30 12:52 | 32 | 9-segunda-pasada | 199/199 | 8/8 | sí | sí | Contrato JSON Schema v1 validado con Ajv en unitarias/e2e; 18/18 e2e; audit 0 |
 | 2026-12-30 12:56 | 33 | 9-segunda-pasada | 199/199 | 8/8 | sí | sí | Paginación incremental Mostrar más (+300) en 3 tablas; e2e 305 alertas y 5000 XML 300→600; 19/19 e2e |
+| 2026-12-30 13:00 | 34 | 9-segunda-pasada | 203/203 | 8/8 | sí | sí | Botón Copiar resumen (exportText.ts) + e2e portapapeles; 20/20 e2e; cobertura 98.40%/99.13% |

@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 34 (2026-12-30, copiar resumen al portapapeles)
+
+- **Botón “Copiar resumen”** en la barra de resultados: copia al portapapeles
+  (`navigator.clipboard.writeText`) un resumen en texto plano con reglas/versión,
+  archivos procesados, facturas, totales MXN, REP, estados, alertas y desglose por
+  regla; deshabilitado sin resultados o durante el proceso; feedback “Resumen copiado ✓”
+  y error de estado si el portapapeles no está disponible.
+- **Módulo puro `src/engine/exportText.ts`** (`buildSummaryText`, determinista) con
+  4 pruebas unitarias (`tests/exportText.test.ts`) y +1 e2e (permisos de portapapeles,
+  contenido verificado, reinicio) → **203/203** unitarias y **20/20** e2e; cobertura
+  motor **98.40% stmts / 90.89% ramas / 99.18% funcs / 99.13% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 33 (2026-12-30, paginación incremental “Mostrar más”)
 
 - **“Mostrar más” en Facturas, Pagos y Alertas:** cada tabla renderiza inicialmente

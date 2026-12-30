@@ -126,6 +126,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `alertSort.ts` | Ordenamiento estable de Alertas (regla/código/severidad/archivo) | `alertSort.test.ts` |
 | `exportExcel.ts` | Libro XLSX de 3 hojas y saneo de celdas | `excel.test.ts` |
 | `exportJson.ts` | Serialización JSON determinista (schema v1) | `exportJson.test.ts` (Ajv + `docs/schema-conciliacion-v1.json`) |
+| `exportText.ts` | Resumen en texto plano determinista (portapapeles) | `exportText.test.ts` |
 | `xlsxWriter.ts` | Escritor OOXML/ZIP determinista con fflate (estilos, freeze, autofiltro) | `xlsxWriter.test.ts` |
 
 ## Web Worker y protocolo

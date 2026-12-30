@@ -41,8 +41,9 @@
      la impresión del navegador con estilos `@media print` que ocultan los controles e
      imprimen las tres vistas (Facturas, Pagos y Alertas) con encabezados de sección.
 4. Pulsa **Exportar Excel (.xlsx)** para descargar el libro de 3 hojas, **Exportar JSON**
-   para obtener el resultado completo en `rep-check/conciliacion/v1` o **Imprimir / PDF**
-   para imprimir las tres vistas.
+   para obtener el resultado completo en `rep-check/conciliacion/v1`, **Copiar resumen**
+   para copiar un resumen en texto plano o **Imprimir / PDF** para imprimir las tres
+   vistas.
 
 ### Qué significa “SIN_REP”
 
@@ -125,6 +126,7 @@ src/engine/
   alertSort.ts      Ordenamiento estable de alertas (regla, código, severidad, archivo)
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   exportJson.ts     Exportación JSON determinista del resultado (schema v1)
+  exportText.ts     Resumen en texto plano determinista para copiar al portapapeles
 docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
   xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
 src/worker/
@@ -226,7 +228,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.36% de sentencias y 99.11% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.40% de sentencias y 99.13% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

@@ -603,6 +603,30 @@ test('filtros por rango de fechas en Facturas y Pagos, con reinicio de controles
   await expect(page.getByTestId('payment-row')).toHaveCount(fechasAntes.length);
 });
 
+test('copiar resumen: texto plano con totales, estados y reglas en el portapapeles', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await expect(page.getByTestId('copy-summary-btn')).toBeDisabled();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('copy-summary-btn')).toBeEnabled();
+  await page.getByTestId('copy-summary-btn').click();
+  await expect(page.getByTestId('copy-summary-btn')).toContainText('Resumen copiado ✓');
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toContain('rep-check — Conciliación CFDI 4.0 PPD vs Complementos de Pago (reglas v1.1.0)');
+  expect(clip).toContain('Facturas: 30 (28 MXN, 2 moneda extranjera)');
+  expect(clip).toContain('Facturado (MXN): $324800.00');
+  expect(clip).toContain('Pagado (MXN): $261400.00');
+  expect(clip).toContain('Saldo insoluto (MXN): $51800.00');
+  expect(clip).toContain('Estados: PAGADA=14 PARCIAL=2 SIN_REP=2 NO_PPD=1 EXCEDIDA=1 REVISAR=10');
+  expect(clip).toContain('- R05 UUID relacionado existente (sin UUID huérfanos): 1');
+  expect(clip).toContain('Procesamiento local; no sustituye asesoría fiscal.');
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('results')).toBeHidden();
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({

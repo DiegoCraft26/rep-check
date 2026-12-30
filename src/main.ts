@@ -2,6 +2,7 @@ import './style.css';
 import { isAlertSortKey, sortAlerts, type AlertSortKey } from './engine/alertSort';
 import { buildDemoZip, cleanFixtureName, DEMO_ZIP_FILENAME } from './engine/demoZip';
 import { buildJsonExport } from './engine/exportJson';
+import { buildSummaryText } from './engine/exportText';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { summarizeAlertsByRule } from './engine/alertSummary';
 import { getInvoiceDetails } from './engine/details';
@@ -95,6 +96,7 @@ app.innerHTML = `
             <div class="actions" style="margin-top:0">
               <button type="button" class="btn btn-primary" id="export-btn" data-testid="export-btn" disabled>Exportar Excel (.xlsx)</button>
               <button type="button" class="btn no-print" id="export-json-btn" data-testid="export-json-btn" disabled>Exportar JSON</button>
+              <button type="button" class="btn no-print" id="copy-summary-btn" data-testid="copy-summary-btn" disabled>Copiar resumen</button>
               <button type="button" class="btn no-print" id="print-btn" data-testid="print-btn">Imprimir / PDF</button>
               <button type="button" class="btn" id="reset-btn" data-testid="reset-btn">Limpiar</button>
             </div>
@@ -341,6 +343,7 @@ const statusPills = $('status-pills');
 const foreignNotice = $('foreign-notice');
 const exportBtn = $('export-btn') as HTMLButtonElement;
 const exportJsonBtn = $('export-json-btn') as HTMLButtonElement;
+const copySummaryBtn = $('copy-summary-btn') as HTMLButtonElement;
 const resetBtn = $('reset-btn') as HTMLButtonElement;
 
 const worker = new Worker(new URL('./worker/rep.worker.ts', import.meta.url), {
@@ -386,6 +389,7 @@ function setBusy(value: boolean, text?: string) {
   resetBtn.disabled = value;
   exportBtn.disabled = value || !currentResult;
   exportJsonBtn.disabled = value || !currentResult;
+  copySummaryBtn.disabled = value || !currentResult;
   resultsSection.setAttribute('aria-busy', String(value));
   if (value) {
     setStatus('busy', text ?? 'Procesando…');
@@ -1400,6 +1404,30 @@ exportJsonBtn.addEventListener('click', () => {
   }
 });
 
+let copyingSummary = false;
+copySummaryBtn.addEventListener('click', async () => {
+  if (!currentResult || copyingSummary) return;
+  copyingSummary = true;
+  copySummaryBtn.disabled = true;
+  const label = copySummaryBtn.textContent || 'Copiar resumen';
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      throw new Error('portapapeles no disponible en este navegador');
+    }
+    await navigator.clipboard.writeText(buildSummaryText(currentResult));
+    copySummaryBtn.textContent = 'Resumen copiado ✓';
+    setTimeout(() => {
+      if (copySummaryBtn.textContent === 'Resumen copiado ✓') copySummaryBtn.textContent = label;
+    }, 2000);
+  } catch (err: any) {
+    copySummaryBtn.textContent = label;
+    setStatus('error', `No se pudo copiar el resumen: ${err?.message ?? 'error'}`);
+  } finally {
+    copyingSummary = false;
+    copySummaryBtn.disabled = !currentResult || busy;
+  }
+});
+
 resetBtn.addEventListener('click', (ev) => {
   ev.stopPropagation();
   if (busy) return;
@@ -1419,6 +1447,7 @@ resetBtn.addEventListener('click', (ev) => {
   resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;
   exportJsonBtn.disabled = true;
+  copySummaryBtn.disabled = true;
   processTime.textContent = '';
   fileInput.value = '';
   folderInput.value = '';
