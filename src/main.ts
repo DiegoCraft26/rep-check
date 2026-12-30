@@ -100,6 +100,7 @@ app.innerHTML = `
           </div>
 
           <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" data-testid="panel-invoices">
+            <h3 class="print-only print-heading" id="print-title-invoices">1. Facturas del lote</h3>
             <div class="toolbar">
               <label class="field">Buscar
                 <input id="invoice-search" type="search" placeholder="UUID, RFC, folio, archivo, nombre…" data-testid="invoice-search" />
@@ -158,6 +159,7 @@ app.innerHTML = `
           </div>
 
           <div id="panel-payments" role="tabpanel" aria-labelledby="tab-payments" hidden data-testid="panel-payments">
+            <h3 class="print-only print-heading" id="print-title-payments">2. Pagos y documentos relacionados</h3>
             <div class="toolbar">
               <label class="field">Buscar
                 <input id="payment-search" type="search" placeholder="UUID, archivo, folio, monto…" data-testid="payment-search" />
@@ -188,6 +190,7 @@ app.innerHTML = `
           </div>
 
           <div id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden data-testid="panel-alerts">
+            <h3 class="print-only print-heading" id="print-title-alerts">3. Alertas de conciliación</h3>
             <div id="rule-summary" class="rule-summary" aria-label="Resumen de alertas por regla" data-testid="rule-summary"></div>
             <div class="toolbar">
               <label class="field">Buscar
@@ -658,6 +661,9 @@ function renderResult(result: ReconcileResult, elapsedSec: number) {
   $('count-invoices').textContent = String(result.invoices.length);
   $('count-payments').textContent = String(result.payments.length);
   $('count-alerts').textContent = String(result.alerts.length);
+  $('print-title-invoices').textContent = `1. Facturas del lote (${result.invoices.length})`;
+  $('print-title-payments').textContent = `2. Pagos y documentos relacionados (${result.payments.length} REP · ${result.summary.pagosNodos} pagos)`;
+  $('print-title-alerts').textContent = `3. Alertas de conciliación (${result.alerts.length})`;
 
   renderInvoices();
   renderPayments();

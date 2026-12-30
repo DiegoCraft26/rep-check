@@ -317,13 +317,24 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await page.getByTestId('print-btn').click();
   expect(await page.evaluate(() => (window as any).__printed)).toBe(true);
 
-  // En media print se ocultan controles y se muestra la tabla de alertas
+  // En media print se ocultan controles y se muestran las tres vistas con encabezados
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('header.top')).toBeHidden();
   await expect(page.getByTestId('tab-invoices')).toBeHidden();
   await expect(page.getByTestId('print-btn')).toBeHidden();
   await expect(page.getByTestId('alerts-table')).toBeVisible();
+  await expect(page.getByTestId('invoices-table')).toBeVisible();
+  await expect(page.getByTestId('payments-table')).toBeVisible();
+  const printHeadings = page.locator('.print-heading');
+  await expect(printHeadings).toHaveCount(3);
+  await expect(printHeadings.nth(0)).toBeVisible();
+  await expect(printHeadings.nth(0)).toContainText('1. Facturas del lote (30)');
+  await expect(printHeadings.nth(1)).toContainText('2. Pagos y documentos relacionados');
+  await expect(printHeadings.nth(2)).toContainText('3. Alertas de conciliación (24)');
   await page.emulateMedia({ media: 'screen' });
+  await expect(page.getByTestId('panel-invoices')).toBeHidden();
+  await expect(page.getByTestId('panel-alerts')).toBeVisible();
+  await expect(printHeadings.first()).toBeHidden();
   await expect(page.locator('header.top')).toBeVisible();
 });
 
@@ -639,6 +650,8 @@ test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móv
   expect(printColors.bg).toBe('rgb(255, 255, 255)');
   expect(printColors.color).toBe('rgb(0, 0, 0)');
   expect(printColors.thColor).toBe('rgb(0, 0, 0)');
+  await expect(page.locator('.print-heading')).toHaveCount(3);
+  await expect(page.locator('.print-heading').first()).toBeVisible();
   await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
 });
 

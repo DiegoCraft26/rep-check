@@ -34,3 +34,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:50 | 13 | 9-segunda-pasada | 133/133 | 8/8 | sí | sí | XLSX 5,000 XML ~216 ms; viewport móvil 390x844 con axe-core sin violaciones; fix overflow grid; 11/11 e2e |
 | 2026-12-30 11:51 | 14 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | +22 pruebas robustez parser; fix `<Totales/>` vacío; cobertura 98.10%/99.21%/98.94%; 11/11 e2e |
 | 2026-12-30 11:54 | 15 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | Modo oscuro automático con axe WCAG 2 A/AA escritorio/móvil e impresión clara; 12/12 e2e |
+| 2026-12-30 11:58 | 16 | 9-segunda-pasada | 155/155 | 8/8 | sí | sí | Impresión/PDF de las 3 vistas con encabezados solo-impresión y conteos; e2e clara/oscura; 12/12 e2e |

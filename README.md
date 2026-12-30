@@ -29,7 +29,8 @@
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
      regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
-     la impresión del navegador con estilos `@media print` que ocultan los controles.
+     la impresión del navegador con estilos `@media print` que ocultan los controles e
+     imprimen las tres vistas (Facturas, Pagos y Alertas) con encabezados de sección.
 4. Pulsa **Exportar Excel (.xlsx)** para descargar el libro generado localmente.
 
 ### Qué significa “SIN_REP”

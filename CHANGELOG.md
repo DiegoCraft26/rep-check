@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 16 (2026-12-30, impresión completa de las tres vistas)
+
+- **Impresión / PDF de las tres vistas:** en `@media print` se muestran siempre los
+  paneles de Facturas, Pagos y Alertas (aunque en pantalla solo esté activa una
+  pestaña), con encabezados solo-impresión numerados y conteos:
+  “1. Facturas del lote (N)”, “2. Pagos y documentos relacionados (N REP · M pagos)”,
+  “3. Alertas de conciliación (N)”; en pantalla esos encabezados permanecen ocultos
+  y las pestañas conservan su comportamiento normal.
+- **E2E:** ampliadas las pruebas de impresión (clara y oscura) para verificar las tres
+  tablas visibles, los 3 encabezados y que en pantalla vuelven a ocultarse → 12/12 e2e;
+  155/155 unitarias.
+- **Docs:** CHANGELOG, README, KNOWN_ISSUES, INFORME, METRICS y STATUS.
+
 ## Ronda 15 (2026-12-30, modo oscuro automático)
 
 - **Modo oscuro automático** con `@media (prefers-color-scheme: dark)` y variables CSS
