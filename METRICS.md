@@ -1,0 +1,21 @@
+# Métricas — rep-check
+
+Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agregar una línea nueva a `metrics.jsonl` y actualizar `STATUS.json` al final de **cada ronda o checkpoint (máx. cada 60 min)**.
+
+| Fecha/hora | Ronda | Fase | Pruebas | Features | Build | Deploy | Nota |
+|---|---:|---|---:|---:|---|---|---|
+| 2026-12-30 10:55 | 0 | 0-baseline | 0/0 | 0/8 | no | no | Inicio, sin código |
+
+## Campos de `metrics.jsonl`
+`ts` (ISO con zona), `round` (int), `fase` (string), `tests_passed`, `tests_total`, `features_done`, `features_total=8`, `build_ok` (bool), `deploy_ok` (bool), `nota` (string breve).
+
+## Hitos (0–8)
+1. Reglas + 30 fixtures sintéticos con esperado.
+2. Parser CFDI 4.0 + Pagos 2.0 (30/30, XML roto no truena).
+3. Cruce UUID con parcialidades y REP multi-factura (100%).
+4. Saldos con decimal exacto y ≥40 pruebas.
+5. UI drag/drop + tabla con filtros; 5000 XML <10s.
+6. Exportación Excel 3 hojas con totales consistentes.
+7. Deploy URL 200 + e2e sin peticiones de red al procesar.
+8. Cierre: README, privacidad, fallas conocidas, informe.
+| 2026-12-30 11:09 | 1 | 8-cierre-mvp | 80/80 | 8/8 | sí | no | MVP implementado y probado: 80 unitarias + 5 e2e; 5000 XML en 0.72 s UI; falta publicar |

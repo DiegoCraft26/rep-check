@@ -1,0 +1,169 @@
+# rep-check
+
+**Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
+
+- Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
+- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`).
+- **12 reglas SAT** documentadas en [RULES.md](RULES.md).
+- Exportación a **Excel de 3 hojas** (Resumen y Facturas / Pagos / Alertas) con totales idénticos a pantalla.
+- Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).
+- Sitio publicado: **https://diegocraft26.github.io/rep-check/** (ver `deploy-url.txt`).
+
+> No uses XML reales en este repositorio ni en el sitio: todos los fixtures son sintéticos
+> (`fixtures/generate.py`). El sitio publicado funciona con datos ficticios.
+
+## Uso
+
+1. Abre **https://diegocraft26.github.io/rep-check/** (o `npm run dev` en local).
+2. Arrastra una **carpeta** o **archivos XML** CFDI 4.0 (facturas Ingreso/Egreso) y
+   Complementos de Pago (Pagos 2.0), o presiona **“Cargar demo (30 casos ficticios)”**.
+3. Revisa el resumen y las tres pestañas:
+   - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
+     total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
+     moneda y alertas.
+   - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
+     saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda.
+   - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
+     regla, severidad y texto.
+4. Pulsa **Exportar Excel (.xlsx)** para descargar el libro generado localmente.
+
+### Qué significa “SIN_REP”
+
+Una factura PPD sin complemento de pago en los archivos cargados se marca
+**SIN REP en estos archivos**. **No es un incumplimiento**: el REP pudo no incluirse en la
+carpeta o la factura puede estar pendiente de cobro. El XML tampoco indica si una factura
+o un complemento fueron cancelados después de emitirse; esta herramienta no sustituye la
+consulta de estatus en el SAT ni constituye asesoría fiscal.
+
+### Alcance
+
+- **Sí:** CFDI 4.0 factura Ingreso (`I`) y Egreso (`E`, notas de crédito para revisión);
+  Complemento de Pago Pagos 2.0 (`P`), cruce por UUID, parcialidades secuenciales, un REP
+  con varios pagos o pagando varias facturas, moneda MXN y extranjera con tipo de cambio.
+- **No:** CFDI 3.3, Pagos 1.0, descarga del SAT, consulta de cancelados, nómina, backend,
+  cuentas, cobro o envío de datos.
+
+## Privacidad
+
+El procesamiento es local y **cero peticiones de red al procesar o exportar**. Consulta
+[PRIVACY.md](PRIVACY.md). La prueba e2e `privacidad: cero peticiones de red...` lo
+verifica escuchando todos los eventos `request` de Playwright durante la carga de XML y
+la exportación.
+
+## Desarrollo
+
+Requisitos: Node 20+ (probado con Node 24), npm y Python 3 (solo para regenerar fixtures).
+
+```bash
+npm install
+npm run dev            # servidor local Vite
+npm test               # pruebas unitarias (Vitest)
+npm run build          # TypeScript + build de producción a dist/
+npm run test:e2e       # Playwright contra dist/ (requiere build previo)
+bash scripts/verify.sh # verificación completa (tests, build, e2e, STATUS, deploy HTTP 200)
+npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
+npm run deploy         # publica dist/ en la rama gh-pages (GitHub Pages)
+```
+
+### Estructura
+
+```
+src/engine/
+  decimal.ts        Decimal exacto, tolerancia 0.01 y parseo estricto de montos
+  types.ts          Tipos del dominio y del resultado de conciliación
+  rules.ts          Metadatos de las 12 reglas (R01–R12)
+  parser.ts         Parser CFDI 4.0 y Pagos 2.0 con fast-xml-parser; nunca lanza por XML roto
+  reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
+  exportExcel.ts    Libro Excel de 3 hojas con ExcelJS y neutralización de fórmulas
+src/worker/
+  rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor
+  protocol.ts       Tipos de mensajes del worker
+src/main.ts         UI accesible: drag & drop de carpeta, inputs, demo, tablas y filtros
+src/style.css       Estilos responsivos sin recursos externos
+fixtures/
+  generate.py       Generador determinista de 30 casos sintéticos
+  manifest.json     Resultado esperado por caso
+  xml/<caso>/*.xml  65 XML sintéticos
+tests/              Pruebas unitarias (Vitest) de decimales, parser, reglas, fixtures, Excel y rendimiento
+e2e/                Pruebas end-to-end (Playwright): demo, filtros, carpeta, privacidad, rendimiento
+scripts/verify.sh   Verificador independiente del proyecto
+scripts/deploy.sh   Build + publicación de dist/ en gh-pages
+RULES.md            Las 12 reglas SAT con fundamento, códigos y comportamiento
+PRIVACY.md          Política de privacidad y método de verificación
+KNOWN_ISSUES.md     Limitaciones y fallas conocidas
+METRICS.md          Bitácora de métricas por ronda
+metrics.jsonl       Métricas en JSON por línea
+STATUS.json         Estado actual del proyecto y URL desplegada
+INFORME-FINAL.md    Informe final con métricas y evidencia
+```
+
+### Motor de conciliación
+
+1. Ordena los archivos por nombre y procesa solo `.xml` (los demás se ignoran).
+2. Parsea cada archivo con `fast-xml-parser` (`removeNSPrefix`, validación XML previa).
+   XML roto, versión distinta de 4.0, timbre ausente, campos faltantes o REP inválido se
+   reportan como error de archivo sin abortar el lote.
+3. Deduplica UUID conservando el primer archivo (orden alfabético) y emite aviso.
+4. Cruza cada `DoctoRelacionado.IdDocumento` contra el UUID de las facturas de ingreso.
+5. Aplica R02–R12 (RFC, saldo insoluto, secuencia de parcialidades, sobrepagos, moneda y
+   tipo de cambio, totales del REP, fecha de pago y notas de crédito) y calcula
+   `pagado` y `saldo = total − pagado` con `Decimal`.
+6. Asigna estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`) y
+   construye el resumen (solo montos MXN en totales agregados para no mezclar monedas).
+7. La UI renderiza como máximo 300 filas por tabla (con filtros y aviso de filas
+   restantes) para mantener el navegador ágil en lotes grandes.
+
+### Rendimiento
+
+Medición de referencia en este equipo (2026-12-30):
+
+| Prueba | Resultado |
+|---|---|
+| Motor (`processXmlFiles`) con 5,000 XML sintéticos | ~0.56 s (< 10 s) |
+| UI completa (drop de 5,000 XML, Web Worker, tabla y resumen) | ~0.72–0.75 s (< 10 s) |
+
+Ambas métricas se verifican automáticamente:
+`tests/performance.test.ts` y `e2e/app.spec.ts` (prueba “rendimiento UI”).
+
+### Excel exportado
+
+Libro `.xlsx` con exactamente 3 hojas:
+
+1. **Resumen y Facturas** — resumen de conteos y totales MXN + tabla de facturas con
+   fila `TOTAL (MXN)`. Los totales usan la misma función exacta que el resumen en pantalla.
+2. **Pagos** — una fila por nodo `Pago` (monto, monedas, doctos, alertas del REP) con
+   total MXN, seguida del detalle de cada `DoctoRelacionado`.
+3. **Alertas** — una fila por alerta (regla, código, severidad, archivo, UUID/facturas,
+   mensaje) y total de alertas.
+
+Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=`, `+`,
+`-`, `@`, tabulador o CR se neutralizan anteponiendo un apóstrofo para evitar inyección
+de fórmulas.
+
+### Fixtures sintéticos
+
+`fixtures/generate.py` es determinista y **no** usa datos reales: RFC genéricos
+(`AAA010101AAA`, `BBB010101BBB`), nombres con “SIN DATOS REALES”, UUID sintéticos y
+sellos `c2VsbG8tc2ludGV0aWNv` (“hello sintetico”). Cada caso tiene su resultado esperado
+en `fixtures/manifest.json`; `python3 fixtures/generate.py --check` verifica
+sincronización y una prueba unitaria lo comprueba. Cubren las 12 reglas, XML roto,
+versión 3.3, Pagos 1.0, campos faltantes, UUID duplicado, UUID huérfano, sobrepago,
+parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de crédito.
+
+### Verificación
+
+`bash scripts/verify.sh` ejecuta, en orden:
+
+1. `npm test` (Vitest)
+2. `npm run build` y comprueba `dist/index.html`
+3. `npm run test:e2e` (Playwright)
+4. Valida `STATUS.json`, `metrics.jsonl` (≥3 líneas), documentos requeridos y URL de deploy
+5. Descarga la URL publicada y exige HTTP 200 con texto esperado
+
+La verificación completa se ejecuta con `npm run build` antes de e2e.
+
+## Licencia / uso
+
+Proyecto personal de DiegoCraft26 con fines de conciliación técnica. Ver
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md) y [PRIVACY.md](PRIVACY.md). No sustituye asesoría
+fiscal.

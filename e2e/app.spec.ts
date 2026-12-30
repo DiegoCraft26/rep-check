@@ -1,0 +1,254 @@
+import { expect, test } from '@playwright/test';
+import ExcelJS from 'exceljs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const FIXTURES_XML = path.join(ROOT, 'fixtures', 'xml');
+
+function fixtureFile(...parts: string[]): string {
+  return path.join(FIXTURES_XML, ...parts);
+}
+
+async function readDownload(downloadPath: string): Promise<ExcelJS.Workbook> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(fs.readFileSync(downloadPath) as any);
+  return wb;
+}
+
+function findRowNumber(sheet: ExcelJS.Worksheet, predicate: (row: ExcelJS.Row) => boolean): number {
+  let found = -1;
+  sheet.eachRow((row, n) => {
+    if (found < 0 && predicate(row)) found = n;
+  });
+  return found;
+}
+
+test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales consistentes', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'rep-check' })).toBeVisible();
+  await expect(page.getByTestId('dropzone')).toContainText('Arrastra tu carpeta o archivos XML');
+  await expect(page.getByTestId('dropzone')).toContainText('Privacidad');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('65 XML procesados');
+
+  // 30 facturas de los 30 casos sintéticos
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await expect(page.getByTestId('invoice-count')).toContainText('30 factura');
+
+  const values = page.locator('[data-testid="summary"] .stat .value');
+  const facturadoUi = await values.nth(1).getAttribute('data-raw');
+  const pagadoUi = await values.nth(2).getAttribute('data-raw');
+  const saldoUi = await values.nth(3).getAttribute('data-raw');
+  const alertasUi = await values.nth(4).getAttribute('data-raw');
+  expect(facturadoUi).toBeTruthy();
+
+  // Filtro por estado
+  await page.getByTestId('invoice-status').selectOption('SIN_REP');
+  const rowsSinRep = page.getByTestId('invoice-row');
+  const countSinRep = await rowsSinRep.count();
+  expect(countSinRep).toBeGreaterThan(0);
+  for (let i = 0; i < countSinRep; i++) {
+    await expect(rowsSinRep.nth(i)).toHaveAttribute('data-status', 'SIN_REP');
+  }
+  await page.getByTestId('invoice-status').selectOption('');
+
+  // Búsqueda por UUID
+  await page.getByTestId('invoice-search').fill('10001000-0000-4000-8000-000000000001');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row').first()).toHaveAttribute('data-status', 'PAGADA');
+  await page.getByTestId('invoice-search').fill('');
+
+  // Filtro de moneda extranjera
+  await page.getByTestId('invoice-currency').selectOption('__OTRAS__');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(2);
+  await page.getByTestId('invoice-currency').selectOption('');
+
+  // Pestaña de alertas y filtro por regla
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('panel-alerts')).toBeVisible();
+  const alertCount = await page.getByTestId('alert-row').count();
+  expect(alertCount).toBeGreaterThan(10);
+  await page.getByTestId('alert-rule').selectOption('R05');
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row').first()).toContainText('R05:UUID_HUERFANO');
+  await page.getByTestId('alert-rule').selectOption('');
+  await page.getByTestId('alert-severity').selectOption('error');
+  const errorRows = await page.getByTestId('alert-row').count();
+  expect(errorRows).toBeGreaterThan(0);
+  await page.getByTestId('alert-severity').selectOption('');
+
+  // Pestaña de pagos
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('panel-payments')).toBeVisible();
+  expect(await page.getByTestId('payment-row').count()).toBeGreaterThan(10);
+
+  // Exportación Excel
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('export-btn').click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^rep-check-conciliacion-\d{8}-\d{4}\.xlsx$/);
+  const dlPath = await download.path();
+  expect(dlPath).toBeTruthy();
+  const wb = await readDownload(dlPath!);
+  expect(wb.worksheets.map((w) => w.name)).toEqual([
+    'Resumen y Facturas',
+    'Pagos',
+    'Alertas',
+  ]);
+
+  const sheet = wb.getWorksheet('Resumen y Facturas')!;
+  const headerRow = findRowNumber(
+    sheet,
+    (r) => r.getCell(1).value === 'Estado' && r.getCell(2).value === 'UUID',
+  );
+  const headers: string[] = [];
+  sheet.getRow(headerRow).eachCell((c, col) => {
+    headers[col] = String(c.value);
+  });
+  const totalRowNum = findRowNumber(sheet, (r) => r.getCell(1).value === 'TOTAL (MXN)');
+  const totalRow = sheet.getRow(totalRowNum);
+  expect(totalRow.getCell(headers.indexOf('Total')).value).toBe(Number(facturadoUi));
+  expect(totalRow.getCell(headers.indexOf('Pagado')).value).toBe(Number(pagadoUi));
+  expect(totalRow.getCell(headers.indexOf('Saldo')).value).toBe(Number(saldoUi));
+
+  // Resumen de alertas coherente con la UI
+  const summaryAlertRow = findRowNumber(
+    sheet,
+    (r) => r.getCell(1).value === 'Alertas' && typeof r.getCell(2).value === 'number',
+  );
+  expect(sheet.getRow(summaryAlertRow).getCell(2).value).toBe(Number(alertasUi));
+
+  // Hoja Alertas coincide en número de filas
+  const alertSheet = wb.getWorksheet('Alertas')!;
+  const alertHeader = findRowNumber(
+    alertSheet,
+    (r) => r.getCell(1).value === 'Regla' && r.getCell(2).value === 'Código',
+  );
+  let alertRows = 0;
+  alertSheet.eachRow((row, n) => {
+    const code = row.getCell(2).value;
+    if (n > alertHeader && typeof code === 'string' && code.includes(':')) {
+      alertRows += 1;
+    }
+  });
+  expect(alertRows).toBe(Number(alertasUi));
+});
+
+test('privacidad: cero peticiones de red al procesar XML y exportar Excel', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+
+  const requestsDuringProcessing: string[] = [];
+  page.on('request', (req) => {
+    requestsDuringProcessing.push(`${req.method()} ${req.url()}`);
+  });
+
+  await page.setInputFiles('[data-testid="file-input"]', [
+    fixtureFile('01-pagada-total', 'factura.xml'),
+    fixtureFile('01-pagada-total', 'rep.xml'),
+    fixtureFile('15-nota-credito', 'nota_credito.xml'),
+    fixtureFile('16-xml-roto', 'roto.xml'),
+  ]);
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('export-btn').click(),
+  ]);
+  expect(await download.path()).toBeTruthy();
+  await page.waitForTimeout(400);
+
+  expect(requestsDuringProcessing).toEqual([]);
+});
+
+test('carpeta: seleccionar carpeta con webkitdirectory procesa los 65 XML y muestra resultados', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.setInputFiles('[data-testid="folder-input"]', FIXTURES_XML);
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('65 XML procesados');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await expect(page.getByTestId('process-time')).toContainText('0 archivo(s) no XML ignorados');
+  // Resumen con alertas y estados
+  const statusPills = page.getByTestId('status-pills');
+  await expect(statusPills).toContainText('PAGADA');
+  await expect(statusPills).toContainText('SIN_REP');
+  // Reiniciar limpia resultados
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  await expect(page.getByTestId('results')).toBeHidden();
+});
+
+test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos externos al cargar', async ({
+  page,
+}) => {
+  const loadedRequests: string[] = [];
+  page.on('request', (req) => loadedRequests.push(req.url()));
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  expect(loadedRequests.length).toBeGreaterThan(0);
+  for (const url of loadedRequests) {
+    if (url.startsWith('data:') || url.startsWith('blob:')) continue;
+    expect(url.startsWith('http://127.0.0.1:4173/')).toBe(true);
+  }
+  await expect(page.locator('.privacy-pill')).toContainText('100% local');
+  await page.locator('details.rules summary').click();
+  await expect(page.locator('.rule-item')).toHaveCount(12);
+  await expect(page.locator('details.rules')).toContainText('R01');
+  await expect(page.locator('details.rules')).toContainText('R12');
+  await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
+  await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
+  await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
+});
+
+test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+
+  await page.evaluate(() => {
+    const pad12 = (n: number) => String(n).padStart(12, '0');
+    const dt = new DataTransfer();
+    const makeFile = (name: string, text: string) =>
+      new File([text], name, { type: 'application/xml' });
+    for (let i = 1; i <= 2500; i++) {
+      const invUuid = `11000000-0000-4000-8000-${pad12(i)}`;
+      const repUuid = `21000000-0000-4000-8000-${pad12(i)}`;
+      const invoice = `<?xml version="1.0" encoding="UTF-8"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="A" Folio="${i}" Fecha="2026-01-10T10:00:00" SubTotal="100.00" Moneda="MXN" Total="116.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" FormaPago="99" LugarExpedicion="64000"><cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/><cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="G03"/><cfdi:Conceptos/><cfdi:Complemento><tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${invUuid}" FechaTimbrado="2026-01-10T10:01:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/></cfdi:Complemento></cfdi:Comprobante>`;
+      const rep = `<?xml version="1.0" encoding="UTF-8"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="P" Folio="${i}" Fecha="2026-01-15T12:05:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000"><cfdi:Emisor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" RegimenFiscal="603"/><cfdi:Receptor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="CP01"/><cfdi:Conceptos/><cfdi:Complemento><pago20:Pagos xmlns:pago20="http://www.sat.gob.mx/Pagos20" Version="2.0"><pago20:Totales MontoTotalPagos="116.00"/><pago20:Pago FechaPago="2026-01-15T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="116.00"><pago20:DoctoRelacionado IdDocumento="${invUuid}" Serie="A" Folio="${i}" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="116.00" ImpPagado="116.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02"/></pago20:Pago></pago20:Pagos><tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${repUuid}" FechaTimbrado="2026-01-15T12:06:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/></cfdi:Complemento></cfdi:Comprobante>`;
+      dt.items.add(makeFile(`facturas/factura_${i}.xml`, invoice));
+      dt.items.add(makeFile(`reps/rep_${i}.xml`, rep));
+    }
+    const dropzone = document.querySelector('[data-testid="dropzone"]')!;
+    (window as any).__dropStart = performance.now();
+    dropzone.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+    );
+  });
+
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="status"]')?.textContent?.includes('Listo:'),
+    null,
+    { timeout: 30_000 },
+  );
+  const elapsed = await page.evaluate(
+    () => performance.now() - ((window as any).__dropStart as number),
+  );
+  console.log(`[e2e-perf] 5,000 XML en UI: ${elapsed.toFixed(0)} ms`);
+  await expect(page.getByTestId('status')).toContainText('2500 factura(s)');
+  await expect(page.getByTestId('status')).toContainText('5000 XML procesados');
+  expect(elapsed).toBeLessThan(10_000);
+  const facturasValue = page.locator('[data-testid="summary"] .stat .value').first();
+  await expect(facturasValue).toHaveAttribute('data-raw', '2500');
+});

@@ -1,0 +1,1051 @@
+import './style.css';
+import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
+import { processXmlFiles } from './engine/reconcile';
+import { RULES, RULES_VERSION } from './engine/rules';
+import type { Alert, InvoiceResult, ReconcileResult, StatusCounts } from './engine/types';
+import type { WorkerFileEntry, WorkerRequest, WorkerResponse } from './worker/protocol';
+
+const fixtureModules = import.meta.glob('../fixtures/xml/*/*.xml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const APP_VERSION = '1.0.0';
+const MAX_RENDER_ROWS = 300;
+const STATUS_ORDER: (keyof StatusCounts)[] = [
+  'PAGADA',
+  'PARCIAL',
+  'SIN_REP',
+  'NO_PPD',
+  'EXCEDIDA',
+  'REVISAR',
+];
+
+const STATUS_LABEL: Record<string, string> = {
+  PAGADA: 'Pagada',
+  PARCIAL: 'Parcial',
+  SIN_REP: 'Sin REP *',
+  NO_PPD: 'No PPD',
+  EXCEDIDA: 'Excedida',
+  REVISAR: 'Revisar',
+};
+
+const app = document.getElementById('app')!;
+
+app.innerHTML = `
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">RC</div>
+        <div>
+          <h1>rep-check</h1>
+          <div class="sub">Conciliador CFDI 4.0 PPD vs Complementos de Pago (REP / Pagos 2.0)</div>
+        </div>
+      </div>
+      <div class="privacy-pill" title="Todo el procesamiento ocurre en tu navegador; no se envía ningún XML a ningún servidor.">
+        <span class="dot" aria-hidden="true"></span> 100% local · cero red al procesar
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <section class="card" aria-labelledby="drop-title">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+             aria-label="Arrastra aquí una carpeta o archivos XML CFDI 4.0 y complementos de pago, o presiona Enter para seleccionar archivos"
+             data-testid="dropzone">
+          <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
+          <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes seleccionarlos manualmente.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
+            <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
+            <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
+          </div>
+          <input id="file-input" type="file" accept=".xml,text/xml,application/xml" multiple hidden data-testid="file-input" />
+          <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
+          <p class="privacy-note"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
+        </div>
+
+        <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-testid="status-bar">
+          <span id="status-text" data-testid="status">Listo para procesar. Arrastra XML o usa la demo.</span>
+          <span id="process-time" class="muted" data-testid="process-time"></span>
+          <div id="progress" class="progress" hidden aria-hidden="true" data-testid="progress"><span id="progress-fill"></span></div>
+        </div>
+      </section>
+
+      <section id="results" hidden aria-label="Resultados de la conciliación">
+        <div class="card">
+          <div class="results-head">
+            <h2>Resultados de la conciliación</h2>
+            <div class="actions" style="margin-top:0">
+              <button type="button" class="btn btn-primary" id="export-btn" data-testid="export-btn" disabled>Exportar Excel (.xlsx)</button>
+              <button type="button" class="btn" id="reset-btn" data-testid="reset-btn">Limpiar</button>
+            </div>
+          </div>
+          <div id="summary-grid" class="summary-grid" style="margin-top:14px" data-testid="summary"></div>
+          <div id="status-pills" class="status-pills" data-testid="status-pills"></div>
+          <div id="foreign-notice" class="notice" style="margin-top:12px" hidden></div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="tabs" role="tablist" aria-label="Vistas de resultados">
+            <button type="button" class="tab" role="tab" id="tab-invoices" data-testid="tab-invoices" aria-selected="true" aria-controls="panel-invoices">Facturas <span class="count" id="count-invoices">0</span></button>
+            <button type="button" class="tab" role="tab" id="tab-payments" data-testid="tab-payments" aria-selected="false" aria-controls="panel-payments" tabindex="-1">Pagos <span class="count" id="count-payments">0</span></button>
+            <button type="button" class="tab" role="tab" id="tab-alerts" data-testid="tab-alerts" aria-selected="false" aria-controls="panel-alerts" tabindex="-1">Alertas <span class="count" id="count-alerts">0</span></button>
+          </div>
+
+          <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" data-testid="panel-invoices">
+            <div class="toolbar">
+              <label class="field">Buscar
+                <input id="invoice-search" type="search" placeholder="UUID, RFC, folio, archivo, nombre…" data-testid="invoice-search" />
+              </label>
+              <label class="field">Estado
+                <select id="invoice-status" data-testid="invoice-status">
+                  <option value="">Todos</option>
+                  <option value="PAGADA">PAGADA</option>
+                  <option value="PARCIAL">PARCIAL</option>
+                  <option value="SIN_REP">SIN_REP</option>
+                  <option value="NO_PPD">NO_PPD</option>
+                  <option value="EXCEDIDA">EXCEDIDA</option>
+                  <option value="REVISAR">REVISAR</option>
+                </select>
+              </label>
+              <label class="field">Moneda
+                <select id="invoice-currency" data-testid="invoice-currency">
+                  <option value="">Todas</option>
+                  <option value="MXN">MXN</option>
+                  <option value="__OTRAS__">Otra moneda</option>
+                </select>
+              </label>
+              <label class="field">Alertas
+                <select id="invoice-alerts" data-testid="invoice-alerts">
+                  <option value="">Todas</option>
+                  <option value="__CON__">Con alertas</option>
+                  <option value="__SIN__">Sin alertas</option>
+                </select>
+              </label>
+              <span class="table-meta" id="invoice-count" data-testid="invoice-count">0 facturas</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data" id="invoices-table" data-testid="invoices-table">
+                <caption class="sr-only">Facturas del lote con estado de conciliación, pagos y saldo</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Estado</th>
+                    <th scope="col">UUID</th>
+                    <th scope="col">Serie-Folio</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Emisor RFC</th>
+                    <th scope="col">Receptor RFC</th>
+                    <th scope="col">Moneda</th>
+                    <th scope="col" class="num">Total</th>
+                    <th scope="col" class="num">Pagado</th>
+                    <th scope="col" class="num">Saldo</th>
+                    <th scope="col" class="num">Parc.</th>
+                    <th scope="col">Alertas</th>
+                    <th scope="col">Archivo</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-payments" role="tabpanel" aria-labelledby="tab-payments" hidden data-testid="panel-payments">
+            <div class="toolbar">
+              <label class="field">Buscar
+                <input id="payment-search" type="search" placeholder="UUID, archivo, folio, monto…" data-testid="payment-search" />
+              </label>
+              <span class="table-meta" id="payment-count" data-testid="payment-count">0 pagos</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data" id="payments-table" data-testid="payments-table">
+                <caption class="sr-only">Documentos relacionados en los complementos de pago</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Archivo REP</th>
+                    <th scope="col">UUID REP</th>
+                    <th scope="col">Fecha pago</th>
+                    <th scope="col">UUID factura</th>
+                    <th scope="col">Folio</th>
+                    <th scope="col">Moneda DR</th>
+                    <th scope="col" class="num">Parc.</th>
+                    <th scope="col" class="num">Saldo ant.</th>
+                    <th scope="col" class="num">Imp. pagado</th>
+                    <th scope="col" class="num">Insoluto</th>
+                    <th scope="col" class="num">Monto pago</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden data-testid="panel-alerts">
+            <div class="toolbar">
+              <label class="field">Buscar
+                <input id="alert-search" type="search" placeholder="Código, archivo, mensaje…" data-testid="alert-search" />
+              </label>
+              <label class="field">Regla
+                <select id="alert-rule" data-testid="alert-rule">
+                  <option value="">Todas</option>
+                  ${RULES.map((r) => `<option value="${r.id}">${r.id} — ${r.title}</option>`).join('')}
+                </select>
+              </label>
+              <label class="field">Severidad
+                <select id="alert-severity" data-testid="alert-severity">
+                  <option value="">Todas</option>
+                  <option value="error">error</option>
+                  <option value="warn">warn</option>
+                  <option value="info">info</option>
+                </select>
+              </label>
+              <span class="table-meta" id="alert-count" data-testid="alert-count">0 alertas</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data" id="alerts-table" data-testid="alerts-table">
+                <caption class="sr-only">Alertas de conciliación por regla SAT</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Regla</th>
+                    <th scope="col">Código</th>
+                    <th scope="col">Severidad</th>
+                    <th scope="col">Archivo</th>
+                    <th scope="col">UUID / Facturas</th>
+                    <th scope="col">Mensaje</th>
+                  </tr>
+                </thead>
+                <tbody id="alerts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="card" aria-labelledby="rules-title">
+        <details class="rules">
+          <summary id="rules-title">Reglas SAT aplicadas (${RULES.length}) y notas de alcance</summary>
+          <div class="rules-list">
+            ${RULES.map(
+              (r) => `
+              <div class="rule-item">
+                <div><code>${r.id}</code> <strong>${r.title}</strong></div>
+                <div style="margin-top:4px">${r.description}</div>
+                <div class="rule-source">Fuente: ${r.source}</div>
+              </div>`,
+            ).join('')}
+          </div>
+        </details>
+        <p class="notice" style="margin-top:12px">
+          <strong>Alcance:</strong> “Sin REP” significa que no se encontró complemento de pago en estos archivos, no un incumplimiento.
+          El XML no indica si una factura fue cancelada después de emitirse ni sustituye la consulta en el SAT. Esta herramienta no constituye asesoría fiscal.
+        </p>
+      </section>
+
+      <footer class="foot">
+        <div>rep-check v${APP_VERSION} · reglas v${RULES_VERSION} · Motor determinista sin IA · Exportación Excel: ${SHEET_NAMES.length} hojas (${SHEET_NAMES.join(' / ')})</div>
+        <div class="links">
+          <a href="https://github.com/DiegoCraft26/rep-check" rel="noopener noreferrer">Código en GitHub</a>
+          <a href="https://github.com/DiegoCraft26/rep-check/blob/main/PRIVACY.md" rel="noopener noreferrer">Privacidad (PRIVACY.md)</a>
+          <a href="https://github.com/DiegoCraft26/rep-check/blob/main/RULES.md" rel="noopener noreferrer">Reglas (RULES.md)</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+`;
+
+function $(id: string): HTMLElement {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Elemento no encontrado: #${id}`);
+  return el;
+}
+
+const dropzone = $('dropzone');
+const fileInput = $('file-input') as HTMLInputElement;
+const folderInput = $('folder-input') as HTMLInputElement;
+const statusBar = $('status-bar');
+const statusText = $('status-text');
+const processTime = $('process-time');
+const progress = $('progress');
+const progressFill = $('progress-fill');
+const resultsSection = $('results');
+const summaryGrid = $('summary-grid');
+const statusPills = $('status-pills');
+const foreignNotice = $('foreign-notice');
+const exportBtn = $('export-btn') as HTMLButtonElement;
+const resetBtn = $('reset-btn') as HTMLButtonElement;
+
+const worker = new Worker(new URL('./worker/rep.worker.ts', import.meta.url), {
+  type: 'module',
+});
+
+let currentResult: ReconcileResult | null = null;
+let runSeq = 0;
+let activeRun = -1;
+let runStartedAt = 0;
+let busy = false;
+
+type TabId = 'invoices' | 'payments' | 'alerts';
+let activeTab: TabId = 'invoices';
+
+const nf = new Intl.NumberFormat('es-MX', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function moneyText(raw: string): string {
+  const n = Number(raw);
+  return Number.isFinite(n) ? `$${nf.format(n)}` : raw;
+}
+
+function setStatus(kind: 'idle' | 'busy' | 'done' | 'error', text: string) {
+  statusBar.classList.remove('busy', 'done', 'error');
+  if (kind !== 'idle') statusBar.classList.add(kind);
+  statusText.textContent = text;
+}
+
+function setBusy(value: boolean, text?: string) {
+  busy = value;
+  progress.hidden = !value;
+  resetBtn.disabled = value;
+  exportBtn.disabled = value || !currentResult;
+  if (value) {
+    setStatus('busy', text ?? 'Procesando…');
+    processTime.textContent = '';
+    progressFill.style.width = '0%';
+  }
+}
+
+function makeCell(text: string, className?: string): HTMLTableCellElement {
+  const td = document.createElement('td');
+  if (className) td.className = className;
+  td.textContent = text;
+  return td;
+}
+
+function makeBadge(text: string, className: string): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = `badge ${className}`;
+  span.textContent = text;
+  return span;
+}
+
+function demoEntries(): WorkerFileEntry[] {
+  return Object.entries(fixtureModules)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, text]) => {
+      const idx = path.indexOf('/xml/');
+      const name = idx >= 0 ? path.slice(idx + 5) : path.split('/').pop()!;
+      const base = name.split('/').pop() || name;
+      const file = new File([text], base, { type: 'application/xml' });
+      return { name, file };
+    });
+}
+
+function collectFromDataTransfer(dt: DataTransfer): {
+  roots: FileSystemEntry[];
+  loose: WorkerFileEntry[];
+} {
+  const roots: FileSystemEntry[] = [];
+  const loose: WorkerFileEntry[] = [];
+  const items = dt.items ? Array.from(dt.items) : [];
+  for (const item of items) {
+    if (item.kind !== 'file') continue;
+    const anyItem = item as any;
+    let entry: FileSystemEntry | null = null;
+    if (typeof anyItem.webkitGetAsEntry === 'function') {
+      try {
+        entry = anyItem.webkitGetAsEntry();
+      } catch {
+        entry = null;
+      }
+    }
+    if (entry) {
+      roots.push(entry);
+    } else {
+      const f = item.getAsFile();
+      if (f) loose.push({ name: f.name, file: f });
+    }
+  }
+  if (roots.length === 0 && loose.length === 0 && dt.files) {
+    for (const f of Array.from(dt.files)) {
+      const rel = (f as any).webkitRelativePath;
+      loose.push({ name: rel || f.name, file: f });
+    }
+  }
+  return { roots, loose };
+}
+
+async function walkEntry(
+  entry: FileSystemEntry,
+  prefix: string,
+  out: WorkerFileEntry[],
+): Promise<void> {
+  if (entry.isFile) {
+    const fileEntry = entry as FileSystemFileEntry;
+    const file = await new Promise<File>((resolve, reject) => fileEntry.file(resolve, reject));
+    out.push({ name: prefix + entry.name, file });
+    return;
+  }
+  if (entry.isDirectory) {
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    for (;;) {
+      const batch = await new Promise<FileSystemEntry[]>((resolve, reject) =>
+        reader.readEntries(resolve, reject),
+      );
+      if (batch.length === 0) break;
+      for (const child of batch) {
+        await walkEntry(child, `${prefix}${entry.name}/`, out);
+      }
+    }
+  }
+}
+
+async function entriesFromDrop(dt: DataTransfer): Promise<WorkerFileEntry[]> {
+  // webkitGetAsEntry debe llamarse de forma síncrona durante el evento drop.
+  const { roots, loose } = collectFromDataTransfer(dt);
+  const out: WorkerFileEntry[] = [...loose];
+  for (const root of roots) {
+    await walkEntry(root, '', out);
+  }
+  return out;
+}
+
+function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
+  const xmlEntries = entries.filter((e) => e.name.toLowerCase().endsWith('.xml'));
+  if (entries.length === 0) {
+    setStatus('error', 'No se encontraron archivos en la selección. Arrastra una carpeta o archivos XML.');
+    return;
+  }
+  if (xmlEntries.length === 0) {
+    setStatus(
+      'error',
+      `No se encontraron archivos .xml (${entries.length} archivo(s) recibidos) en ${originLabel}.`,
+    );
+    return;
+  }
+  const runId = ++runSeq;
+  activeRun = runId;
+  runStartedAt = performance.now();
+  setBusy(
+    true,
+    `Procesando ${xmlEntries.length} archivo(s) XML de ${originLabel}…`,
+  );
+  const req: WorkerRequest = { type: 'process', runId, entries };
+  worker.postMessage(req);
+}
+
+worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
+  const msg = ev.data;
+  if (!msg || msg.runId !== activeRun) return;
+  if (msg.type === 'progress') {
+    const pct = msg.total > 0 ? Math.round((msg.processed / msg.total) * 100) : 0;
+    progressFill.style.width = `${pct}%`;
+    statusText.textContent = `Leyendo XML: ${msg.processed} / ${msg.total} (${pct}%)`;
+    return;
+  }
+  if (msg.type === 'error') {
+    setBusy(false);
+    setStatus('error', `Error al procesar: ${msg.message}`);
+    return;
+  }
+  if (msg.type === 'result') {
+    const elapsed = (performance.now() - runStartedAt) / 1000;
+    currentResult = msg.result;
+    setBusy(false);
+    exportBtn.disabled = false;
+    renderResult(msg.result, elapsed);
+    const s = msg.result;
+    setStatus(
+      'done',
+      `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s`,
+    );
+    processTime.textContent = `Motor: ${(msg.result.elapsedMs / 1000).toFixed(2)} s · Lectura: ${(msg.readMs / 1000).toFixed(2)} s · ${s.filesIgnored} archivo(s) no XML ignorados`;
+  }
+};
+
+worker.onerror = (ev) => {
+  setBusy(false);
+  setStatus('error', `Error del Web Worker: ${ev.message || 'desconocido'}`);
+};
+
+// ---------- Eventos de entrada ----------
+dropzone.addEventListener('click', (ev) => {
+  const target = ev.target as HTMLElement;
+  if (target.closest('button')) return;
+  fileInput.click();
+});
+
+dropzone.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    if ((ev.target as HTMLElement).closest('button')) return;
+    ev.preventDefault();
+    fileInput.click();
+  }
+});
+
+$('pick-files').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  fileInput.click();
+});
+
+$('pick-folder').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  folderInput.click();
+});
+
+fileInput.addEventListener('change', () => {
+  const files = fileInput.files;
+  if (!files || files.length === 0) return;
+  const entries: WorkerFileEntry[] = Array.from(files).map((f) => ({
+    name: f.name,
+    file: f,
+  }));
+  startProcessing(entries, 'archivos seleccionados');
+  fileInput.value = '';
+});
+
+folderInput.addEventListener('change', () => {
+  const files = folderInput.files;
+  if (!files || files.length === 0) return;
+  const entries: WorkerFileEntry[] = Array.from(files).map((f) => ({
+    name: (f as any).webkitRelativePath || f.name,
+    file: f,
+  }));
+  startProcessing(entries, 'carpeta seleccionada');
+  folderInput.value = '';
+});
+
+$('demo-btn').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const entries = demoEntries();
+  if (entries.length === 0) {
+    setStatus('error', 'No hay fixtures de demo incluidos en esta compilación.');
+    return;
+  }
+  startProcessing(entries, 'demo sintética');
+});
+
+let dragDepth = 0;
+dropzone.addEventListener('dragenter', (ev) => {
+  ev.preventDefault();
+  dragDepth += 1;
+  dropzone.classList.add('dragover');
+});
+dropzone.addEventListener('dragover', (ev) => {
+  ev.preventDefault();
+  if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+});
+dropzone.addEventListener('dragleave', () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) dropzone.classList.remove('dragover');
+});
+dropzone.addEventListener('drop', async (ev) => {
+  ev.preventDefault();
+  dragDepth = 0;
+  dropzone.classList.remove('dragover');
+  if (!ev.dataTransfer) return;
+  const dt = ev.dataTransfer;
+  // Recolectar sincrónicamente antes de que el DataTransfer se invalide.
+  const { roots, loose } = collectFromDataTransfer(dt);
+  const entries: WorkerFileEntry[] = [...loose];
+  try {
+    for (const root of roots) {
+      await walkEntry(root, '', entries);
+    }
+  } catch (err: any) {
+    setStatus('error', `No se pudo leer la carpeta arrastrada: ${err?.message ?? 'error'}`);
+    return;
+  }
+  startProcessing(entries, 'archivos arrastrados');
+});
+
+// Prevenir que el navegador abra el XML si se suelta fuera de la zona.
+window.addEventListener('dragover', (ev) => ev.preventDefault());
+window.addEventListener('drop', (ev) => ev.preventDefault());
+
+// ---------- Render ----------
+function statCard(label: string, value: string, raw?: string, hint?: string, cls = ''): HTMLElement {
+  const div = document.createElement('div');
+  div.className = `stat ${cls}`.trim();
+  const l = document.createElement('div');
+  l.className = 'label';
+  l.textContent = label;
+  const v = document.createElement('div');
+  v.className = 'value';
+  v.textContent = value;
+  if (raw !== undefined) v.dataset.raw = raw;
+  div.append(l, v);
+  if (hint) {
+    const h = document.createElement('div');
+    h.className = 'hint';
+    h.textContent = hint;
+    div.append(h);
+  }
+  return div;
+}
+
+function renderResult(result: ReconcileResult, elapsedSec: number) {
+  resultsSection.hidden = false;
+  const s = result.summary;
+
+  summaryGrid.replaceChildren(
+    statCard(
+      'Facturas',
+      String(s.facturasTotal),
+      String(s.facturasTotal),
+      `${s.facturasMxn} MXN · ${s.facturasMonedaExtranjera} moneda extranjera`,
+    ),
+    statCard('Facturado (MXN)', moneyText(s.facturadoMxn), s.facturadoMxn, 'Solo facturas en MXN'),
+    statCard('Pagado (MXN)', moneyText(s.pagadoMxn), s.pagadoMxn, 'Aplicado por REP', 'ok'),
+    statCard(
+      'Saldo insoluto (MXN)',
+      moneyText(s.saldoMxn),
+      s.saldoMxn,
+      'Total − pagado',
+      Number(s.saldoMxn) > 0 ? 'warn' : '',
+    ),
+    statCard(
+      'Alertas',
+      String(s.alertasTotal),
+      String(s.alertasTotal),
+      `${s.errores} error(es) · ${s.avisos} aviso(s)`,
+      s.errores > 0 ? 'err' : s.avisos > 0 ? 'warn' : '',
+    ),
+    statCard(
+      'Complementos de pago',
+      String(s.pagosDocs),
+      String(s.pagosDocs),
+      `${s.pagosNodos} nodo(s) Pago · ${result.orphans.length} UUID huérfano(s)`,
+    ),
+  );
+
+  statusPills.replaceChildren(
+    ...STATUS_ORDER.map((status) => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.dataset.status = status;
+      pill.textContent = `${STATUS_LABEL[status]} (${status}): ${s.statusCounts[status]}`;
+      return pill;
+    }),
+    (() => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = `Procesado en ${elapsedSec.toFixed(2)} s`;
+      return pill;
+    })(),
+  );
+
+  if (s.facturasMonedaExtranjera > 0) {
+    foreignNotice.hidden = false;
+    foreignNotice.textContent = `Hay ${s.facturasMonedaExtranjera} factura(s) en moneda extranjera. Sus montos se muestran por factura, pero los totales MXN solo suman facturas en MXN para no mezclar monedas.`;
+  } else {
+    foreignNotice.hidden = true;
+  }
+
+  $('count-invoices').textContent = String(result.invoices.length);
+  $('count-payments').textContent = String(result.payments.length);
+  $('count-alerts').textContent = String(result.alerts.length);
+
+  renderInvoices();
+  renderPayments();
+  renderAlerts();
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  const map: Record<TabId, { tab: string; panel: string }> = {
+    invoices: { tab: 'tab-invoices', panel: 'panel-invoices' },
+    payments: { tab: 'tab-payments', panel: 'panel-payments' },
+    alerts: { tab: 'tab-alerts', panel: 'panel-alerts' },
+  };
+  for (const key of Object.keys(map) as TabId[]) {
+    const isActive = key === activeTab;
+    const tab = $(map[key].tab);
+    tab.setAttribute('aria-selected', String(isActive));
+    tab.tabIndex = isActive ? 0 : -1;
+    $(map[key].panel).hidden = !isActive;
+  }
+}
+
+for (const tabId of ['invoices', 'payments', 'alerts'] as TabId[]) {
+  $(`tab-${tabId}`).addEventListener('click', () => {
+    activeTab = tabId;
+    renderActiveTab();
+  });
+}
+
+const tabsEl = document.querySelector('.tabs')!;
+tabsEl.addEventListener('keydown', (ev) => {
+  const e = ev as KeyboardEvent;
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const order: TabId[] = ['invoices', 'payments', 'alerts'];
+  const idx = order.indexOf(activeTab);
+  const next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+  activeTab = next;
+  renderActiveTab();
+  $(`tab-${next}`).focus();
+});
+
+function invoiceMatches(inv: InvoiceResult, q: string, status: string, currency: string, alerts: string): boolean {
+  if (status && inv.status !== status) return false;
+  if (currency === '__OTRAS__') {
+    if (inv.moneda === 'MXN') return false;
+  } else if (currency && inv.moneda !== currency) return false;
+  if (alerts === '__CON__' && inv.alertCodes.length === 0) return false;
+  if (alerts === '__SIN__' && inv.alertCodes.length > 0) return false;
+  if (alerts && alerts.startsWith('R') && !inv.alertCodes.some((c) => c.startsWith(`${alerts}:`))) return false;
+  if (q) {
+    const hay = [
+      inv.uuid,
+      inv.serie,
+      inv.folio,
+      inv.emisorRfc,
+      inv.emisorNombre,
+      inv.receptorRfc,
+      inv.receptorNombre,
+      inv.file,
+      inv.status,
+      inv.moneda,
+      ...inv.alertCodes,
+    ]
+      .join(' ')
+      .toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderInvoices() {
+  const tbody = $('invoices-body');
+  const result = currentResult;
+  if (!result) return;
+  const q = ($('invoice-search') as HTMLInputElement).value.trim().toLowerCase();
+  const status = ($('invoice-status') as HTMLSelectElement).value;
+  const currency = ($('invoice-currency') as HTMLSelectElement).value;
+  const alerts = ($('invoice-alerts') as HTMLSelectElement).value;
+  const filtered = result.invoices.filter((inv) =>
+    invoiceMatches(inv, q, status, currency, alerts),
+  );
+  const shown = filtered.slice(0, MAX_RENDER_ROWS);
+  const frag = document.createDocumentFragment();
+  for (const inv of shown) {
+    const tr = document.createElement('tr');
+    tr.dataset.testid = 'invoice-row';
+    tr.dataset.uuid = inv.uuid;
+    tr.dataset.status = inv.status;
+    const tdStatus = document.createElement('td');
+    tdStatus.append(makeBadge(inv.status, inv.status));
+    tr.append(tdStatus);
+    tr.append(makeCell(inv.uuid, 'mono uuid'));
+    tr.append(makeCell(`${inv.serie}-${inv.folio}`));
+    tr.append(makeCell(inv.fecha.slice(0, 10)));
+    tr.append(makeCell(inv.emisorRfc, 'mono'));
+    tr.append(makeCell(inv.receptorRfc, 'mono'));
+    tr.append(makeCell(inv.moneda));
+    const tdTotal = makeCell(`$${nf.format(Number(inv.total))}`, 'num');
+    tdTotal.dataset.raw = inv.total;
+    const tdPagado = makeCell(`$${nf.format(Number(inv.pagado))}`, 'num');
+    tdPagado.dataset.raw = inv.pagado;
+    const tdSaldo = makeCell(`$${nf.format(Number(inv.saldo))}`, 'num');
+    tdSaldo.dataset.raw = inv.saldo;
+    tr.append(tdTotal, tdPagado, tdSaldo);
+    tr.append(makeCell(String(inv.parcialidades), 'num'));
+    const tdAlerts = makeCell(inv.alertCodes.join(', ') || '—');
+    if (inv.alertCodes.length > 0) tdAlerts.className = 'mono';
+    tr.append(tdAlerts);
+    tr.append(makeCell(inv.file, 'mono'));
+    frag.append(tr);
+  }
+  tbody.replaceChildren(frag);
+  if (filtered.length === 0) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 13;
+    td.className = 'empty';
+    td.textContent = 'No hay facturas que coincidan con los filtros.';
+    tr.append(td);
+    tbody.append(tr);
+  } else if (filtered.length > MAX_RENDER_ROWS) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 13;
+    td.className = 'empty';
+    td.textContent = `Mostrando las primeras ${MAX_RENDER_ROWS} de ${filtered.length} facturas. Usa los filtros para acotar la búsqueda.`;
+    tr.append(td);
+    tbody.append(tr);
+  }
+  const countEl = $('invoice-count');
+  countEl.textContent =
+    filtered.length === result.invoices.length
+      ? `${filtered.length} factura(s)`
+      : `${filtered.length} de ${result.invoices.length} factura(s)`;
+  if (filtered.length > MAX_RENDER_ROWS) {
+    countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+  }
+}
+
+($('invoice-search') as HTMLInputElement).addEventListener('input', renderInvoices);
+($('invoice-status') as HTMLSelectElement).addEventListener('change', renderInvoices);
+($('invoice-currency') as HTMLSelectElement).addEventListener('change', renderInvoices);
+($('invoice-alerts') as HTMLSelectElement).addEventListener('change', renderInvoices);
+
+interface FlatPagoRow {
+  file: string;
+  payUuid: string;
+  fechaPago: string;
+  facturaUuid: string;
+  folio: string;
+  monedaDR: string;
+  parcialidad: number;
+  saldoAnt: string;
+  pagado: string;
+  insoluto: string;
+  montoPago: string;
+  search: string;
+}
+
+function flattenPagos(result: ReconcileResult): FlatPagoRow[] {
+  const rows: FlatPagoRow[] = [];
+  for (const pay of result.payments) {
+    for (const pago of pay.pagos) {
+      for (const d of pago.doctos) {
+        rows.push({
+          file: pay.file,
+          payUuid: pay.uuid,
+          fechaPago: pago.fechaPago,
+          facturaUuid: d.idDocumento,
+          folio: d.folio,
+          monedaDR: d.monedaDR,
+          parcialidad: d.numParcialidad,
+          saldoAnt: d.impSaldoAnt,
+          pagado: d.impPagado,
+          insoluto: d.impSaldoInsoluto,
+          montoPago: pago.monto,
+          search: [
+            pay.file,
+            pay.uuid,
+            pago.fechaPago,
+            pago.formaDePago,
+            pago.monedaP,
+            pago.monto,
+            d.idDocumento,
+            d.folio,
+            d.monedaDR,
+            d.impPagado,
+          ]
+            .join(' ')
+            .toLowerCase(),
+        });
+      }
+    }
+  }
+  return rows;
+}
+
+function renderPayments() {
+  const result = currentResult;
+  if (!result) return;
+  const q = ($('payment-search') as HTMLInputElement).value.trim().toLowerCase();
+  const rows = flattenPagos(result).filter((r) => !q || r.search.includes(q));
+  const shown = rows.slice(0, MAX_RENDER_ROWS);
+  const frag = document.createDocumentFragment();
+  for (const r of shown) {
+    const tr = document.createElement('tr');
+    tr.dataset.testid = 'payment-row';
+    tr.append(
+      makeCell(r.file, 'mono'),
+      makeCell(r.payUuid, 'mono uuid'),
+      makeCell(r.fechaPago.slice(0, 10)),
+      makeCell(r.facturaUuid, 'mono uuid'),
+      makeCell(r.folio),
+      makeCell(r.monedaDR),
+      makeCell(String(r.parcialidad), 'num'),
+    );
+    const saldoAnt = makeCell(`$${nf.format(Number(r.saldoAnt))}`, 'num');
+    saldoAnt.dataset.raw = r.saldoAnt;
+    const pagado = makeCell(`$${nf.format(Number(r.pagado))}`, 'num');
+    pagado.dataset.raw = r.pagado;
+    const insoluto = makeCell(`$${nf.format(Number(r.insoluto))}`, 'num');
+    insoluto.dataset.raw = r.insoluto;
+    const monto = makeCell(`$${nf.format(Number(r.montoPago))}`, 'num');
+    monto.dataset.raw = r.montoPago;
+    tr.append(saldoAnt, pagado, insoluto, monto);
+    frag.append(tr);
+  }
+  const tbody = $('payments-body');
+  tbody.replaceChildren(frag);
+  if (rows.length === 0) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 11;
+    td.className = 'empty';
+    td.textContent =
+      result.payments.length === 0
+        ? 'No se encontraron complementos de pago (REP) en el lote.'
+        : 'No hay pagos que coincidan con el filtro.';
+    tr.append(td);
+    tbody.append(tr);
+  }
+  const countEl = $('payment-count');
+  countEl.textContent =
+    rows.length === result.payments.reduce((acc, p) => acc + p.pagos.reduce((a, pg) => a + pg.doctos.length, 0), 0)
+      ? `${rows.length} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`
+      : `${rows.length} documento(s) relacionado(s)`;
+  if (rows.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+}
+
+($('payment-search') as HTMLInputElement).addEventListener('input', renderPayments);
+
+function alertMatches(a: Alert, q: string, rule: string, severity: string): boolean {
+  if (rule && a.ruleId !== rule) return false;
+  if (severity && a.severity !== severity) return false;
+  if (q) {
+    const hay = [a.ruleId, a.code, a.severity, a.file, a.uuid ?? '', ...(a.invoiceUuids ?? []), a.message]
+      .join(' ')
+      .toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderAlerts() {
+  const result = currentResult;
+  if (!result) return;
+  const q = ($('alert-search') as HTMLInputElement).value.trim().toLowerCase();
+  const rule = ($('alert-rule') as HTMLSelectElement).value;
+  const severity = ($('alert-severity') as HTMLSelectElement).value;
+  const filtered = result.alerts.filter((a) => alertMatches(a, q, rule, severity));
+  const shown = filtered.slice(0, MAX_RENDER_ROWS);
+  const frag = document.createDocumentFragment();
+  for (const a of shown) {
+    const tr = document.createElement('tr');
+    tr.dataset.testid = 'alert-row';
+    tr.dataset.rule = a.ruleId;
+    tr.dataset.severity = a.severity;
+    tr.append(makeCell(a.ruleId, 'mono'));
+    tr.append(makeCell(a.code, 'mono'));
+    const tdSev = document.createElement('td');
+    tdSev.append(makeBadge(a.severity, `sev-${a.severity}`));
+    tr.append(tdSev);
+    tr.append(makeCell(a.file, 'mono'));
+    tr.append(
+      makeCell(
+        [a.uuid ?? '', ...(a.invoiceUuids ?? [])].filter(Boolean).join(' · ') || '—',
+        'mono uuid',
+      ),
+    );
+    tr.append(makeCell(a.message));
+    frag.append(tr);
+  }
+  const tbody = $('alerts-body');
+  tbody.replaceChildren(frag);
+  if (filtered.length === 0) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    td.className = 'empty';
+    td.textContent =
+      result.alerts.length === 0
+        ? 'Sin alertas: las facturas y complementos del lote son consistentes.'
+        : 'No hay alertas que coincidan con los filtros.';
+    tr.append(td);
+    tbody.append(tr);
+  } else if (filtered.length > MAX_RENDER_ROWS) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    td.className = 'empty';
+    td.textContent = `Mostrando las primeras ${MAX_RENDER_ROWS} de ${filtered.length} alertas. Usa los filtros para acotar.`;
+    tr.append(td);
+    tbody.append(tr);
+  }
+  const countEl = $('alert-count');
+  countEl.textContent =
+    filtered.length === result.alerts.length
+      ? `${filtered.length} alerta(s)`
+      : `${filtered.length} de ${result.alerts.length} alerta(s)`;
+  if (filtered.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+}
+
+($('alert-search') as HTMLInputElement).addEventListener('input', renderAlerts);
+($('alert-rule') as HTMLSelectElement).addEventListener('change', renderAlerts);
+($('alert-severity') as HTMLSelectElement).addEventListener('change', renderAlerts);
+
+// ---------- Exportación ----------
+function timestampForFile(now: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+}
+
+let exporting = false;
+exportBtn.addEventListener('click', async () => {
+  if (!currentResult || exporting) return;
+  exporting = true;
+  exportBtn.disabled = true;
+  const previousText = exportBtn.textContent;
+  exportBtn.textContent = 'Generando Excel…';
+  try {
+    const bytes = await exportWorkbookBuffer(currentResult);
+    const buffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(buffer).set(bytes);
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rep-check-conciliacion-${timestampForFile(new Date())}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setStatus(
+      'done',
+      statusText.textContent || 'Excel generado.',
+    );
+  } catch (err: any) {
+    setStatus('error', `No se pudo generar el Excel: ${err?.message ?? 'error'}`);
+  } finally {
+    exporting = false;
+    exportBtn.textContent = previousText || 'Exportar Excel (.xlsx)';
+    exportBtn.disabled = !currentResult || busy;
+  }
+});
+
+resetBtn.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  if (busy) return;
+  currentResult = null;
+  activeRun = -1;
+  resultsSection.hidden = true;
+  exportBtn.disabled = true;
+  processTime.textContent = '';
+  setStatus('idle', 'Listo para procesar. Arrastra XML o usa la demo.');
+  ($('invoice-search') as HTMLInputElement).value = '';
+  ($('invoice-status') as HTMLSelectElement).value = '';
+  ($('invoice-currency') as HTMLSelectElement).value = '';
+  ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('payment-search') as HTMLInputElement).value = '';
+  ($('alert-search') as HTMLInputElement).value = '';
+  ($('alert-rule') as HTMLSelectElement).value = '';
+  ($('alert-severity') as HTMLSelectElement).value = '';
+});
+
+// Compatibilidad para pruebas de rendimiento sin UI: API mínima de solo lectura.
+declare global {
+  interface Window {
+    __repCheck?: {
+      version: string;
+      processXmlFiles: typeof processXmlFiles;
+      fixturesCount: number;
+    };
+  }
+}
+window.__repCheck = {
+  version: APP_VERSION,
+  processXmlFiles,
+  fixturesCount: Object.keys(fixtureModules).length,
+};

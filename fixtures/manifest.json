@@ -1,0 +1,758 @@
+{
+  "generated_by": "fixtures/generate.py",
+  "synthetic_only": true,
+  "tolerance": 0.01,
+  "cases": [
+    {
+      "id": "01-pagada-total",
+      "description": "Factura PPD pagada en una sola exhibición mediante un REP.",
+      "files": [
+        "01-pagada-total/factura.xml",
+        "01-pagada-total/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10001000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "02-parcialidad-1de2",
+      "description": "Factura PPD con primera parcialidad; queda saldo insoluto de 6600.00.",
+      "files": [
+        "02-parcialidad-1de2/factura.xml",
+        "02-parcialidad-1de2/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10002000-0000-4000-8000-000000000001",
+            "status": "PARCIAL",
+            "pagado": "5000.00",
+            "saldo": "6600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "03-parcialidades-completas",
+      "description": "Dos parcialidades en dos REP consecutivos completan la factura.",
+      "files": [
+        "03-parcialidades-completas/factura.xml",
+        "03-parcialidades-completas/rep_1.xml",
+        "03-parcialidades-completas/rep_2.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10003000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 2
+      }
+    },
+    {
+      "id": "04-sobrepago",
+      "description": "El REP paga más que el saldo insoluto y más que el total de la factura.",
+      "files": [
+        "04-sobrepago/factura.xml",
+        "04-sobrepago/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10004000-0000-4000-8000-000000000001",
+            "status": "EXCEDIDA",
+            "pagado": "12000.00",
+            "saldo": "-400.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R08:PAGO_EXCEDE_SALDO",
+          "R08:SOBREPAGO"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "05-sin-rep",
+      "description": "Factura PPD sin complemento de pago en el lote: se informa sin REP.",
+      "files": [
+        "05-sin-rep/factura.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10005000-0000-4000-8000-000000000001",
+            "status": "SIN_REP",
+            "pagado": "0.00",
+            "saldo": "11600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R02:SIN_REP"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "06-pue",
+      "description": "Factura PUE (pago en una sola exhibición) no requiere REP.",
+      "files": [
+        "06-pue/factura.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10006000-0000-4000-8000-000000000001",
+            "status": "NO_PPD",
+            "pagado": "0.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "07-rep-multi-factura",
+      "description": "Un solo REP con un Pago que liquida tres facturas PPD.",
+      "files": [
+        "07-rep-multi-factura/factura_1.xml",
+        "07-rep-multi-factura/factura_2.xml",
+        "07-rep-multi-factura/factura_3.xml",
+        "07-rep-multi-factura/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10007000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          },
+          {
+            "uuid": "10007000-0000-4000-8000-000000000002",
+            "status": "PAGADA",
+            "pagado": "5800.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          },
+          {
+            "uuid": "10007000-0000-4000-8000-000000000003",
+            "status": "PAGADA",
+            "pagado": "23200.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "08-uuid-huerfano",
+      "description": "REP que referencia una factura que no está en el lote.",
+      "files": [
+        "08-uuid-huerfano/factura.xml",
+        "08-uuid-huerfano/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10008000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R05:UUID_HUERFANO"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [
+          "99008999-9999-4999-8999-999999999999"
+        ],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "09-rfc-mismatch",
+      "description": "REP emitido por un RFC distinto al receptor de la factura.",
+      "files": [
+        "09-rfc-mismatch/factura.xml",
+        "09-rfc-mismatch/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10009000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R04:RFC_MISMATCH"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "10-saldo-insoluto-malo",
+      "description": "ImpSaldoInsoluto no es igual a ImpSaldoAnt menos ImpPagado.",
+      "files": [
+        "10-saldo-insoluto-malo/factura.xml",
+        "10-saldo-insoluto-malo/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10010000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R06:SALDO_INSOLUTO"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "11-parcialidad-desordenada",
+      "description": "Primera parcialidad del lote llega con NumParcialidad=2.",
+      "files": [
+        "11-parcialidad-desordenada/factura.xml",
+        "11-parcialidad-desordenada/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10011000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "5000.00",
+            "saldo": "6600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R07:PARCIALIDAD_ORDEN"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "12-moneda-usd-ok",
+      "description": "Factura en USD pagada en USD con tipo de cambio; sin alertas.",
+      "files": [
+        "12-moneda-usd-ok/factura.xml",
+        "12-moneda-usd-ok/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10012000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "1000.00",
+            "saldo": "0.00",
+            "moneda": "USD"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "13-rep-totales-mal",
+      "description": "MontoTotalPagos del complemento no coincide con la suma de Pago.Monto.",
+      "files": [
+        "13-rep-totales-mal/factura.xml",
+        "13-rep-totales-mal/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10013000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R10:TOTALES_INCONSISTENTES"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "14-fecha-pago-anterior",
+      "description": "FechaPago anterior a la fecha de la factura relacionada.",
+      "files": [
+        "14-fecha-pago-anterior/factura.xml",
+        "14-fecha-pago-anterior/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10014000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R11:FECHA_PAGO_ANTERIOR"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "15-nota-credito",
+      "description": "Factura pagada con una nota de crédito (CFDI Egreso) relacionada.",
+      "files": [
+        "15-nota-credito/factura.xml",
+        "15-nota-credito/rep.xml",
+        "15-nota-credito/nota_credito.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10015000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R12:NOTA_CREDITO_RELACIONADA"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "16-xml-roto",
+      "description": "Lote con un XML truncado y un par factura/REP válidos.",
+      "files": [
+        "16-xml-roto/factura.xml",
+        "16-xml-roto/rep.xml",
+        "16-xml-roto/roto.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10016000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R01:XML_INVALIDO"
+        ],
+        "fileErrors": [
+          "roto.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "17-sin-timbre",
+      "description": "Factura sin TimbreFiscalDigital (no tiene UUID para cruzar).",
+      "files": [
+        "17-sin-timbre/factura.xml"
+      ],
+      "expected": {
+        "invoices": [],
+        "alertCodes": [
+          "R01:SIN_TIMBRE"
+        ],
+        "fileErrors": [
+          "factura.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "18-version-3-3",
+      "description": "CFDI 3.3 no soportado; se reporta como error de versión.",
+      "files": [
+        "18-version-3-3/factura.xml"
+      ],
+      "expected": {
+        "invoices": [],
+        "alertCodes": [
+          "R01:VERSION_NO_SOPORTADA"
+        ],
+        "fileErrors": [
+          "factura.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "19-moneda-dr-mismatch",
+      "description": "DoctoRelacionado con MonedaDR distinta a la moneda de la factura.",
+      "files": [
+        "19-moneda-dr-mismatch/factura.xml",
+        "19-moneda-dr-mismatch/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10019000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R09:MONEDA_MISMATCH"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "20-rep-multi-pago",
+      "description": "Un REP con dos nodos Pago que liquidan dos facturas.",
+      "files": [
+        "20-rep-multi-pago/factura_1.xml",
+        "20-rep-multi-pago/factura_2.xml",
+        "20-rep-multi-pago/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10020000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          },
+          {
+            "uuid": "10020000-0000-4000-8000-000000000002",
+            "status": "PAGADA",
+            "pagado": "5800.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "21-parcialidad-saldo-anterior-malo",
+      "description": "Segunda parcialidad con ImpSaldoAnt que no coincide con el insoluto previo.",
+      "files": [
+        "21-parcialidad-saldo-anterior-malo/factura.xml",
+        "21-parcialidad-saldo-anterior-malo/rep_1.xml",
+        "21-parcialidad-saldo-anterior-malo/rep_2.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10021000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "9000.00",
+            "saldo": "2600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R07:PARCIALIDAD_ORDEN"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 2
+      }
+    },
+    {
+      "id": "22-uuid-duplicado",
+      "description": "La misma factura aparece en dos archivos; se conserva una y se avisa.",
+      "files": [
+        "22-uuid-duplicado/factura_a.xml",
+        "22-uuid-duplicado/factura_b.xml",
+        "22-uuid-duplicado/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10022000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R01:UUID_DUPLICADO"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "23-rep-version-1",
+      "description": "Complemento de Pago versión 1.0 (no soportado; se pide Pagos 2.0).",
+      "files": [
+        "23-rep-version-1/factura.xml",
+        "23-rep-version-1/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10023000-0000-4000-8000-000000000001",
+            "status": "SIN_REP",
+            "pagado": "0.00",
+            "saldo": "11600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R02:SIN_REP",
+          "R03:VERSION_PAGOS"
+        ],
+        "fileErrors": [
+          "rep.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "24-campos-faltantes",
+      "description": "Factura CFDI 4.0 sin RFC del receptor ni Total.",
+      "files": [
+        "24-campos-faltantes/factura.xml"
+      ],
+      "expected": {
+        "invoices": [],
+        "alertCodes": [
+          "R01:CAMPOS_FALTANTES"
+        ],
+        "fileErrors": [
+          "factura.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 0
+      }
+    },
+    {
+      "id": "25-moneda-usd-pago-mxn",
+      "description": "Factura USD pagada con REP en MXN usando EquivalenciaDR.",
+      "files": [
+        "25-moneda-usd-pago-mxn/factura.xml",
+        "25-moneda-usd-pago-mxn/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10025000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "1000.00",
+            "saldo": "0.00",
+            "moneda": "USD"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "26-pago-monto-mismatch",
+      "description": "Pago.Monto (11000) no coincide con la suma de ImpPagado de sus doctos (11600).",
+      "files": [
+        "26-pago-monto-mismatch/factura.xml",
+        "26-pago-monto-mismatch/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10026000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R10:TOTALES_INCONSISTENTES"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "27-imp-pagado-excede-saldo-ant",
+      "description": "ImpPagado mayor que ImpSaldoAnt y saldo anterior inconsistente con el total.",
+      "files": [
+        "27-imp-pagado-excede-saldo-ant/factura.xml",
+        "27-imp-pagado-excede-saldo-ant/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10027000-0000-4000-8000-000000000001",
+            "status": "REVISAR",
+            "pagado": "5000.00",
+            "saldo": "6600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R07:PARCIALIDAD_ORDEN",
+          "R08:PAGO_EXCEDE_SALDO"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "28-parcial-pendiente",
+      "description": "Factura con una parcialidad válida y saldo pendiente sin alertas.",
+      "files": [
+        "28-parcial-pendiente/factura.xml",
+        "28-parcial-pendiente/rep.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10028000-0000-4000-8000-000000000001",
+            "status": "PARCIAL",
+            "pagado": "5000.00",
+            "saldo": "6600.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "29-egreso-sin-relacion",
+      "description": "Nota de crédito sin CfdiRelacionados: se avisa para revisión.",
+      "files": [
+        "29-egreso-sin-relacion/factura.xml",
+        "29-egreso-sin-relacion/rep.xml",
+        "29-egreso-sin-relacion/nota_credito.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10029000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R12:NOTA_CREDITO_SIN_RELACION"
+        ],
+        "fileErrors": [],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    },
+    {
+      "id": "30-xml-invalido",
+      "description": "Archivo XML con raíz distinta de Comprobante; se ignora con alerta.",
+      "files": [
+        "30-xml-invalido/factura.xml",
+        "30-xml-invalido/rep.xml",
+        "30-xml-invalido/invalido.xml"
+      ],
+      "expected": {
+        "invoices": [
+          {
+            "uuid": "10030000-0000-4000-8000-000000000001",
+            "status": "PAGADA",
+            "pagado": "11600.00",
+            "saldo": "0.00",
+            "moneda": "MXN"
+          }
+        ],
+        "alertCodes": [
+          "R01:XML_INVALIDO"
+        ],
+        "fileErrors": [
+          "invalido.xml"
+        ],
+        "orphanUuids": [],
+        "paymentDocs": 1
+      }
+    }
+  ]
+}

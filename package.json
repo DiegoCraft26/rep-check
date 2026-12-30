@@ -1,0 +1,29 @@
+{
+  "name": "rep-check",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Conciliador 100% local en navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "fixtures": "python3 fixtures/generate.py",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "decimal.js": "^10.4.3",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^4.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

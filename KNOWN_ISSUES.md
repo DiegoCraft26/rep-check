@@ -1,0 +1,91 @@
+# Fallas y limitaciones conocidas — rep-check
+
+Documento vivo. Se actualiza en cada ronda de mejora.
+
+## Funcionales / alcance
+
+1. **Cancelaciones desconocidas.** El XML no contiene el estatus posterior de cancelación
+   de una factura o complemento. Una factura cancelada puede aparecer `PAGADA`,
+   `PARCIAL` o `SIN_REP`. La herramienta lo advierte en pantalla y no consulta al SAT.
+2. **Notas de crédito no ajustan saldo automáticamente.** Los CFDI de egreso (`E`) con
+   `CfdiRelacionados` se detectan y marcan la factura como `REVISAR` (`R12`), conservando
+   el UUID de la nota en el resultado. El motor no resta el importe de la nota de crédito
+   porque puede existir una sustitución, devolución parcial o pago previo. Ver RULES.md.
+3. **Solo CFDI 4.0 y Pagos 2.0.** Facturas CFDI 3.3, complementos Pagos 1.0, nómina,
+   traslados, retenciones, comercio exterior u otros tipos se reportan como no soportados
+   (`R01:VERSION_NO_SOPORTADA`, `R01:TIPO_NO_SOPORTADO`, `R03:VERSION_PAGOS`) y no se
+   concilian. No se soportan pagos en especie ni compensaciones especiales.
+4. **Facturas PUE no se concilian.** Se muestran como `NO_PPD` con pagado y saldo `0.00`.
+   Si un REP las referencia se emite `R02:DOCTO_A_NO_PPD`.
+5. **Monedas mezcladas en totales.** Los totales agregados de pantalla y Excel suman solo
+   facturas `MXN`. Las facturas en moneda extranjera se muestran por separado y se cuenta
+   cuántas hay; no se convierten a MXN entre sí. El tipo de cambio de la factura solo se
+   valida como presente y positivo, no se usa para convertir el total de la factura.
+6. **Regla R10 y pagos con moneda distinta a `MonedaDR`.** La conversión de `ImpPagado`
+   a la moneda del pago usa la regla documentada: factor 1 si `MonedaDR == MonedaP` y
+   `EquivalenciaDR` si difieren. Casos atípicos con `EquivalenciaDR` inconsistente pueden
+   generar falsos positivos de `R10:TOTALES_INCONSISTENTES`; quedan marcados para
+   revisión, no se descartan.
+7. **Comparación de RFC y fechas.** Los RFC se comparan como texto exacto en mayúsculas
+   tal como aparecen en el XML (sin validar dígito verificador ni régimen fiscal). Las
+   fechas se comparan por la parte `YYYY-MM-DD` de `FechaPago` contra la fecha de la
+   factura; no se valida zona horaria ni hora.
+8. **Duplicados.** Si el mismo UUID aparece en varios archivos se conserva el primero en
+   orden alfabético y se emite aviso `R01:UUID_DUPLICADO`. Si el lote contiene dos
+   versiones distintas del mismo comprobante, la segunda se ignora (se informa en
+   alertas, no se fusiona).
+9. **UUID huérfanos.** Un REP que referencia una factura fuera del lote se reporta como
+   `R05:UUID_HUERFANO`; no se intenta adivinar ni emparejar por folio o importe.
+10. **Tolerancia de redondeo fija de 0.01.** No es configurable desde la interfaz.
+11. **Un REP con varios pagos y varias monedas.** `Totales.MontoTotalPagos` se compara
+    contra la suma simple de `Pago.Monto`; si el SAT o el emisor mezclan monedas en un
+    mismo complemento sin un total homogéneo, puede marcar inconsistencia (se avisa para
+    revisión).
+12. **Parcialidades fuera de orden.** Se ordenan por `FechaPago`, archivo y
+    `NumParcialidad`; si dos pagos tienen la misma fecha y archivos distintos, el orden
+    alfabético del nombre de archivo decide. Un `NumParcialidad` que inicia en 2 sin la
+    parcialidad 1 en el lote se marca `R07:PARCIALIDAD_ORDEN`.
+13. **XML mal formado o sin timbre.** Se reporta como error de archivo y no se incluye en
+    la conciliación. Un XML con BOM o espacios iniciales se limpia; entidades externas
+    (XXE) no se resuelven (se usa `fast-xml-parser` sin DTD/entidades externas).
+14. **Archivos que no son `.xml`** se ignoran silenciosamente y solo se cuentan como
+    “archivos no XML ignorados” en el detalle de tiempo.
+
+## Rendimiento y navegador
+
+15. **Límite por archivo:** 5,000,000 de caracteres; los archivos mayores se rechazan con
+    `R01:ARCHIVO_GRANDE` para evitar bloquear la pestaña.
+16. **Lotes muy grandes:** las tablas renderizan como máximo 300 filas por vista; el
+    resto se consulta con filtros. El resumen y el Excel incluyen todas las facturas.
+    Exportar un lote de decenas de miles de filas con ExcelJS puede tardar varios
+    segundos y consumir memoria; se recomienda filtrar o dividir el lote.
+17. **Navegadores:** requiere navegador moderno con ES2022, Web Worker tipo módulo,
+    `File`/`Blob` y `DataTransfer`. Probado en Chromium (Playwright 1.66). No se probó en
+    Safari antiguo ni en navegadores móviles integrados.
+18. **Worker:** se leen los archivos secuencialmente con `File.text()`; 5,000 XML
+    sintéticos toman ~0.7 s en UI y ~0.56 s en el motor, dentro de la meta de <10 s.
+    No hay cancelación explícita de un procesamiento en curso (solo se ignora el
+    resultado de una ejecución anterior).
+
+## Privacidad / seguridad
+
+19. **GitHub Pages** registra las peticiones estáticas de carga inicial (HTML/JS/CSS),
+    como cualquier sitio web. No recibe los XML, que nunca salen del navegador. Ver
+    PRIVACY.md.
+20. **Bundle grande:** ExcelJS incrementa el JS a ~1.2 MB (317 kB gzip). Es código local,
+    no un recurso externo, pero afecta el tiempo de carga inicial en redes lentas.
+21. **Enlaces externos** en el pie de página apuntan a GitHub (código, reglas,
+    privacidad). Solo se abren si el usuario hace clic; no se solicitan al cargar.
+22. **No hay autenticación ni multiusuario:** cualquiera con la URL puede usar la
+    herramienta con sus propios archivos locales; no se almacena nada.
+
+## Pruebas / documentación
+
+23. **Fixtures sintéticos:** 30 casos (65 XML) cubren todas las reglas, pero no
+    sustituyen una validación con CFDIs timbrados reales contra el SAT. No se incluyen
+    XML reales por privacidad.
+24. **Fundamento SAT:** las 12 reglas se documentan con referencia al Anexo 20 (CFDI 4.0
+    y Complemento de Pago 2.0) y CFF Art. 29-A. No sustituye asesoría fiscal.
+25. **Verificación de URL publicada:** `scripts/verify.sh` descarga la URL y exige HTTP
+    200; GitHub Pages puede tardar algunos segundos/minutos en propagar un despliegue
+    nuevo (se reintenta durante el despliegue).

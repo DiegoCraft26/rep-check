@@ -1,0 +1,17 @@
+{
+  "project": "rep-check",
+  "started_at": "2026-12-30T10:55:00-06:00",
+  "fase": "8-cierre-mvp",
+  "features_total": 8,
+  "features_done": 8,
+  "tests_passed": 80,
+  "tests_total": 80,
+  "e2e_passed": 5,
+  "e2e_total": 5,
+  "build_ok": true,
+  "e2e_ok": true,
+  "deploy_url": "https://diegocraft26.github.io/rep-check/",
+  "last_checkpoint": "2026-12-30T11:12:00-06:00",
+  "notes": "MVP completo: motor, parser, 12 reglas, 30 fixtures, Excel 3 hojas, UI, privacidad e2e, 80 unitarias y 5 e2e en verde; publicado en GitHub Pages. Continúa segunda pasada hasta 18:25 CST.",
+  "blockers": []
+}
