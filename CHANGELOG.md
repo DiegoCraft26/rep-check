@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 101 (2026-12-30, e2e 12× repetido 468/468, smoke 35/35 y clon limpio 92d57b2)
+
+- **Estabilidad e2e:** `npx playwright test --repeat-each=12` → **468/468** (39×12)
+  en 5.9 min, sin fallos intermitentes (`e2e-repeat12-ronda101.log`).
+- **Clon limpio del repo público (commit `92d57b2`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.29% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB / 68.87 kB gzip, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda101.log`). Temporal eliminado.
+- **Smoke live:** 35/35 (`live-suite-ronda101.log`).
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 100 (2026-12-30, e2e 10× repetido 390/390, smoke 35/35 y clon limpio c550b54)
 
 - **Estabilidad e2e:** `npx playwright test --repeat-each=10` → **390/390** (39×10)
