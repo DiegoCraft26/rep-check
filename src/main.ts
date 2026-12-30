@@ -780,6 +780,21 @@ function renderResult(result: ReconcileResult, elapsedSec: number) {
       String(s.pagosDocs),
       `${s.pagosNodos} nodo(s) Pago · ${result.orphans.length} UUID huérfano(s)`,
     ),
+    statCard(
+      'Moneda extranjera',
+      String(s.facturasMonedaExtranjera),
+      String(s.facturasMonedaExtranjera),
+      'Fuera de los totales MXN',
+      s.facturasMonedaExtranjera > 0 ? 'info' : '',
+    ),
+    statCard(
+      'Notas de crédito (egresos)',
+      String(result.egresos.length),
+      String(result.egresos.length),
+      `${result.egresos.filter((e) => e.relatedUuids.length > 0).length} con relación · ${
+        result.egresos.filter((e) => e.relatedUuids.length === 0).length
+      } sin relación`,
+    ),
   );
 
   statusPills.replaceChildren(

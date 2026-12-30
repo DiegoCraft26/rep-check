@@ -61,3 +61,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 13:24 | 40 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | +6 tests parser: BOM/CRLF, namespaces/prefijos alternos, UUID inválido, tipo no soportado; 21/21 e2e |
 | 2026-12-30 13:28 | 41 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Enlace desde Alertas al detalle de la factura (filtro+foco); 22/22 e2e |
 | 2026-12-30 13:32 | 42 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Enlace Pagos→Factura al detalle y caso huérfano sin enlace; 23/23 e2e |
+| 2026-12-30 13:36 | 43 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Resumen 8 tarjetas (moneda extranjera, notas de crédito) + capturas regeneradas; 23/23 e2e |

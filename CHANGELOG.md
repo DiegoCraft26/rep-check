@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 43 (2026-12-30, tarjetas de moneda extranjera y notas de crédito)
+
+- **Resumen ampliado a 8 tarjetas:** se añaden **Moneda extranjera** (cuántas facturas
+  quedan fuera de los totales MXN) y **Notas de crédito (egresos)** (total y cuántas
+  tienen relación en el lote); e2e de demo verifica las 8 tarjetas y sus valores.
+- **Capturas actualizadas** con `npm run screenshots` tras los últimos cambios de UI
+  (limpiar filtros, enlaces Alerta/Pago→Factura, 8 tarjetas).
+- **Docs:** README, CHANGELOG, INFORME, METRICS y STATUS. 223/223 unitarias y 23/23 e2e.
+
 ## Ronda 42 (2026-12-30, navegación de Pagos al detalle de la factura)
 
 - **Enlace desde Pagos a Facturas:** en la tabla de Pagos, el UUID de la factura se

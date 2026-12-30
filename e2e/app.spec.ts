@@ -53,6 +53,11 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   const saldoUi = await values.nth(3).getAttribute('data-raw');
   const alertasUi = await values.nth(4).getAttribute('data-raw');
   expect(facturadoUi).toBeTruthy();
+  await expect(values).toHaveCount(8);
+  await expect(values.nth(6)).toHaveText('2');
+  await expect(values.nth(6).locator('xpath=..')).toContainText('Fuera de los totales MXN');
+  await expect(values.nth(7)).toHaveText('2');
+  await expect(values.nth(7).locator('xpath=..')).toContainText('con relación');
 
   // Filtro por estado
   await page.getByTestId('invoice-status').selectOption('SIN_REP');
