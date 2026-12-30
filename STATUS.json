@@ -11,8 +11,8 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T12:41:00-06:00",
-  "notes": "Ronda 29 (supervisor 27): columna visible Alertas REP en tabla Pagos (códigos por documento) + aria-live/aria-atomic en contadores de tablas; e2e ampliado; 193/193 unitarias, 18/18 e2e, deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T12:45:00-06:00",
+  "notes": "Ronda 30 (supervisor 28): clon limpio del repo verificado (npm ci, 193/193 unitarias, build, 18/18 e2e, verify OK); INFORME-FINAL actualizado con métricas vigentes y evidencia; 193/193 unitarias, 18/18 e2e, deploy OK. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -22,5 +22,6 @@
   "bundle_main_kb": 294.48,
   "bundle_main_gzip_kb": 63.51,
   "rules_version": "1.1.0",
-  "coverage_branches_pct": 90.99
+  "coverage_branches_pct": 90.99,
+  "clean_clone_verified_commit": "f2dc1f8"
 }

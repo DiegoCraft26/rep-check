@@ -48,3 +48,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:33 | 27 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Filtros de rango de fechas en Facturas y Pagos + invoiceView.ts; 18/18 e2e; cobertura 98.33%/99.09% |
 | 2026-12-30 12:37 | 28 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Script npm run screenshots reproducible + runbook docs/OPERACION.md; capturas regeneradas |
 | 2026-12-30 12:41 | 29 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Columna Alertas REP visible en Pagos + contadores aria-live; 18/18 e2e |
+| 2026-12-30 12:45 | 30 | 9-segunda-pasada | 193/193 | 8/8 | sí | sí | Clon limpio verificado (npm ci, 193/193, build, 18/18 e2e, verify OK); INFORME-FINAL actualizado |

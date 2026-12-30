@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 30 (2026-12-30, reproducibilidad en clon limpio e informe final)
+
+- **Verificación desde clon limpio** del repo público en directorio temporal dentro
+  de `agente/` (`git clone`, commit `f2dc1f8`): `python3 fixtures/generate.py --check`
+  → `FIXTURES OK`; `npm ci` (157 paquetes); `npm test` → 193/193; `npm run build` OK;
+  `npm run test:e2e` → 18/18; `bash scripts/verify.sh` → `VERIFY OK`.
+  Evidencia: `clean-clone-verify-ronda30.log`. Directorio temporal eliminado tras
+  verificar la ruta.
+- **`INFORME-FINAL.md` actualizado y completo:** métricas verificadas vigentes,
+  matriz de requisitos, evidencia, arquitectura, privacidad/seguridad, funcionalidades
+  extra, documentación, limitaciones y reproducibilidad.
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS. Sin cambios de `src`/`dist`.
+
 ## Ronda 29 (2026-12-30, columna Alertas REP en Pagos y contadores aria-live)
 
 - **Tabla de Pagos:** nueva columna visible **Alertas REP** con los códigos de alerta
