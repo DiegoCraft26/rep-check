@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 67 (2026-12-30, auditoría de estabilidad y CI 52824557910)
+
+- **Estabilidad:** dos ejecuciones consecutivas de la suite unitaria (236/236 cada
+  una, ~2.1 s) y dos de la suite e2e (33/33 cada una, ~26.6 s; rendimiento UI 5,000
+  XML 772–810 ms), sin fallos intermitentes (`stability-ronda67.log`).
+- **CI:** run `52824557910` del commit `c958345` → **success**.
+- **Docs:** INFORME (evidencia de estabilidad y CI), CHANGELOG, METRICS y STATUS.
+  Sin cambios de `src`/`dist`.
+
 ## Ronda 66 (2026-12-30, roundtrip del ZIP de demo)
 
 - **Prueba unitaria (+1 en `tests/demoZip.test.ts`):** `buildDemoZip` → `expandZip`

@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 66). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 67). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -88,7 +88,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   incluye `npm run docs:check` (60 comprobaciones documentales) y salidas en
   `agente/evidencia/verify-ronda*.log`.
 - **GitHub Actions CI:** runs `52821637363` (`426a77f`), `52822912464` (`9a8415e`),
-  `52823470691` (`775dec6`) y `52824074192` (`f994e4a`) → **success**; jobs con fixtures `--check`,
+  `52823470691` (`775dec6`), `52824074192` (`f994e4a`) y `52824557910` (`c958345`) →
+  **success**; jobs con fixtures `--check`,
   `test:coverage`, `stress`, `build`, Playwright y e2e (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`):
   con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y `test:e2e`
@@ -103,6 +104,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
+- **Estabilidad (ronda 67):** 2× suite unitaria (236/236) y 2× e2e (33/33) sin
+  fallos intermitentes; rendimiento UI 5,000 XML 772–810 ms (`stability-ronda67.log`).
 - **Estrés/fuzz (`npm run stress`, ronda 58):** 4,000 XML mutados sin excepciones,
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300
   mutaciones de REP → 4/4 en ~1.8 s (`stress-ronda58.log`).

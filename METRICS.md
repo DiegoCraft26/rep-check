@@ -84,3 +84,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 15:02 | 64 | 9-segunda-pasada | 235/235 | 8/8 | sí | sí | +2 tests cobertura 12 reglas en manifest + fixtures/stress/audit OK; 29 archivos; 31/31 e2e |
 | 2026-12-30 15:06 | 65 | 9-segunda-pasada | 235/235 | 8/8 | sí | sí | E2E flujo completo con teclado + CI 52824074192 success; 32/32 e2e |
 | 2026-12-30 15:10 | 66 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | Roundtrip ZIP demo (expandZip + e2e descargar/recargar); 33/33 e2e |
+| 2026-12-30 15:14 | 67 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | Estabilidad 2× unitarias 236/236 y 2× e2e 33/33; CI 52824557910 success |
