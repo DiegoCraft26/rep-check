@@ -26,3 +26,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:29 | 5 | 9-segunda-pasada | 115/115 | 8/8 | sí | sí | Pruebas de propiedades con PRNG + CSP estricta en producción (connect-src none) verificada en e2e |
 | 2026-12-30 11:31 | 6 | 9-segunda-pasada | 120/120 | 8/8 | sí | sí | Resumen por regla clicable en Alertas e impresión/PDF con @media print; 9/9 e2e |
 | 2026-12-30 11:34 | 7 | 9-segunda-pasada | 120/120 | 8/8 | sí | sí | Auditoría: npm audit 0 vulns (upgrades+overrides); cobertura motor ~90% stmts/~96% líneas; SECURITY.md y ARQUITECTURA |
+| 2026-12-30 11:37 | 8 | 9-segunda-pasada | 127/127 | 8/8 | sí | sí | Escritor XLSX propio (fflate); bundle 1.21 MB→294 kB (64 kB gzip); +7 tests; cobertura 91.1%/97.0%; audit 0 |

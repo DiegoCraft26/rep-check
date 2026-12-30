@@ -68,7 +68,7 @@ npm run dev            # servidor local Vite
 npm test               # pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
-npm run test:coverage  # cobertura V8 del motor (src/engine/)
+npm run test:coverage  # cobertura V8 del motor (src/engine/, ~91% sentencias)
 npm run audit          # npm audit (0 vulnerabilidades)
 bash scripts/verify.sh # verificación completa (tests, build, e2e, STATUS, deploy HTTP 200)
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
@@ -87,7 +87,8 @@ src/engine/
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
   alertSummary.ts   Resumen determinista de alertas por regla (R01–R12)
-  exportExcel.ts    Libro Excel de 3 hojas con ExcelJS y neutralización de fórmulas
+  exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
+  xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor
   protocol.ts       Tipos de mensajes del worker
@@ -154,7 +155,10 @@ Libro `.xlsx` con exactamente 3 hojas:
 
 Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=`, `+`,
 `-`, `@`, tabulador o CR se neutralizan anteponiendo un apóstrofo para evitar inyección
-de fórmulas.
+de fórmulas. El XLSX se genera con un escritor OOXML propio sobre `fflate` (celdas
+`inlineStr`, estilos, anchos, paneles congelados y autofiltro), por lo que el bundle
+principal queda en ~294 kB (~64 kB gzip). ExcelJS se usa solo como lector independiente
+en las pruebas.
 
 ### Fixtures sintéticos
 

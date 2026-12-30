@@ -87,6 +87,9 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
     `@types/node` 26.6.12, `@playwright/test` 1.66.1,
   - `overrides` para `unzipper` 0.12.5 y `uuid` 11.1.1 (dependencias transitivas de
     `exceljs` 4.4.0; corrigen Zip Slip y falta de comprobación de límites en `uuid`).
+    `exceljs` está ahora solo en `devDependencies` como lector independiente de los
+    XLSX en pruebas; el runtime usa el escritor propio `src/engine/xlsxWriter.ts` con
+    `fflate` (dependencias runtime: `decimal.js`, `fast-xml-parser`, `fflate`).
 - El `package-lock.json` fija el árbol completo; CI (`.github/workflows/ci.yml`)
   ejecuta `npm ci`, `npm test` y `npm run build` en cada push/PR a `main`.
 - `npm audit` puede ejecutarse localmente con `npm run audit`.
@@ -111,8 +114,8 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 - **Disponibilidad del navegador:** un lote enorme de XML válidos puede consumir
   memoria/CPU; se limita el tamaño por archivo, no el número total de archivos. Las
   tablas renderizan como máximo 300 filas por vista.
-- **Dependencias en el bundle:** ExcelJS incrementa el JS de producción (~1.2 MB,
-  ~313 kB gzip), pero es código local del mismo origen. No se ejecuta código remoto.
+- **Dependencias en el bundle:** el JS principal pesa ~294 kB (~64 kB gzip) y el
+  Web Worker ~114 kB; es código local del mismo origen. No se ejecuta código remoto.
 - **Dependencias de desarrollo:** las herramientas de build/pruebas no se despliegan
   al sitio; los avisos actuales están en 0 con las versiones fijadas.
 - **Criptografía/firma:** no se valida el sello digital ni el certificado del SAT; el
@@ -123,7 +126,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 120 pruebas unitarias, incluidas XXE y fórmula maliciosa
+npm test                   # 127 pruebas unitarias, incluidas XXE, fórmula maliciosa y XLSX
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```

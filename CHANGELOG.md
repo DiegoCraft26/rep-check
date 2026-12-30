@@ -1,5 +1,22 @@
 # Changelog — rep-check
 
+## Ronda 8 (2026-12-30, escritor XLSX propio y bundle ligero)
+
+- **Escritor XLSX propio (`src/engine/xlsxWriter.ts`)** con `fflate`: paquete OOXML
+  mínimo y determinista (3 hojas, celdas inline string, números, 6 estilos con
+  encabezados/totales/numFmt `#,##0.00`, anchos, paneles congelados y autofiltro),
+  sin ExcelJS en runtime. `exportExcel.ts` ahora arma las 3 hojas y delega el ZIP.
+- **Bundle principal reducido de ~1.21 MB (314 kB gzip) a ~294 kB (64 kB gzip)**;
+  ExcelJS pasó a `devDependencies` y se usa solo como lector independiente en pruebas.
+- **Pruebas:** +7 pruebas en `tests/xlsxWriter.test.ts` (partes OOXML, lectura con
+  ExcelJS, estilos/numFmt, escape XML/caracteres de control, referencias de columna,
+  libros vacíos, determinismo y validación XML de todas las partes) → **127/127**.
+  Cobertura motor: **91.13% sentencias / 96.97% líneas / 97.89% funciones**.
+- **Auditoría:** `npm audit` sigue en **0 vulnerabilidades**; dependencias runtime:
+  `decimal.js`, `fast-xml-parser`, `fflate`.
+- **Docs:** README, KNOWN_ISSUES, SECURITY, docs/ARQUITECTURA, INFORME, METRICS y
+  STATUS actualizados.
+
 ## Ronda 7 (2026-12-30, seguridad, dependencias y arquitectura)
 
 - **Auditoría de dependencias:** `npm audit` pasó de 10 avisos (incluyendo 2 high y 3

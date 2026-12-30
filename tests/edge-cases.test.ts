@@ -4,7 +4,7 @@ import { parseXmlFile } from '../src/engine/parser';
 import { processXmlFiles } from '../src/engine/reconcile';
 import {
   SHEET_NAMES,
-  buildWorkbook,
+  buildSheets,
   exportWorkbookBuffer,
   sanitizeCellText,
 } from '../src/engine/exportExcel';
@@ -170,9 +170,13 @@ ${factura01()
     expect(totalText).toContain('0 alerta(s)');
   });
 
-  it('exportación con solo factura PUE (sin REP) mantiene totales consistentes', () => {
+  it('exportación con solo factura PUE (sin REP) mantiene totales consistentes', async () => {
     const result = processXmlFiles(readCaseInputs('06-pue'));
-    const wb = buildWorkbook(result);
+    const sheets = buildSheets(result);
+    expect(sheets.map((s) => s.name)).toEqual([...SHEET_NAMES]);
+    const bytes = await exportWorkbookBuffer(result);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(bytes as any);
     const sheet = wb.getWorksheet(SHEET_NAMES[0])!;
     let totalRow: ExcelJS.Row | null = null;
     let facturadoResumen = 0;

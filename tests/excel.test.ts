@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import ExcelJS from 'exceljs';
 import {
   SHEET_NAMES,
-  buildWorkbook,
+  buildSheets,
   exportWorkbookBuffer,
   sanitizeCellText,
 } from '../src/engine/exportExcel';
@@ -38,6 +38,7 @@ describe('exportación Excel de 3 hojas', () => {
   it('genera un XLSX válido con exactamente 3 hojas', async () => {
     const bytes = await exportWorkbookBuffer(allResult);
     expect(bytes.length).toBeGreaterThan(1000);
+    expect(bytes.length).toBeLessThan(200_000);
     // Firma ZIP (PK\x03\x04)
     expect(bytes[0]).toBe(0x50);
     expect(bytes[1]).toBe(0x4b);
@@ -205,8 +206,11 @@ describe('exportación Excel de 3 hojas', () => {
     expect(foundEmisor).toBe("'+SUM(1,1)");
   });
 
-  it('buildWorkbook funciona de forma síncrona y conserva los nombres de hoja', () => {
-    const wb = buildWorkbook(allResult);
-    expect(wb.worksheets.map((w) => w.name)).toEqual([...SHEET_NAMES]);
+  it('buildSheets produce 3 hojas con nombres, filas, paneles congelados y autofiltro', () => {
+    const sheets = buildSheets(allResult);
+    expect(sheets.map((s) => s.name)).toEqual([...SHEET_NAMES]);
+    expect(sheets.every((s) => s.rows.length > 0)).toBe(true);
+    expect(sheets.every((s) => (s.freezeRows ?? 0) > 0)).toBe(true);
+    expect(sheets.every((s) => s.autoFilter)).toBe(true);
   });
 });

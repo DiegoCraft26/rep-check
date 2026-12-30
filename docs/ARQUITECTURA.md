@@ -36,7 +36,7 @@ Complementos de Pago (REP / Pagos 2.0).
 │        parser.ts ──► reconcile.ts ──► result (ReconcileResult)      │
 │        rules.ts     details.ts                                      │
 │        decimal.ts   sort.ts                                         │
-│        alertSummary.ts  exportExcel.ts (ExcelJS, en hilo principal) │
+│        alertSummary.ts  exportExcel.ts + xlsxWriter.ts (fflate)     │
 └─────────────────────────────────────────────────────────────────────┘
              │ descarga local (Blob)
              ▼
@@ -65,8 +65,10 @@ fixtures/generate.py ──► fixtures/xml/<30 casos> + manifest.json
    egresos, pagos, alertas ordenadas, errores de archivo, huérfanos, resumen y tiempos.
 6. **UI (`main.ts`):** renderiza resumen, píldoras de estado, tablas filtrables,
    detalle por factura, resumen por regla y exportación/impresión.
-7. **Excel (`exportExcel.ts`):** libro de 3 hojas con totales calculados con las
-   mismas funciones exactas que el resumen; se descarga vía Blob sin servidor.
+7. **Excel (`exportExcel.ts` + `xlsxWriter.ts`):** libro de 3 hojas con totales
+   calculados con las mismas funciones exactas que el resumen; el escritor OOXML propio
+   con `fflate` genera el ZIP en el navegador (sin ExcelJS en runtime) y se descarga
+   vía Blob sin servidor.
 
 ## Máquina de estados de una factura
 
@@ -116,6 +118,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `sort.ts` | Ordenamiento estable con Decimal | `sort.test.ts` |
 | `alertSummary.ts` | Conteo de alertas por regla R01–R12 | `alertSummary.test.ts` |
 | `exportExcel.ts` | Libro XLSX de 3 hojas y saneo de celdas | `excel.test.ts` |
+| `xlsxWriter.ts` | Escritor OOXML/ZIP determinista con fflate (estilos, freeze, autofiltro) | `xlsxWriter.test.ts` |
 
 ## Web Worker y protocolo
 
@@ -136,7 +139,10 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 3. **Alertas:** una fila por alerta y total consistente con `summary.alertasTotales`.
 
 Las celdas de texto pasan por `sanitizeCellText` (apóstrofo inicial ante `= + - @ tab CR`
-y truncado a 32,767 caracteres).
+y truncado a 32,767 caracteres). El paquete OOXML usa celdas `inlineStr`, 6 estilos
+(encabezado, título, total, money, moneyTotal), `numFmtId=4` (`#,##0.00`), anchos de
+columna, paneles congelados y autofiltro; ExcelJS queda en `devDependencies` como
+lector independiente en las pruebas.
 
 ## Fixtures y generación
 
@@ -150,13 +156,13 @@ y truncado a 32,767 caracteres).
 
 ## Pruebas y verificación
 
-- **Unitarias (Vitest, 120):** decimales, parser, fixtures (30), reglas/agregados,
+- **Unitarias (Vitest, 127):** decimales, parser, fixtures (30), reglas/agregados,
   casos límite, propiedades con PRNG semilla, detalles, ordenamiento, resumen de
-  alertas, Excel y rendimiento del motor (5,000 XML < 10 s).
+  alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
 - **E2E (Playwright, 9):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
   `webkitdirectory`, accesibilidad y rendimiento UI (5,000 XML < 10 s).
-- **Cobertura (V8):** ~90% sentencias y ~96% líneas en `src/engine/` (el código de UI y
+- **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.

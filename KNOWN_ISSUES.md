@@ -72,8 +72,10 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 19. **GitHub Pages** registra las peticiones estáticas de carga inicial (HTML/JS/CSS),
     como cualquier sitio web. No recibe los XML, que nunca salen del navegador. Ver
     PRIVACY.md.
-20. **Bundle grande:** ExcelJS incrementa el JS a ~1.2 MB (317 kB gzip). Es código local,
-    no un recurso externo, pero afecta el tiempo de carga inicial en redes lentas.
+20. **Bundle:** el JS principal pesa ~294 kB (~64 kB gzip) gracias al escritor XLSX
+    propio con `fflate`; el Web Worker pesa ~114 kB. ExcelJS ya no se incluye en el
+    runtime (solo se usa como lector independiente en pruebas). Todo es código local
+    del mismo origen.
 21. **Enlaces externos** en el pie de página apuntan a GitHub (código, reglas,
     privacidad). Solo se abren si el usuario hace clic; no se solicitan al cargar.
 22. **No hay autenticación ni multiusuario:** cualquiera con la URL puede usar la
