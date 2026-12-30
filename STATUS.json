@@ -11,8 +11,8 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T16:18:00-06:00",
-  "notes": "Ronda 83 (supervisor): filtro por RFC de emisor/receptor en Facturas (select dinámico, limpieza) + unitaria y e2e -> 239/239 unitarias y 37/37 e2e; cobertura 98.83% stmts/94.12% ramas; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T16:22:00-06:00",
+  "notes": "Ronda 84 (supervisor): clon limpio commit 0bbd3f2 verificado (239/239, cobertura 98.83/94.12/100/99.50, stress 4/4, build 314.02 kB/68.47 gzip, 37/37 e2e, verify OK), smoke live 35/35 y CI 52830231487 success; INFORME actualizado. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -23,6 +23,6 @@
   "bundle_main_gzip_kb": 68.47,
   "rules_version": "1.1.0",
   "coverage_branches_pct": 94.12,
-  "clean_clone_verified_commit": "51a2540",
+  "clean_clone_verified_commit": "0bbd3f2",
   "coverage_thresholds": "95/90/95/95"
 }

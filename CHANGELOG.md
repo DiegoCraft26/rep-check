@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 84 (2026-12-30, clon limpio 239/37, smoke 35/35 y CI 52830231487)
+
+- **Clon limpio del repo público (commit `0bbd3f2`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 239/239; cobertura → 98.83% / 94.12% / 100% / 99.50%;
+  `npm run stress` → 4/4; build OK (JS 314.02 kB, CSS 15.02 kB, worker 126.42 kB);
+  `npm run test:e2e` → 37/37; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda84.log`). Temporal eliminado.
+- **Smoke live:** `npm run smoke:live` → **35/35** comprobaciones OK
+  (`live-suite-ronda84.log`).
+- **CI:** run `52830231487` del commit `0bbd3f2` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **239/239** unitarias y **37/37** e2e.
+
 ## Ronda 83 (2026-12-30, filtro por RFC de emisor o receptor)
 
 - **Nuevo filtro RFC en Facturas:** `invoiceMatches` acepta `rfc` (coincidencia exacta

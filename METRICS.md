@@ -101,3 +101,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:10 | 81 | 9-segunda-pasada | 238/238 | 8/8 | sí | sí | +1 test branches exportExcel (100%); ramas 94.08%; 238/238 unitarias y 36/36 e2e |
 | 2026-12-30 16:14 | 82 | 9-segunda-pasada | 238/238 | 8/8 | sí | sí | Clon limpio commit 51a2540 (238/238, 36/36 e2e) y CI 52829202700 success |
 | 2026-12-30 16:18 | 83 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Filtro por RFC emisor/receptor en Facturas + unit/e2e; 37/37 e2e; cobertura 98.83%/94.12% |
+| 2026-12-30 16:22 | 84 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit 0bbd3f2 (239/239, 37/37 e2e), smoke live 35/35, CI 52830231487 success |
