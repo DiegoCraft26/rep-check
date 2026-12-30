@@ -66,3 +66,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 13:44 | 45 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Metadatos sociales/canonical + privacidad oscuro/móvil axe (fix overflow 52px); 23/23 e2e |
 | 2026-12-30 13:48 | 46 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | E2E XSS renderizado + límite >5MB + sticky header; 24/24 e2e; 25 archivos unitarios |
 | 2026-12-30 13:52 | 47 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Privacidad/CSP endurecida (storage 0, inline script bloqueado) + límite >5MB en UI; 25/25 e2e |
+| 2026-12-30 13:56 | 48 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Enlaces Markdown 25/0 rotos + e2e fallback portapapeles; 26/26 e2e |

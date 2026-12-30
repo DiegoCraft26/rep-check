@@ -632,6 +632,21 @@ test('copiar resumen: texto plano con totales, estados y reglas en el portapapel
   await expect(page.getByTestId('results')).toBeHidden();
 });
 
+test('copiar resumen sin portapapeles: muestra error y conserva la etiqueta', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { get: () => undefined, configurable: true });
+  });
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  const btn = page.getByTestId('copy-summary-btn');
+  await expect(btn).toBeEnabled();
+  await btn.click();
+  await expect(page.getByTestId('status')).toContainText('No se pudo copiar el resumen');
+  await expect(btn).toHaveText('Copiar resumen');
+  await expect(btn).toBeEnabled();
+});
+
 test('limpiar filtros por pestaña conserva resultados y los filtros de las otras vistas', async ({
   page,
 }) => {

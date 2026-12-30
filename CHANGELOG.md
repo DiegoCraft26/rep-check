@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 48 (2026-12-30, enlaces de documentación y fallback de portapapeles)
+
+- **Auditoría de enlaces:** los 12 archivos Markdown tienen 25 enlaces locales y
+  **0 rotos**; se verificaron también las referencias locales del HTML (manifest e
+  ícono se sirven desde `public/`).
+- **E2E del fallback de portapapeles:** con `navigator.clipboard` ausente, el botón
+  **Copiar resumen** muestra “No se pudo copiar el resumen”, conserva la etiqueta
+  original y vuelve a quedar habilitado → **26/26** e2e; **224/224** unitarias.
+- **Docs:** README, INFORME, SECURITY, TRAZABILIDAD, OPERACION, METRICS y STATUS.
+
 ## Ronda 47 (2026-12-30, privacidad/CSP endurecida y límite de archivo en UI)
 
 - **E2E de privacidad ampliado:** verifica ausencia de `localStorage`, `sessionStorage`
