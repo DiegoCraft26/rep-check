@@ -28,7 +28,7 @@ el sitio publicado.
 
 | Comando | Qué hace |
 |---|---|
-| `npm test` | 233 pruebas unitarias Vitest (motor, parser, Excel/JSON/texto, ZIP, fuzz, tolerancia, invariantes, estáticos, rendimiento, vistas). |
+| `npm test` | 235 pruebas unitarias Vitest (motor, parser, Excel/JSON/texto, ZIP, fuzz, tolerancia, invariantes, estáticos, rendimiento, vistas). |
 | `npm run test:coverage` | Cobertura V8 de `src/engine/` (98.82% sentencias / 93.47% ramas / 100% funciones / 99.50% líneas; umbrales 95/90/95/95); genera `coverage/` (ignorado por git). |
 | `npm run test:e2e` | 31 pruebas Playwright contra `dist/` (requiere build previo; `verify.sh` lo hace). Incluye privacidad/CSP, axe-core WCAG 2 A/AA (claro/oscuro/móvil), ZIP, exportaciones, impresión/PDF, paginación, enlaces Alerta/Pago→Factura y rendimiento 5,000 XML. |
 | `npm run build` | `tsc --noEmit && vite build` → `dist/` con CSP, worker y página de privacidad. |
@@ -131,7 +131,7 @@ npm run deploy   # build + rama huérfana gh-pages con .nojekyll + push forzado
 ## 11. Checklist de release
 
 - [ ] `python3 fixtures/generate.py --check` → `FIXTURES OK`
-- [ ] `npm test` → 233/233
+- [ ] `npm test` → 235/235
 - [ ] `npm run test:coverage` → 98.82% sentencias / 93.47% ramas / 100% funciones / 99.50% líneas en `src/engine/` (umbrales 95/90/95/95)
 - [ ] `npm run build` → `dist/index.html`, `dist/privacidad.html`, `manifest.webmanifest`, `icon.svg`, worker y CSP
 - [ ] `npm run test:e2e` → 31/31 (incluye axe-core y 5,000 XML < 10 s)

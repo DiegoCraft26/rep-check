@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 64 (2026-12-30, cobertura de las 12 reglas en fixtures)
+
+- **Nuevas pruebas `tests/rules-coverage.test.ts` (+2 unitarias):** verifican que
+  cada regla R01–R12 tiene al menos un caso esperado en `fixtures/manifest.json`
+  (≥18 códigos distintos; R08 ≥2, R07 ≥3, R12 ≥2), que los 30 casos tienen archivos
+  declarados (65 XML), `expected` completo, UUID de factura únicos entre casos y
+  valores de estado/importes con formato válido; `generate.py --check` →
+  `FIXTURES OK`, `npm run stress` 4/4 y `npm audit` 0.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME,
+  SECURITY, METRICS y STATUS. **235/235** unitarias (29 archivos) y **31/31** e2e.
+
 ## Ronda 63 (2026-12-30, clon limpio y CI del estado actual)
 
 - **Clon limpio del repo público (commit `775dec6`):** `python3 fixtures/generate.py
