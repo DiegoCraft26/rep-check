@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 45 (2026-12-30, metadatos sociales y privacidad en oscuro/móvil)
+
+- **Metadatos:** `index.html` y `privacidad.html` añaden `canonical`, Open Graph
+  (`og:title/description/url/type/locale`) y Twitter card; se elimina el favicon data
+  duplicado y se usa `./icon.svg`. Pruebas de estáticos ampliadas.
+- **Auditoría de la página de privacidad:** el e2e ahora valida `privacidad.html`
+  también en modo oscuro y viewport 390×844 con axe-core WCAG 2 A/AA; se detectó y
+  corrigió un desbordamiento horizontal de 52 px causado por URLs largas
+  (`overflow-wrap: anywhere` en body/code/a).
+- **Docs:** README, CHANGELOG, INFORME, METRICS y STATUS. 223/223 unitarias y 23/23 e2e.
+
 ## Ronda 44 (2026-12-30, auditoría de consistencia documental)
 
 - **Auditoría de documentación:** corregidas cifras obsoletas en README, SECURITY,

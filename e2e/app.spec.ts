@@ -1145,6 +1145,28 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
     );
   }
   expect(res.violations).toEqual([]);
+
+  // La página de privacidad también pasa axe y no desborda en modo oscuro/móvil
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const darkRes = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  if (darkRes.violations.length) {
+    throw new Error(
+      'AXE privacidad oscuro/móvil:\n' +
+        darkRes.violations
+          .map((v) => `${v.id} [${v.impact}] ${v.help}`)
+          .join('\n'),
+    );
+  }
+  expect(darkRes.violations).toEqual([]);
+  const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(darkBg).not.toBe('rgb(242, 245, 250)');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
   await page.getByRole('link', { name: 'Volver a rep-check' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId('dropzone')).toBeVisible();

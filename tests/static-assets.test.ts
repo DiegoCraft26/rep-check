@@ -11,6 +11,9 @@ describe('activos estáticos y accesibilidad del documento', () => {
     expect(html).toContain('<html lang="es">');
     expect(html).toContain('rel="manifest" href="./manifest.webmanifest"');
     expect(html).toContain('rel="icon" href="./icon.svg"');
+    expect(html).toContain('rel="canonical" href="https://diegocraft26.github.io/rep-check/"');
+    expect(html).toContain('property="og:title"');
+    expect(html).toContain('property="og:url" content="https://diegocraft26.github.io/rep-check/"');
     expect(html).toContain('<noscript>');
     expect(html).toContain('rep-check requiere JavaScript');
     expect(html).not.toMatch(/<script[^>]+src="https?:/);
@@ -46,5 +49,7 @@ describe('activos estáticos y accesibilidad del documento', () => {
     expect(html).toContain("script-src 'self'");
     expect(html).not.toMatch(/<script/i);
     expect(html).toContain('Privacidad — rep-check');
+    expect(html).toContain('rel="canonical" href="https://diegocraft26.github.io/rep-check/privacidad.html"');
+    expect(html).toContain('rel="icon" href="./icon.svg"');
   });
 });
