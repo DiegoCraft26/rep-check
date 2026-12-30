@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 54 (2026-12-30, suite de smoke en vivo reutilizable)
+
+- **Nuevo `scripts/smoke-live.mjs` (`npm run smoke:live`):** 32 comprobaciones contra
+  el sitio publicado (o `REP_CHECK_URL`): título, CSP, manifest/icono HTTP 200,
+  `<noscript>`, demo 30 facturas/8 tarjetas/24 alertas, filtros SIN_REP/R08 y limpiar,
+  detalle, enlace Alerta→Factura, filtro de pagos R10, copiar resumen, Excel de 3
+  hojas, JSON válido contra el schema, demo ZIP de 65 XML, 0 errores de página,
+  0 peticiones al procesar/exportar, `fetch` externo bloqueado, `privacidad.html`
+  (CSP y una sola petición) y móvil 390×844 sin overflow con detalle abierto.
+- **Resultado:** **32/32** comprobaciones OK en el sitio publicado
+  (`live-suite-ronda54.log`).
+- **Docs:** README (comando y estructura), OPERACION (comando), INFORME (evidencia),
+  METRICS y STATUS. 231/231 unitarias y 27/27 e2e.
+
 ## Ronda 53 (2026-12-30, auditoría de dependencias, licencias y cadena de suministro)
 
 - **Nuevo `docs/DEPENDENCIAS.md`:** inventario de 3 dependencias runtime y 9 de

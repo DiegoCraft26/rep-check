@@ -16,7 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "audit": "npm audit",
     "verify": "bash scripts/verify.sh",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "smoke:live": "node scripts/smoke-live.mjs"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",
