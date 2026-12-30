@@ -91,7 +91,7 @@ npm run test:coverage                  # cobertura V8 motor: 98.82% stmts / 99.5
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
 npm run test:e2e                       # 33/33 e2e (Playwright, incl. axe-core y privacidad)
 npm run stress                         # 4/4 estrés/fuzz separado
-npm run docs:check                     # DOCS OK (60 comprobaciones)
+npm run docs:check                     # DOCS OK (70 comprobaciones)
 npm run smoke:live                     # 35/35 comprobaciones contra GitHub Pages
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)

@@ -126,7 +126,7 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     `npm run stress` (separado) añade 4,000 XML mutados, 200 lotes aleatorios, 8,000
     facturas válidas (~0.6 s) y 300 mutaciones de REP; no sustituye una validación con
     CFDIs reales timbrados.
-30. **Verificación documental:** `npm run docs:check` (60 comprobaciones) y
+30. **Verificación documental:** `npm run docs:check` (70 comprobaciones) y
     `scripts/verify.sh` validan enlaces, artefactos, `STATUS.json`/`metrics.jsonl`,
     fixtures sintéticos, cifras clave y ausencia de secretos evidentes; no es un
     escáner de seguridad completo (ver `SECURITY.md` y `docs/DEPENDENCIAS.md`).

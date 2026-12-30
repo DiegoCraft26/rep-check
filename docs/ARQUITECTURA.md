@@ -221,7 +221,7 @@ ExcelJS queda en `devDependencies` como lector independiente en las pruebas.
   desplazables enfocables, contraste ≥ 4.5:1, foco visible y nombres accesibles.
   Impresión siempre en paleta clara.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, `docs:check`
-  (60 comprobaciones documentales), valida `STATUS.json`/`metrics.jsonl` y comprueba
+  (70 comprobaciones documentales), valida `STATUS.json`/`metrics.jsonl` y comprueba
   HTTP 200 del sitio publicado.
 - **Smoke en vivo:** `npm run smoke:live` (`scripts/smoke-live.mjs`) ejecuta 35
   comprobaciones contra GitHub Pages.

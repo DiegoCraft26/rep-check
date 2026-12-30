@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 72 (2026-12-30, docs:check ampliado a 70 comprobaciones)
+
+- **`scripts/check-docs.py` ampliado:** además de README e INFORME, exige que
+  `KNOWN_ISSUES.md`, `docs/TRAZABILIDAD.md`, `docs/OPERACION.md`,
+  `docs/DEPENDENCIAS.md` y `docs/ARQUITECTURA.md` mencionen las cifras vigentes de
+  tests unitarios y e2e → **70 comprobaciones** (`DOCS OK: 70 comprobaciones · 14
+  Markdown · 43 enlaces locales · 65 XML sintéticos`).
+- **Docs:** referencias actualizadas a 70 comprobaciones en INFORME, KNOWN_ISSUES,
+  ARQUITECTURA y TRAZABILIDAD; CHANGELOG, METRICS y STATUS. **236/236** unitarias y
+  **33/33** e2e.
+
 ## Ronda 71 (2026-12-30, auditoría de consistencia de TRAZABILIDAD y cifras)
 
 - **`docs/TRAZABILIDAD.md` actualizada:** cabecera al estado de la ronda 71, fila de

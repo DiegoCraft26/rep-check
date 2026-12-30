@@ -129,8 +129,16 @@ for f in tracked_files:
         if pat.search(text):
             errors.append(f"posible secreto en {f.relative_to(ROOT)}: patrón {pat.pattern[:30]}")
 
-# 8. Cifras clave actuales mencionadas en README/INFORME
-for doc in ("README.md", "INFORME-FINAL.md"):
+# 8. Cifras clave actuales mencionadas en la documentación principal
+for doc in (
+    "README.md",
+    "INFORME-FINAL.md",
+    "KNOWN_ISSUES.md",
+    "docs/TRAZABILIDAD.md",
+    "docs/OPERACION.md",
+    "docs/DEPENDENCIAS.md",
+    "docs/ARQUITECTURA.md",
+):
     text = (ROOT / doc).read_text(encoding="utf-8")
     check(str(status.get("tests_passed")) in text, f"{doc} no menciona tests_passed={status.get('tests_passed')}")
     check(str(status.get("e2e_passed")) in text, f"{doc} no menciona e2e_passed={status.get('e2e_passed')}")
