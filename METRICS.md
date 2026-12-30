@@ -96,3 +96,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 15:50 | 76 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | PLAN con estado de cumplimiento 8 hitos; CI 52827251346 success; 34/34 e2e |
 | 2026-12-30 15:54 | 77 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | E2E recuperación tras selección sin XML + demo posterior OK; 35/35 e2e |
 | 2026-12-30 15:58 | 78 | 9-segunda-pasada | 237/237 | 8/8 | sí | sí | +1 test xlsxWriter (ramas 93.77%); 237/237 unitarias y 35/35 e2e |
+| 2026-12-30 16:02 | 79 | 9-segunda-pasada | 237/237 | 8/8 | sí | sí | Clon limpio commit 317f171 (237/237, 35/35 e2e) y CI 52828015363 success |

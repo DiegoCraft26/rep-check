@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 79 (2026-12-30, clon limpio 237/35 y CI 52828015363)
+
+- **Clon limpio del repo público (commit `317f171`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 237/237; cobertura → 98.82% / 93.77% / 100% / 99.50%;
+  `npm run stress` → 4/4; build OK (JS 313.12 kB, CSS 15.02 kB, worker 126.42 kB);
+  `npm run test:e2e` → 35/35; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda79.log`). Temporal eliminado.
+- **CI:** run `52828015363` del commit `317f171` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **237/237** unitarias y **35/35** e2e.
+
 ## Ronda 78 (2026-12-30, ramas de xlsxWriter y cobertura 93.77% ramas)
 
 - **Nueva prueba `tests/xlsxWriter.test.ts`:** cubre estilos desconocidos, celdas con
