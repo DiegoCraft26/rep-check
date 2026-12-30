@@ -1,5 +1,13 @@
 # Changelog — rep-check
 
+## Ronda 113 (2026-12-30, CI 52859421686 consolidado y estabilidad e2e)
+
+- **CI:** run `52859421686` del commit `25c3262` → **success**; documentado en
+  `INFORME-FINAL.md` junto a los runs previos.
+- **Estabilidad:** e2e `--repeat-each=16` (624 ejecuciones) sin fallos intermitentes
+  (`e2e-repeat16-ronda113.log`). **Smoke live:** 35/35 (`live-suite-ronda113.log`).
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 112 (2026-12-30, clon limpio 121a0c7 y CI 52856704604 consolidados)
 
 - **Evidencia consolidada:** `INFORME-FINAL.md` documenta el clon limpio ronda 111
