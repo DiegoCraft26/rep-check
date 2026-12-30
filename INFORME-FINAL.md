@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 41). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 42). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -30,7 +30,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
 | Pruebas unitarias | ≥ 40 | **193 / 193** en verde (Vitest, 20 archivos) |
-| Pruebas e2e | — | **22 / 22** en verde (Playwright) |
+| Pruebas e2e | — | **23 / 23** en verde (Playwright) |
 | Cobertura motor (`src/engine`) | — | **98.36%** sentencias / 90.86% ramas / 99.16% funciones / **99.11%** líneas (V8) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
@@ -73,11 +73,11 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   líneas en `src/engine/` (`agente/evidencia/coverage-ronda26.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal 304.8 kB (66.2 kB gzip).
-- `npm run test:e2e` → **22 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
+- `npm run test:e2e` → **23 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
   factura, privacidad sin red, carpeta `webkitdirectory`, rango de fechas, limpiar
-  filtros por pestaña, enlace Alerta→Factura, accesibilidad/alcance,
+  filtros por pestaña, enlaces Alerta/Pago→Factura, accesibilidad/alcance,
   axe-core WCAG 2 A/AA escritorio/móvil/modo oscuro, página de privacidad,
   paginación incremental 305 alertas y rendimiento 5,000 XML).
 - `npm audit` → **0 vulnerabilidades** (`npm-audit-ronda7.log`, `npm-audit-ronda8.log`,
@@ -86,7 +86,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   salidas en `agente/evidencia/verify-ronda*.log`.
 - **Clon limpio:** clon del repo público (`f2dc1f8`), `npm ci` (157 paquetes),
   `generate.py --check`, `npm test` (223/223), `npm run build`, `npm run test:e2e`
-  (22/22) y `bash scripts/verify.sh` (`VERIFY OK`) → `clean-clone-verify-ronda30.log`.
+  (23/23) y `bash scripts/verify.sh` (`VERIFY OK`) → `clean-clone-verify-ronda30.log`.
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /

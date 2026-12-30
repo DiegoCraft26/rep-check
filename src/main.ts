@@ -856,7 +856,7 @@ tabsEl.addEventListener('keydown', (ev) => {
   $(`tab-${next}`).focus();
 });
 
-function openInvoiceFromAlert(uuid: string) {
+function openInvoiceDetail(uuid: string) {
   activeTab = 'invoices';
   renderActiveTab();
   ($('invoice-search') as HTMLInputElement).value = uuid;
@@ -1148,6 +1148,7 @@ function renderPayments() {
   const result = currentResult;
   if (!result) return;
   const allRows = flattenPagos(result);
+  const knownInvoices = new Set(result.invoices.map((i) => i.uuid));
   const sortRaw = ($('payment-sort') as HTMLSelectElement).value;
   let sortKey: PagosSortKey | null = null;
   let sortDir: SortDir = 'asc';
@@ -1178,11 +1179,27 @@ function renderPayments() {
     tr.dataset.pagado = r.pagado;
     tr.dataset.repAlerts = r.alertCodes.length > 0 ? '1' : '0';
     if (r.alertCodes.length > 0) tr.title = `Alertas REP: ${r.alertCodes.join(', ')}`;
+    const tdFactura = document.createElement('td');
+    if (knownInvoices.has(r.facturaUuid)) {
+      tdFactura.className = 'uuid';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link-btn mono';
+      btn.dataset.testid = 'payment-open-invoice';
+      btn.dataset.uuid = r.facturaUuid;
+      btn.textContent = r.facturaUuid;
+      btn.title = 'Abrir el detalle de esta factura en la pestaña Facturas';
+      btn.addEventListener('click', () => openInvoiceDetail(r.facturaUuid));
+      tdFactura.append(btn);
+    } else {
+      tdFactura.className = 'mono uuid';
+      tdFactura.textContent = r.facturaUuid;
+    }
     tr.append(
       makeCell(r.file, 'mono'),
       makeCell(r.payUuid, 'mono uuid'),
       makeCell(r.fechaPago.slice(0, 10)),
-      makeCell(r.facturaUuid, 'mono uuid'),
+      tdFactura,
       makeCell(r.folio),
       makeCell(r.monedaDR),
       makeCell(String(r.parcialidad), 'num'),
@@ -1361,7 +1378,7 @@ function renderAlerts() {
       btn.dataset.uuid = targetUuid;
       btn.textContent = targetUuid;
       btn.title = 'Abrir el detalle de esta factura en la pestaña Facturas';
-      btn.addEventListener('click', () => openInvoiceFromAlert(targetUuid));
+      btn.addEventListener('click', () => openInvoiceDetail(targetUuid));
       tdUuid.append(btn);
     } else {
       tdUuid.className = 'mono uuid';

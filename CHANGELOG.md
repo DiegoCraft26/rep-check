@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 42 (2026-12-30, navegación de Pagos al detalle de la factura)
+
+- **Enlace desde Pagos a Facturas:** en la tabla de Pagos, el UUID de la factura se
+  muestra como botón (`data-testid="payment-open-invoice"`) cuando la factura existe
+  en el lote; al pulsarlo se abre la pestaña **Facturas** con esa factura filtrada,
+  su detalle expandido y el foco en Ver/Ocultar. Si el REP referencia una factura
+  ausente (p. ej. cargando un REP aislado), se conserva el texto plano sin enlace.
+- **Código:** `openInvoiceFromAlert` generalizado a `openInvoiceDetail(uuid)`,
+  reutilizado por Alertas y Pagos.
+- **E2E:** nueva prueba de enlace desde Pagos + caso huérfano → **23/23** e2e;
+  **223/223** unitarias.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 41 (2026-12-30, navegación de Alertas al detalle de la factura)
 
 - **Enlace desde Alertas a Facturas:** cuando una alerta tiene una factura relacionada
