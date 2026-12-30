@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 107 (2026-12-30, clon limpio 19d38a3, e2e 12× 468/468 y CI 52850410955)
+
+- **Clon limpio del repo público (commit `19d38a3`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.73% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB / 68.87 kB gzip, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda107.log`). Temporal eliminado.
+- **Estabilidad:** `--repeat-each=12` → **468/468** en 5.9 min
+  (`e2e-repeat12-ronda107.log`). **Smoke live:** 35/35 (`live-suite-ronda107.log`).
+- **CI:** run `52850410955` del commit `19d38a3` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 106 (2026-12-30, CI 52850130730 y consolidación de evidencia)
 
 - **CI:** run `52850130730` del commit `c524bc9` → **success**; documentado en
