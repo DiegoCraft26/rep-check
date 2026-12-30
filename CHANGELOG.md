@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 94 (2026-12-30, clon limpio e8b8141 con validación de fechas y XLSX determinista)
+
+- **Clon limpio del repo público (commit `e8b8141`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.29% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB, CSS 15.14 kB, worker 126.90 kB);
+  `npm run test:e2e` → 39/39; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda93.log`). Temporal eliminado.
+- **Smoke live:** 35/35 (`live-suite-ronda93.log`).
+- **CI:** run `52835624073` del commit `e8b8141` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 93 (2026-12-30, determinismo real del XLSX: mtime fijo en el ZIP)
 
 - **Bug real detectado por el test de determinismo durante `verify.sh`:** `buildXlsx`

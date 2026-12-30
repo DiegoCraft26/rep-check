@@ -111,3 +111,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:50 | 91 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit dfd6ff0 (239/239, 39/39 e2e), smoke 35/35 y e2e 2× estable |
 | 2026-12-30 16:54 | 92 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Validación fechas CFDI/Pagos (formato/calendario) + RULES; 240/240 y 39/39 e2e; cobertura 98.84/94.29 |
 | 2026-12-30 16:58 | 93 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Fix real determinismo XLSX (mtime fijo ZIP) + test cabecera; 240/240 y 39/39 e2e |
+| 2026-12-30 17:02 | 94 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | INFORME con clon limpio e8b8141 (240/240, 39/39 e2e), smoke 35/35 y CI 52835624073 success |
