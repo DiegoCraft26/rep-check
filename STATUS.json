@@ -11,8 +11,8 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T16:46:00-06:00",
-  "notes": "Ronda 90 (supervisor): auditoría de higiene del repo (163 archivos, sin secretos/archivos sospechosos, 30 casos/65 XML sintéticos, git limpio) + smoke live 35/35 + audit 0 + stress 4/4; 239/239 unitarias y 39/39 e2e; verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T16:50:00-06:00",
+  "notes": "Ronda 91 (supervisor): clon limpio commit dfd6ff0 verificado (239/239, cobertura 98.83/94.12/100/99.50, stress 4/4, build 314.72 kB/68.64 gzip, 39/39 e2e, verify OK), smoke live 35/35 y e2e 2x 39/39 estables; INFORME actualizado. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -23,6 +23,6 @@
   "bundle_main_gzip_kb": 68.64,
   "rules_version": "1.1.0",
   "coverage_branches_pct": 94.12,
-  "clean_clone_verified_commit": "45dd9d3",
+  "clean_clone_verified_commit": "dfd6ff0",
   "coverage_thresholds": "95/90/95/95"
 }

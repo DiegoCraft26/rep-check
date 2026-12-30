@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 91 (2026-12-30, clon limpio 239/39, smoke 35/35 y e2e 2×)
+
+- **Clon limpio del repo público (commit `dfd6ff0`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 239/239; cobertura → 98.83% / 94.12% / 100% / 99.50%;
+  `npm run stress` → 4/4; build OK (JS 314.72 kB / 68.64 kB gzip, CSS 15.14 kB,
+  worker 126.42 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda91.log`). Temporal eliminado.
+- **Smoke live:** 35/35 (`live-suite-ronda91.log`). **Estabilidad:** 2× e2e 39/39
+  (~30.5 s, rendimiento UI 800–810 ms; `stability-e2e-ronda91.log`).
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS. **239/239** unitarias y **39/39** e2e.
+
 ## Ronda 90 (2026-12-30, auditoría de higiene del repo y smoke live)
 
 - **Higiene del repo:** 163 archivos versionados; 6 capturas (máx. 148 kB) y
