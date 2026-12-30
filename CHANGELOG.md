@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 96 (2026-12-30, clon limpio 240/39, smoke 35/35 y e2e 2×)
+
+- **Clon limpio del repo público (commit `15542f1`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.29% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB / 68.87 kB gzip, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda96.log`). Temporal eliminado.
+- **Smoke live:** 35/35 (`live-suite-ronda96.log`). **Estabilidad:** 2× e2e 39/39
+  (~29.9 s, UI 781–789 ms; `stability-e2e-ronda96.log`).
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 95 (2026-12-30, aceptación en vivo del sitio publicado y capturas)
 
 - **Aceptación live (Playwright contra GitHub Pages):** título, demo (30 facturas,
