@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 70 (2026-12-30, arquitectura actualizada y metadatos de GitHub verificados)
+
+- **`docs/ARQUITECTURA.md` actualizada por completo:** diagrama y flujo actuales,
+  módulos del motor (incluye `invoiceView`, `alertSort`, `zip`, `demoZip`,
+  `exportJson`, `exportText`), 236 unitarias / 33 e2e, estrés, smoke en vivo,
+  `docs:check`, CI con actions v7, paginación “Mostrar más”, accesibilidad (WCAG
+  1.4.12, reduced-motion, 320/390 px), seguridad de renderizado y límites >5 MB.
+- **Repositorio/Pages verificados:** repo público con homepage correcta, 12 topics
+  (`cfdi`, `rep`, `sat`, `pagos-2-0`, `github-pages`, `web-worker`, `playwright`,
+  `privacy`, etc.), Pages `status=built`, rama `gh-pages`, HTTPS forzado
+  (`github-repo-pages-ronda70.log`).
+- **Docs:** ARQUITECTURA, CHANGELOG, INFORME, METRICS y STATUS. **236/236** unitarias
+  y **33/33** e2e.
+
 ## Ronda 69 (2026-12-30, captura de Pagos y capturas regeneradas)
 
 - **Script de capturas:** `scripts/screenshots.mjs` genera ahora **6 capturas**,
