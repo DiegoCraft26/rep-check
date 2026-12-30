@@ -1266,6 +1266,27 @@ test('axe-core con reglas abiertas y Pagos filtrados en modo oscuro', async ({ p
   await checkAxe('pagos filtrados en oscuro');
 });
 
+test('recuperación tras selección sin XML: error claro y la demo siguiente funciona', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  await page.getByTestId('file-input').setInputFiles({
+    name: 'solo-notas.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('no es un xml', 'utf8'),
+  });
+  await expect(page.getByTestId('status')).toContainText('No se encontraron archivos .xml');
+  await expect(page.getByTestId('status-bar')).toHaveClass(/error/);
+  await expect(page.getByTestId('results')).toBeHidden();
+  // La demo posterior se procesa normalmente y limpia el estado de error
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status-bar')).toHaveClass(/done/);
+  await expect(page.getByTestId('results')).toBeVisible();
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

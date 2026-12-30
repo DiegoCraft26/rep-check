@@ -94,3 +94,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 15:42 | 74 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | Clon limpio commit 843f793 (236/236, stress 4/4, 33/33 e2e) y CI 52826669441 success |
 | 2026-12-30 15:46 | 75 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | Axe oscuro con reglas abiertas y Pagos filtrados; payments.jpg 1600×1000; 34/34 e2e |
 | 2026-12-30 15:50 | 76 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | PLAN con estado de cumplimiento 8 hitos; CI 52827251346 success; 34/34 e2e |
+| 2026-12-30 15:54 | 77 | 9-segunda-pasada | 236/236 | 8/8 | sí | sí | E2E recuperación tras selección sin XML + demo posterior OK; 35/35 e2e |

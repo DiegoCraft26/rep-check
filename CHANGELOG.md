@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 77 (2026-12-30, recuperación tras selección sin XML)
+
+- **Nuevo e2e:** seleccionar solo un `.txt` muestra estado de error “No se encontraron
+  archivos .xml” con `status-bar.error`, resultados ocultos; la demo siguiente se
+  procesa normal y vuelve a `status-bar.done` con 30 facturas → **35/35** e2e;
+  **236/236** unitarias.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS,
+  KNOWN_ISSUES, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 76 (2026-12-30, estado de cumplimiento en PLAN y CI 52827251346)
 
 - **`PLAN.md`:** añadida sección “Estado de cumplimiento — 2026-12-30 (ronda 76)” con
