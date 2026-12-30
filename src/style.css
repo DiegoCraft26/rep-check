@@ -294,6 +294,8 @@ input:focus-visible,
   justify-content: space-between;
   font-size: 0.9rem;
   min-height: 46px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .status-bar.busy {
@@ -330,7 +332,7 @@ input:focus-visible,
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -340,6 +342,8 @@ input:focus-visible,
   border-radius: 12px;
   padding: 13px 14px;
   box-shadow: var(--shadow);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .stat .label {
@@ -385,6 +389,8 @@ input:focus-visible,
 
 .pill {
   display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
