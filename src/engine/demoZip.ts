@@ -19,5 +19,6 @@ export function buildDemoZip(fixtureModules: Record<string, string>): Uint8Array
   for (const [path, text] of Object.entries(fixtureModules).sort(([a], [b]) => a.localeCompare(b))) {
     files[cleanFixtureName(path)] = strToU8(text);
   }
-  return zipSync(files, { level: 6 });
+  // mtime fijo (1980-01-01) para que el ZIP sea determinista y no revele la hora de generación.
+  return zipSync(files, { level: 6, mtime: new Date(Date.UTC(1980, 0, 1, 12, 0, 0)) });
 }

@@ -35,7 +35,8 @@
      rango de fechas Desde/Hasta, y ordenamiento por fecha, monto, importe pagado o
      archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
-     regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
+     regla, severidad y texto; columnas Regla, Código, Severidad y Archivo ordenables
+     con un clic (`aria-sort`). Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
      la impresión del navegador con estilos `@media print` que ocultan los controles e
      imprimen las tres vistas (Facturas, Pagos y Alertas) con encabezados de sección.
@@ -121,6 +122,7 @@ src/engine/
   paymentView.ts    Aplanado, filtros y orden de los documentos de Pagos
   invoiceView.ts    Filtros puros de Facturas (texto, estado, moneda, alertas, fechas)
   alertSummary.ts   Resumen determinista de alertas por regla (R01–R12)
+  alertSort.ts      Ordenamiento estable de alertas (regla, código, severidad, archivo)
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   exportJson.ts     Exportación JSON determinista del resultado (schema v1)
   xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
@@ -216,7 +218,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.33% de sentencias y 99.09% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.36% de sentencias y 99.11% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

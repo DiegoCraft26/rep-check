@@ -123,6 +123,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `paymentView.ts` | Aplanado, filtros (texto/moneda/alertas REP/fechas) y orden de Pagos | `paymentView.test.ts` |
 | `invoiceView.ts` | Filtros puros de Facturas (texto/estado/moneda/alertas/regla/fechas) | `invoiceView.test.ts` |
 | `alertSummary.ts` | Conteo de alertas por regla R01–R12 | `alertSummary.test.ts` |
+| `alertSort.ts` | Ordenamiento estable de Alertas (regla/código/severidad/archivo) | `alertSort.test.ts` |
 | `exportExcel.ts` | Libro XLSX de 3 hojas y saneo de celdas | `excel.test.ts` |
 | `exportJson.ts` | Serialización JSON determinista (schema v1) | `exportJson.test.ts` |
 | `xlsxWriter.ts` | Escritor OOXML/ZIP determinista con fflate (estilos, freeze, autofiltro) | `xlsxWriter.test.ts` |

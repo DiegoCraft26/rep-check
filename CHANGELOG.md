@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 31 (2026-12-30, ordenamiento de Alertas y ZIP demo determinista)
+
+- **Ordenamiento de la tabla de Alertas:** encabezados clicables con `aria-sort` para
+  Regla, Código, Severidad (rango error < warn < info) y Archivo; módulo puro
+  `src/engine/alertSort.ts` (`sortAlerts`, `isAlertSortKey`) con 4 pruebas unitarias
+  nuevas; “Limpiar” restablece el orden. E2E ampliado en la prueba de resumen por
+  regla/impresión (severidad asc/desc, archivo asc, `aria-sort`, reinicio) → **197/197**
+  unitarias y **18/18** e2e.
+- **Fix de determinismo en `demoZip`:** `zipSync` usaba la hora actual como `mtime`
+  (la prueba de igualdad de bytes podía fallar según el milisegundo); ahora usa
+  `mtime` fijo `1980-01-01T12:00Z`, haciendo el ZIP reproducible y sin revelar la
+  hora de generación.
+- **Cobertura motor:** **98.36% stmts / 90.86% ramas / 99.16% funcs / 99.11% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 30 (2026-12-30, reproducibilidad en clon limpio e informe final)
 
 - **Verificación desde clon limpio** del repo público en directorio temporal dentro

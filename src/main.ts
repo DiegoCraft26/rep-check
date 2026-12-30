@@ -1,4 +1,5 @@
 import './style.css';
+import { isAlertSortKey, sortAlerts, type AlertSortKey } from './engine/alertSort';
 import { buildDemoZip, cleanFixtureName, DEMO_ZIP_FILENAME } from './engine/demoZip';
 import { buildJsonExport } from './engine/exportJson';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
@@ -271,10 +272,10 @@ app.innerHTML = `
                 <caption class="sr-only">Alertas de conciliación por regla SAT</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Regla</th>
-                    <th scope="col">Código</th>
-                    <th scope="col">Severidad</th>
-                    <th scope="col">Archivo</th>
+                    <th scope="col" data-alert-sort-key="ruleId" aria-sort="none"><button type="button" class="th-sort" data-alert-sort="ruleId">Regla <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" data-alert-sort-key="code" aria-sort="none"><button type="button" class="th-sort" data-alert-sort="code">Código <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" data-alert-sort-key="severity" aria-sort="none"><button type="button" class="th-sort" data-alert-sort="severity">Severidad <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+                    <th scope="col" data-alert-sort-key="file" aria-sort="none"><button type="button" class="th-sort" data-alert-sort="file">Archivo <span class="sort-icon" aria-hidden="true">↕</span></button></th>
                     <th scope="col">UUID / Facturas</th>
                     <th scope="col">Mensaje</th>
                   </tr>
@@ -356,6 +357,8 @@ type TabId = 'invoices' | 'payments' | 'alerts';
 let activeTab: TabId = 'invoices';
 let invoiceSortKey: InvoiceSortKey | null = null;
 let invoiceSortDir: SortDir = 'asc';
+let alertSortKey: AlertSortKey | null = null;
+let alertSortDir: SortDir = 'asc';
 const expandedInvoices = new Set<string>();
 
 const nf = new Intl.NumberFormat('es-MX', {
@@ -1201,6 +1204,21 @@ function renderRuleSummary() {
   container.replaceChildren(frag);
 }
 
+function updateAlertSortHeaders() {
+  document.querySelectorAll<HTMLButtonElement>('button[data-alert-sort]').forEach((btn) => {
+    const key = btn.dataset.alertSort ?? '';
+    const th = btn.closest('th');
+    if (!th) return;
+    const active = alertSortKey === key;
+    th.setAttribute(
+      'aria-sort',
+      active ? (alertSortDir === 'asc' ? 'ascending' : 'descending') : 'none',
+    );
+    const icon = btn.querySelector('.sort-icon');
+    if (icon) icon.textContent = active ? (alertSortDir === 'asc' ? '↑' : '↓') : '↕';
+  });
+}
+
 function renderAlerts() {
   const result = currentResult;
   if (!result) return;
@@ -1208,13 +1226,15 @@ function renderAlerts() {
   const rule = ($('alert-rule') as HTMLSelectElement).value;
   const severity = ($('alert-severity') as HTMLSelectElement).value;
   const filtered = result.alerts.filter((a) => alertMatches(a, q, rule, severity));
-  const shown = filtered.slice(0, MAX_RENDER_ROWS);
+  const sorted = sortAlerts(filtered, alertSortKey, alertSortDir);
+  const shown = sorted.slice(0, MAX_RENDER_ROWS);
   const frag = document.createDocumentFragment();
   for (const a of shown) {
     const tr = document.createElement('tr');
     tr.dataset.testid = 'alert-row';
     tr.dataset.rule = a.ruleId;
     tr.dataset.severity = a.severity;
+    tr.dataset.file = a.file;
     tr.append(makeCell(a.ruleId, 'mono'));
     tr.append(makeCell(a.code, 'mono'));
     const tdSev = document.createElement('td');
@@ -1259,7 +1279,22 @@ function renderAlerts() {
       : `${filtered.length} de ${result.alerts.length} alerta(s)`;
   if (filtered.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
   renderRuleSummary();
+  updateAlertSortHeaders();
 }
+
+document.querySelectorAll<HTMLButtonElement>('button[data-alert-sort]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.alertSort ?? '';
+    if (!isAlertSortKey(key)) return;
+    if (alertSortKey === key) {
+      alertSortDir = alertSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      alertSortKey = key;
+      alertSortDir = 'asc';
+    }
+    renderAlerts();
+  });
+});
 
 ($('alert-search') as HTMLInputElement).addEventListener('input', renderAlerts);
 ($('alert-rule') as HTMLSelectElement).addEventListener('change', renderAlerts);
@@ -1338,7 +1373,10 @@ resetBtn.addEventListener('click', (ev) => {
   expandedInvoices.clear();
   invoiceSortKey = null;
   invoiceSortDir = 'asc';
+  alertSortKey = null;
+  alertSortDir = 'asc';
   updateSortHeaders();
+  updateAlertSortHeaders();
   resultsSection.hidden = true;
   resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;

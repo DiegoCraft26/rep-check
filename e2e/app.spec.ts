@@ -354,6 +354,34 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await expect(page.getByTestId('panel-invoices')).toBeHidden();
   await expect(page.getByTestId('panel-alerts')).toBeVisible();
   await expect(printHeadings.first()).toBeHidden();
+
+  // Ordenamiento de la tabla de Alertas por Severidad y Archivo con aria-sort
+  const sevBtn = page.locator('button[data-alert-sort="severity"]');
+  const sevTh = page.locator('th[data-alert-sort-key="severity"]');
+  await sevBtn.click();
+  await expect(sevTh).toHaveAttribute('aria-sort', 'ascending');
+  const rank: Record<string, number> = { error: 0, warn: 1, info: 2 };
+  const readSevs = () =>
+    page.$$eval('[data-testid="alert-row"]', (rows) =>
+      rows.map((r) => (r as HTMLElement).dataset.severity ?? ''),
+    );
+  const sevsAsc = await readSevs();
+  expect(sevsAsc).toEqual([...sevsAsc].sort((a, b) => rank[a] - rank[b]));
+  expect(sevsAsc[0]).toBe('error');
+  await sevBtn.click();
+  await expect(sevTh).toHaveAttribute('aria-sort', 'descending');
+  const sevsDesc = await readSevs();
+  expect(sevsDesc).toEqual([...sevsDesc].sort((a, b) => rank[b] - rank[a]));
+  await page.locator('button[data-alert-sort="file"]').click();
+  const files = await page.$$eval('[data-testid="alert-row"]', (rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.file ?? ''),
+  );
+  expect(files).toEqual([...files].sort((a, b) => a.localeCompare(b, 'es')));
+  await page.getByTestId('reset-btn').click();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.locator('th[data-alert-sort-key="file"]')).toHaveAttribute('aria-sort', 'none');
   await expect(page.locator('header.top')).toBeVisible();
 });
 
