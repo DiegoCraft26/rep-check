@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 41 (2026-12-30, navegación de Alertas al detalle de la factura)
+
+- **Enlace desde Alertas a Facturas:** cuando una alerta tiene una factura relacionada
+  presente en el lote, su UUID es un botón (`data-testid="alert-open-invoice"`) que
+  abre la pestaña **Facturas**, filtra esa factura, limpia filtros previos de esa
+  vista, expande su **detalle** y enfoca el botón Ver/Ocultar. Las alertas sin factura
+  (p. ej. UUID huérfano R05) mantienen el texto plano.
+- **Estilo y accesibilidad:** botón de enlace `.link-btn` con foco visible y área de
+  clic; e2e nuevo verifica apertura, filtro, detalle, foco y caso sin enlace →
+  **22/22** e2e; **223/223** unitarias.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 40 (2026-12-30, robustez del parser ante codificación y espacios de nombres)
 
 - **+6 pruebas de parser** (`tests/parser-robustness.test.ts`): BOM + CRLF con

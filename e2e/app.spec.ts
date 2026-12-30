@@ -1145,6 +1145,36 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
   await expect(page.getByTestId('dropzone')).toBeVisible();
 });
 
+test('desde Alertas se abre el detalle de la factura relacionada en Facturas', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-alerts').click();
+  await page.getByTestId('alert-rule').selectOption('R08');
+  await expect(page.getByTestId('alert-row')).toHaveCount(3);
+  const openBtn = page.getByTestId('alert-open-invoice').first();
+  const targetUuid = await openBtn.getAttribute('data-uuid');
+  expect(targetUuid).toMatch(/^[0-9A-F-]{36}$/);
+  await openBtn.click();
+  await expect(page.getByTestId('tab-invoices')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('panel-invoices')).toBeVisible();
+  await expect(page.getByTestId('invoice-search')).toHaveValue(targetUuid!);
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row')).toHaveAttribute('data-uuid', targetUuid!);
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  await expect(page.getByTestId('invoice-detail')).toContainText(targetUuid!);
+  await expect(page.getByTestId('invoice-toggle')).toBeFocused();
+
+  // Alertas sin factura relacionada (UUID huérfano) no ofrecen enlace
+  await page.getByTestId('tab-alerts').click();
+  await page.getByTestId('alert-rule').selectOption('R05');
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-open-invoice')).toHaveCount(0);
+  await expect(page.getByTestId('alert-row')).toContainText('UUID_HUERFANO');
+});
+
 test('paginación incremental en Alertas: 305 alertas muestran 300 y luego 305', async ({
   page,
 }) => {

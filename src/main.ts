@@ -856,6 +856,22 @@ tabsEl.addEventListener('keydown', (ev) => {
   $(`tab-${next}`).focus();
 });
 
+function openInvoiceFromAlert(uuid: string) {
+  activeTab = 'invoices';
+  renderActiveTab();
+  ($('invoice-search') as HTMLInputElement).value = uuid;
+  ($('invoice-status') as HTMLSelectElement).value = '';
+  ($('invoice-currency') as HTMLSelectElement).value = '';
+  ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-from') as HTMLInputElement).value = '';
+  ($('invoice-to') as HTMLInputElement).value = '';
+  invoiceSortKey = null;
+  invoiceSortDir = 'asc';
+  invoiceRenderLimit = MAX_RENDER_ROWS;
+  expandedInvoices.add(uuid);
+  renderInvoices(uuid);
+}
+
 function toggleInvoiceDetail(uuid: string) {
   if (expandedInvoices.has(uuid)) expandedInvoices.delete(uuid);
   else expandedInvoices.add(uuid);
@@ -1331,12 +1347,27 @@ function renderAlerts() {
     tdSev.append(sevBadge);
     tr.append(tdSev);
     tr.append(makeCell(a.file, 'mono'));
-    tr.append(
-      makeCell(
-        [a.uuid ?? '', ...(a.invoiceUuids ?? [])].filter(Boolean).join(' · ') || '—',
-        'mono uuid',
-      ),
-    );
+    const knownInvoices = new Set(result.invoices.map((i) => i.uuid));
+    const targetUuid =
+      (a.invoiceUuids ?? []).find((u) => knownInvoices.has(u)) ??
+      (a.uuid && knownInvoices.has(a.uuid) ? a.uuid : null);
+    const tdUuid = document.createElement('td');
+    if (targetUuid) {
+      tdUuid.className = 'uuid';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link-btn mono';
+      btn.dataset.testid = 'alert-open-invoice';
+      btn.dataset.uuid = targetUuid;
+      btn.textContent = targetUuid;
+      btn.title = 'Abrir el detalle de esta factura en la pestaña Facturas';
+      btn.addEventListener('click', () => openInvoiceFromAlert(targetUuid));
+      tdUuid.append(btn);
+    } else {
+      tdUuid.className = 'mono uuid';
+      tdUuid.textContent = [a.uuid ?? '', ...(a.invoiceUuids ?? [])].filter(Boolean).join(' · ') || '—';
+    }
+    tr.append(tdUuid);
     tr.append(makeCell(a.message));
     frag.append(tr);
   }

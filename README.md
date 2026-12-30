@@ -37,7 +37,8 @@
      archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
      regla, severidad y texto, con **Limpiar filtros** propio; columnas Regla, Código,
-     Severidad y Archivo ordenables con un clic (`aria-sort`). Arriba se muestra un resumen clicable por regla (R01–R12)
+     Severidad y Archivo ordenables con un clic (`aria-sort`). Los UUID con factura
+     relacionada son enlaces que abren su detalle en la pestaña Facturas. Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
      la impresión del navegador con estilos `@media print` que ocultan los controles e
      imprimen las tres vistas (Facturas, Pagos y Alertas) con encabezados de sección.
