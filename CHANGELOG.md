@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 33 (2026-12-30, paginación incremental “Mostrar más”)
+
+- **“Mostrar más” en Facturas, Pagos y Alertas:** cada tabla renderiza inicialmente
+  300 filas (tope de rendimiento) y añade un botón `Mostrar N más` (+300 por clic,
+  o el resto si son menos) con contador “Mostrando X de Y …”; al llegar al final el
+  botón desaparece. Conserva el foco en el botón tras cada ampliación; “Limpiar” y
+  cada nuevo resultado reinician los límites a 300.
+- **E2E:** +1 prueba de 305 alertas (300 → 305 y desaparición del botón) y
+  ampliación de la prueba de rendimiento con 5,000 XML (300 → 600 facturas y
+  300 → 600 pagos) → **19/19** e2e; 199/199 unitarias.
+- **Docs:** README, KNOWN_ISSUES, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY,
+  METRICS y STATUS.
+
 ## Ronda 32 (2026-12-30, contrato JSON Schema validado con Ajv)
 
 - **Contrato `docs/schema-conciliacion-v1.json`** (JSON Schema draft-07) para el archivo

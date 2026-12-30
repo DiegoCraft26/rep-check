@@ -57,10 +57,11 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 
 15. **Límite por archivo:** 5,000,000 de caracteres; los archivos mayores se rechazan con
     `R01:ARCHIVO_GRANDE` para evitar bloquear la pestaña.
-16. **Lotes muy grandes:** las tablas renderizan como máximo 300 filas por vista; el
-    resto se consulta con filtros. El resumen y el Excel incluyen todas las facturas.
-    La impresión/PDF imprime las filas actualmente renderizadas (máximo 300 por tabla)
-    y las tres vistas; para lotes mayores conviene exportar el Excel.
+16. **Lotes muy grandes:** las tablas renderizan inicialmente 300 filas por vista y
+    ofrecen **Mostrar más** (+300 por clic); el resto puede acotarse con filtros. El
+    resumen, el Excel y el JSON incluyen todas las facturas. La impresión/PDF imprime
+    las filas actualmente renderizadas (las ampliadas con “Mostrar más”) y las tres
+    vistas; para lotes mayores conviene exportar el Excel/JSON.
     Exportar un lote de decenas de miles de filas con ExcelJS puede tardar varios
     segundos y consumir memoria; se recomienda filtrar o dividir el lote.
 17. **Navegadores:** requiere navegador moderno con ES2022, Web Worker tipo módulo,

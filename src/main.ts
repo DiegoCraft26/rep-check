@@ -359,6 +359,9 @@ let invoiceSortKey: InvoiceSortKey | null = null;
 let invoiceSortDir: SortDir = 'asc';
 let alertSortKey: AlertSortKey | null = null;
 let alertSortDir: SortDir = 'asc';
+let invoiceRenderLimit = MAX_RENDER_ROWS;
+let paymentRenderLimit = MAX_RENDER_ROWS;
+let alertRenderLimit = MAX_RENDER_ROWS;
 const expandedInvoices = new Set<string>();
 
 const nf = new Intl.NumberFormat('es-MX', {
@@ -403,6 +406,36 @@ function makeBadge(text: string, className: string): HTMLSpanElement {
   span.className = `badge ${className}`;
   span.textContent = text;
   return span;
+}
+
+function appendMoreRow(
+  tbody: HTMLElement,
+  colSpan: number,
+  shownLen: number,
+  totalLen: number,
+  testId: string,
+  noun: string,
+  onMore: () => void,
+) {
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+  td.colSpan = colSpan;
+  td.className = 'empty';
+  const span = document.createElement('span');
+  span.textContent = `Mostrando ${shownLen} de ${totalLen} ${noun}. `;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-mini';
+  btn.dataset.testid = testId;
+  btn.textContent = `Mostrar ${Math.min(MAX_RENDER_ROWS, totalLen - shownLen)} más`;
+  btn.addEventListener('click', () => {
+    onMore();
+    const next = document.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`);
+    if (next) next.focus();
+  });
+  td.append(span, btn);
+  tr.append(td);
+  tbody.append(tr);
 }
 
 function demoEntries(): WorkerFileEntry[] {
@@ -683,6 +716,9 @@ function statCard(label: string, value: string, raw?: string, hint?: string, cls
 
 function renderResult(result: ReconcileResult, elapsedSec: number) {
   resultsSection.hidden = false;
+  invoiceRenderLimit = MAX_RENDER_ROWS;
+  paymentRenderLimit = MAX_RENDER_ROWS;
+  alertRenderLimit = MAX_RENDER_ROWS;
   const s = result.summary;
 
   summaryGrid.replaceChildren(
@@ -951,7 +987,7 @@ function renderInvoices(focusUuid?: string) {
     invoiceMatches(inv, { query: q, status, currency, alerts, from, to }),
   );
   const sorted = sortInvoices(filtered, invoiceSortKey, invoiceSortDir);
-  const shown = sorted.slice(0, MAX_RENDER_ROWS);
+  const shown = sorted.slice(0, invoiceRenderLimit);
   const frag = document.createDocumentFragment();
   for (const inv of shown) {
     const tr = document.createElement('tr');
@@ -1004,22 +1040,19 @@ function renderInvoices(focusUuid?: string) {
     td.textContent = 'No hay facturas que coincidan con los filtros.';
     tr.append(td);
     tbody.append(tr);
-  } else if (filtered.length > MAX_RENDER_ROWS) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    td.colSpan = 14;
-    td.className = 'empty';
-    td.textContent = `Mostrando las primeras ${MAX_RENDER_ROWS} de ${filtered.length} facturas. Usa los filtros para acotar la búsqueda.`;
-    tr.append(td);
-    tbody.append(tr);
+  } else if (filtered.length > shown.length) {
+    appendMoreRow(tbody, 14, shown.length, filtered.length, 'invoice-more', 'facturas', () => {
+      invoiceRenderLimit += MAX_RENDER_ROWS;
+      renderInvoices();
+    });
   }
   const countEl = $('invoice-count');
   countEl.textContent =
     filtered.length === result.invoices.length
       ? `${filtered.length} factura(s)`
       : `${filtered.length} de ${result.invoices.length} factura(s)`;
-  if (filtered.length > MAX_RENDER_ROWS) {
-    countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+  if (shown.length < filtered.length) {
+    countEl.textContent += ` · mostrando ${shown.length}`;
   }
   if (focusUuid) {
     const buttons = tbody.querySelectorAll<HTMLButtonElement>('[data-testid="invoice-toggle"]');
@@ -1077,7 +1110,7 @@ function renderPayments() {
     sortKey,
     sortDir,
   });
-  const shown = rows.slice(0, MAX_RENDER_ROWS);
+  const shown = rows.slice(0, paymentRenderLimit);
   const frag = document.createDocumentFragment();
   for (const r of shown) {
     const tr = document.createElement('tr');
@@ -1124,6 +1157,11 @@ function renderPayments() {
         : 'No hay pagos que coincidan con los filtros.';
     tr.append(td);
     tbody.append(tr);
+  } else if (rows.length > shown.length) {
+    appendMoreRow(tbody, 12, shown.length, rows.length, 'payment-more', 'documentos relacionados', () => {
+      paymentRenderLimit += MAX_RENDER_ROWS;
+      renderPayments();
+    });
   }
   const countEl = $('payment-count');
   const totalRows = allRows.length;
@@ -1131,7 +1169,7 @@ function renderPayments() {
     rows.length === totalRows
       ? `${rows.length} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`
       : `${rows.length} de ${totalRows} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`;
-  if (rows.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+  if (shown.length < rows.length) countEl.textContent += ` · mostrando ${shown.length}`;
 }
 
 ($('payment-search') as HTMLInputElement).addEventListener('input', () => renderPayments());
@@ -1227,7 +1265,7 @@ function renderAlerts() {
   const severity = ($('alert-severity') as HTMLSelectElement).value;
   const filtered = result.alerts.filter((a) => alertMatches(a, q, rule, severity));
   const sorted = sortAlerts(filtered, alertSortKey, alertSortDir);
-  const shown = sorted.slice(0, MAX_RENDER_ROWS);
+  const shown = sorted.slice(0, alertRenderLimit);
   const frag = document.createDocumentFragment();
   for (const a of shown) {
     const tr = document.createElement('tr');
@@ -1263,21 +1301,18 @@ function renderAlerts() {
         : 'No hay alertas que coincidan con los filtros.';
     tr.append(td);
     tbody.append(tr);
-  } else if (filtered.length > MAX_RENDER_ROWS) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    td.colSpan = 6;
-    td.className = 'empty';
-    td.textContent = `Mostrando las primeras ${MAX_RENDER_ROWS} de ${filtered.length} alertas. Usa los filtros para acotar.`;
-    tr.append(td);
-    tbody.append(tr);
+  } else if (filtered.length > shown.length) {
+    appendMoreRow(tbody, 6, shown.length, filtered.length, 'alert-more', 'alertas', () => {
+      alertRenderLimit += MAX_RENDER_ROWS;
+      renderAlerts();
+    });
   }
   const countEl = $('alert-count');
   countEl.textContent =
     filtered.length === result.alerts.length
       ? `${filtered.length} alerta(s)`
       : `${filtered.length} de ${result.alerts.length} alerta(s)`;
-  if (filtered.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
+  if (shown.length < filtered.length) countEl.textContent += ` · mostrando ${shown.length}`;
   renderRuleSummary();
   updateAlertSortHeaders();
 }
@@ -1375,6 +1410,9 @@ resetBtn.addEventListener('click', (ev) => {
   invoiceSortDir = 'asc';
   alertSortKey = null;
   alertSortDir = 'asc';
+  invoiceRenderLimit = MAX_RENDER_ROWS;
+  paymentRenderLimit = MAX_RENDER_ROWS;
+  alertRenderLimit = MAX_RENDER_ROWS;
   updateSortHeaders();
   updateAlertSortHeaders();
   resultsSection.hidden = true;

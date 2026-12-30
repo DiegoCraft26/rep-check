@@ -172,8 +172,8 @@ INFORME-FINAL.md    Informe final con métricas y evidencia
    `pagado` y `saldo = total − pagado` con `Decimal`.
 6. Asigna estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`) y
    construye el resumen (solo montos MXN en totales agregados para no mezclar monedas).
-7. La UI renderiza como máximo 300 filas por tabla (con filtros y aviso de filas
-   restantes) para mantener el navegador ágil en lotes grandes.
+7. La UI renderiza inicialmente 300 filas por tabla con botón “Mostrar más” (+300)
+   para mantener el navegador ágil en lotes grandes.
 
 ### Rendimiento
 

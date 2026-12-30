@@ -1009,6 +1009,32 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
   await expect(page.getByTestId('dropzone')).toBeVisible();
 });
 
+test('paginación incremental en Alertas: 305 alertas muestran 300 y luego 305', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    for (let i = 1; i <= 305; i++) {
+      dt.items.add(new File(['<'], `roto_${i}.xml`, { type: 'application/xml' }));
+    }
+    document.querySelector('[data-testid="dropzone"]')!.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('305 alerta(s)');
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(300);
+  await expect(page.getByTestId('alert-count')).toContainText('mostrando 300');
+  await expect(page.getByTestId('alert-more')).toContainText('Mostrar 5 más');
+  await page.getByTestId('alert-more').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(305);
+  await expect(page.getByTestId('alert-more')).toHaveCount(0);
+  await expect(page.getByTestId('alert-count')).not.toContainText('mostrando');
+});
+
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({
   page,
 }) => {
@@ -1050,4 +1076,17 @@ test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos'
   expect(elapsed).toBeLessThan(10_000);
   const facturasValue = page.locator('[data-testid="summary"] .stat .value').first();
   await expect(facturasValue).toHaveAttribute('data-raw', '2500');
+
+  // Paginación incremental: 300 filas iniciales y +300 con "Mostrar más"
+  await expect(page.getByTestId('invoice-row')).toHaveCount(300);
+  await expect(page.getByTestId('invoice-count')).toContainText('mostrando 300');
+  await page.getByTestId('invoice-more').click();
+  await expect(page.getByTestId('invoice-row')).toHaveCount(600);
+  await expect(page.getByTestId('invoice-count')).toContainText('mostrando 600');
+  await expect(page.getByTestId('invoice-more')).toContainText('Mostrar 300 más');
+
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-row')).toHaveCount(300);
+  await page.getByTestId('payment-more').click();
+  await expect(page.getByTestId('payment-row')).toHaveCount(600);
 });
