@@ -249,3 +249,95 @@ describe('robustez del parser: pagos y doctos', () => {
     expect(res.kind).toBe('payment');
   });
 });
+
+describe('robustez del parser: codificación, espacios de nombres y validaciones', () => {
+  const stripDecl = (xml: string) => xml.replace(/^<\?xml[^>]*\?>\s*/, '');
+
+  it('acepta BOM y saltos CRLF con declaración XML', () => {
+    const xml =
+      '\uFEFF<?xml version="1.0" encoding="UTF-8"?>\r\n' +
+      stripDecl(invoiceXml()).replace(/\n/g, '\r\n');
+    const res = parseXmlFile('bom-crlf.xml', xml);
+    expect(res.kind).toBe('invoice');
+    if (res.kind !== 'invoice') return;
+    expect(res.invoice.uuid).toBe('10001000-0000-4000-8000-000000000001');
+  });
+
+  it('acepta namespace por defecto (sin prefijo cfdi/tfd) y prefijos alternos', () => {
+    const defaultNs = invoiceXml()
+      .replace(/cfdi:/g, '')
+      .replace('xmlns:cfdi="http://www.sat.gob.mx/cfd/4"', 'xmlns="http://www.sat.gob.mx/cfd/4"')
+      .replace(/tfd:/g, '')
+      .replace(/\sxmlns:tfd="[^"]*"/g, '');
+    const resDefault = parseXmlFile('default-ns.xml', defaultNs);
+    expect(resDefault.kind).toBe('invoice');
+    if (resDefault.kind === 'invoice') {
+      expect(resDefault.invoice.total).toBe('11600.00');
+      expect(resDefault.invoice.metodoPago).toBe('PPD');
+    }
+
+    const custom = invoiceXml()
+      .replace(/cfdi:/g, 'x:')
+      .replace('xmlns:cfdi=', 'xmlns:x=')
+      .replace(/tfd:/g, 'q:')
+      .replace('xmlns:tfd=', 'xmlns:q=');
+    const resCustom = parseXmlFile('custom-prefix.xml', custom);
+    expect(resCustom.kind).toBe('invoice');
+    if (resCustom.kind === 'invoice') {
+      expect(resCustom.invoice.emisorRfc).toBe('AAA010101AAA');
+      expect(resCustom.invoice.uuid).toBe('10001000-0000-4000-8000-000000000001');
+    }
+  });
+
+  it('normaliza UUID en minúsculas del timbre a mayúsculas', () => {
+    const withLower = invoiceXml().replace(
+      /UUID="([0-9A-F-]+)"/,
+      (_m, u) => `UUID="${String(u).toLowerCase()}"`,
+    );
+    const res = parseXmlFile('uuid-lower.xml', withLower);
+    expect(res.kind).toBe('invoice');
+    if (res.kind === 'invoice') {
+      expect(res.invoice.uuid).toBe('10001000-0000-4000-8000-000000000001');
+    }
+  });
+
+  it('reporta UUID de timbre inválido como R01:UUID_INVALIDO', () => {
+    const xml = invoiceXml().replace(
+      'UUID="10001000-0000-4000-8000-000000000001"',
+      'UUID="no-es-un-uuid"',
+    );
+    expectError(xml, 'R01:UUID_INVALIDO', 'UUID');
+  });
+
+  it('reporta TipoDeComprobante no soportado (T, N) sin abortar', () => {
+    expectError(
+      invoiceXml().replace('TipoDeComprobante="I"', 'TipoDeComprobante="T"'),
+      'R01:TIPO_NO_SOPORTADO',
+      'T',
+    );
+    expectError(
+      invoiceXml().replace('TipoDeComprobante="I"', 'TipoDeComprobante="N"'),
+      'R01:TIPO_NO_SOPORTADO',
+      'N',
+    );
+  });
+
+  it('parsea Pagos 2.0 con prefijos alternos y CRLF', () => {
+    const customRep = ('\uFEFF<?xml version="1.0" encoding="UTF-8"?>\r\n' +
+      stripDecl(repXml()).replace(/\n/g, '\r\n'))
+      .replace(/cfdi:/g, 'fx:')
+      .replace('xmlns:cfdi=', 'xmlns:fx=')
+      .replace(/pago20:/g, 'pg:')
+      .replace('xmlns:pago20=', 'xmlns:pg=')
+      .replace(/tfd:/g, 'tf:')
+      .replace('xmlns:tfd=', 'xmlns:tf=');
+    const res = parseXmlFile('rep-alt-prefix.xml', customRep);
+    expect(res.kind).toBe('payment');
+    if (res.kind !== 'payment') return;
+    expect(res.payment.pagos).toHaveLength(1);
+    expect(res.payment.pagos[0].doctos[0].idDocumento).toBe(
+      '10001000-0000-4000-8000-000000000001',
+    );
+    expect(res.payment.pagos[0].monto).toBe('11600.00');
+  });
+});

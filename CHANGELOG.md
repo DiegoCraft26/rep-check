@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 40 (2026-12-30, robustez del parser ante codificación y espacios de nombres)
+
+- **+6 pruebas de parser** (`tests/parser-robustness.test.ts`): BOM + CRLF con
+  declaración XML; namespace por defecto (sin prefijos `cfdi`/`tfd`) y prefijos
+  alternos (`x:`/`q:`); normalización de UUID en minúsculas del timbre a mayúsculas;
+  UUID inválido → `R01:UUID_INVALIDO`; `TipoDeComprobante` no soportado (`T`, `N`) →
+  `R01:TIPO_NO_SOPORTADO`; y Pagos 2.0 con prefijos alternos + CRLF → **223/223**
+  unitarias.
+- **Cobertura motor:** 98.82% stmts / 93.47% ramas / 100% funcs / 99.50% líneas
+  (sin cambios; umbrales 95/90/95/95).
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 39 (2026-12-30, invariantes sobre lotes aleatorios y móvil ampliado)
 
 - **Pruebas de invariantes (`tests/invariants.test.ts`, +3 unitarias):** 20

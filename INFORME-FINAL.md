@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 39). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 40). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **217/217** |
+| ≥ 40 pruebas unitarias | **223/223** |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros, orden, fechas, reglas y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -68,7 +68,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 ## Evidencia de verificación
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
-- `npm test` → **25 archivos, 217 pruebas aprobadas** (Vitest).
+- `npm test` → **26 archivos, 223 pruebas aprobadas** (Vitest).
 - `npm run test:coverage` → 98.33% stmts / 90.99% ramas / 99.13% funcs / 99.09%
   líneas en `src/engine/` (`agente/evidencia/coverage-ronda26.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
@@ -85,7 +85,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;
   salidas en `agente/evidencia/verify-ronda*.log`.
 - **Clon limpio:** clon del repo público (`f2dc1f8`), `npm ci` (157 paquetes),
-  `generate.py --check`, `npm test` (217/217), `npm run build`, `npm run test:e2e`
+  `generate.py --check`, `npm test` (223/223), `npm run build`, `npm run test:e2e`
   (21/21) y `bash scripts/verify.sh` (`VERIFY OK`) → `clean-clone-verify-ronda30.log`.
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
