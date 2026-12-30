@@ -1157,6 +1157,66 @@ test('un nuevo lote colapsa detalles expandidos y conserva la factura filtrada a
   await expect(page.getByTestId('invoice-detail')).toHaveCount(0);
 });
 
+test('teclado: skip link, orden, filtros, detalle y enlaces se operan sin ratón', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+
+  // Skip link visible al tabular y mueve el foco al contenido principal
+  await page.keyboard.press('Tab');
+  const skip = page.locator('a.skip-link');
+  await expect(skip).toBeFocused();
+  await skip.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
+
+  // Cargar demo con Enter desde el botón enfocado
+  await page.getByTestId('demo-btn').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+
+  // Ordenar por Total con Enter alterna asc/desc
+  const totalSort = page.locator('button[data-sort="total"]').first();
+  await totalSort.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('th[data-sort-key="total"]')).toHaveAttribute('aria-sort', 'ascending');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('th[data-sort-key="total"]')).toHaveAttribute('aria-sort', 'descending');
+
+  // Abrir y cerrar detalle con Enter
+  const firstToggle = page.getByTestId('invoice-toggle').first();
+  await firstToggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('invoice-toggle').first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  await page.getByTestId('invoice-toggle').first().press('Enter');
+  await expect(page.getByTestId('invoice-toggle').first()).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('invoice-detail')).toHaveCount(0);
+
+  // Filtro de regla y limpiar filtros con Enter; el foco pasa a la búsqueda
+  await page.getByTestId('invoice-alerts').selectOption('R08');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(2);
+  const clearBtn = page.getByTestId('invoice-clear-filters');
+  await clearBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await expect(page.getByTestId('invoice-search')).toBeFocused();
+
+  // Pestañas con teclado (End) y enlace de alerta con Enter
+  await page.getByTestId('tab-invoices').focus();
+  await page.keyboard.press('End');
+  await expect(page.getByTestId('tab-alerts')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('alert-rule').selectOption('R08');
+  const alertLink = page.getByTestId('alert-open-invoice').first();
+  await alertLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('tab-invoices')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  await expect(page.getByTestId('invoice-toggle')).toBeFocused();
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

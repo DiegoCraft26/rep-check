@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 65 (2026-12-30, flujo completo con teclado y CI 52824074192)
+
+- **Nuevo e2e de teclado:** skip link (Tab + Enter mueve foco a `#main-content`),
+  cargar demo con Enter, ordenar por Total con Enter (asc/desc), abrir/cerrar detalle
+  con Enter (`aria-expanded`), filtro de regla y **Limpiar filtros** con Enter
+  (foco a búsqueda), navegación de pestañas con End y enlace Alerta→Factura con Enter
+  → **32/32** e2e; **235/235** unitarias.
+- **CI:** run `52824074192` del commit `f994e4a` → **success**.
+- **Docs:** README (32 e2e), CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION,
+  INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 64 (2026-12-30, cobertura de las 12 reglas en fixtures)
 
 - **Nuevas pruebas `tests/rules-coverage.test.ts` (+2 unitarias):** verifican que
