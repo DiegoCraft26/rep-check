@@ -12,7 +12,7 @@ credenciales ni secretos**. Si el reporte requiere discreción, indica solo la
 naturaleza del problema y un canal de contacto.
 
 Versiones soportadas: la rama `main` y el sitio publicado en
-https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
+https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.1.0`).
 
 ## Modelo de amenazas y límites de confianza
 
@@ -41,7 +41,8 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
   1) escucha todos los eventos `request` durante la carga de XML y la exportación y
      exige lista vacía; 2) verifica la meta CSP; 3) comprueba que un `fetch()` externo
      es rechazado por el navegador; 4) verifica que la carga inicial solo pide recursos
-     del propio origen.
+     del propio origen; 5) comprueba que no hay `localStorage`/`sessionStorage`/cookies y
+     que un script inline insertado dinámicamente es bloqueado por la CSP.
 
 ### 2. Parseo de XML no confiable
 
@@ -89,7 +90,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ### 5. Dependencias y cadena de suministro
 
-- `npm audit` → **0 vulnerabilidades** (ronda 7), tras:
+- `npm audit` → **0 vulnerabilidades** (revisado en cada ronda; último `npm-audit-ronda53.log`), tras:
   - `fast-xml-parser` 5.12.2 (corrige avisos de DoS),
   - `vite` 8.4.6, `vitest` 5.1.2, `@vitest/coverage-v8` 5.1.2, `typescript` 7.1.2,
     `@types/node` 26.6.12, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `ajv` (validador JSON Schema en pruebas),

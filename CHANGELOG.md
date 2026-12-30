@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 85 (2026-12-30, actualización de SECURITY.md)
+
+- **`SECURITY.md` al día:** versión de reglas `1.1.0`; descripción de la e2e de
+  privacidad ampliada (0 red, CSP, `fetch` externo bloqueado, storage 0 y script
+  inline bloqueado); versión de auditoría de dependencias (revisada en cada ronda);
+  CI actual con fixtures, cobertura, estrés, build, Playwright, e2e y actions v7;
+  lockfile v3 con 209 paquetes.
+- **Docs:** SECURITY, CHANGELOG, METRICS y STATUS. **239/239** unitarias y
+  **37/37** e2e.
+
 ## Ronda 84 (2026-12-30, clon limpio 239/37, smoke 35/35 y CI 52830231487)
 
 - **Clon limpio del repo público (commit `0bbd3f2`):** `FIXTURES OK`; `npm ci`;
