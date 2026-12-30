@@ -99,3 +99,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:02 | 79 | 9-segunda-pasada | 237/237 | 8/8 | sí | sí | Clon limpio commit 317f171 (237/237, 35/35 e2e) y CI 52828015363 success |
 | 2026-12-30 16:06 | 80 | 9-segunda-pasada | 237/237 | 8/8 | sí | sí | E2E lote mixto ZIP+XML+no-XML en una sola carga; 36/36 e2e |
 | 2026-12-30 16:10 | 81 | 9-segunda-pasada | 238/238 | 8/8 | sí | sí | +1 test branches exportExcel (100%); ramas 94.08%; 238/238 unitarias y 36/36 e2e |
+| 2026-12-30 16:14 | 82 | 9-segunda-pasada | 238/238 | 8/8 | sí | sí | Clon limpio commit 51a2540 (238/238, 36/36 e2e) y CI 52829202700 success |

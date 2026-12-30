@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 82 (2026-12-30, clon limpio 238/36 y CI 52829202700)
+
+- **Clon limpio del repo público (commit `51a2540`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 238/238; cobertura → 98.82% / 94.08% / 100% / 99.50%;
+  `npm run stress` → 4/4; build OK (JS 313.12 kB, CSS 15.02 kB, worker 126.42 kB);
+  `npm run test:e2e` → 36/36; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda82.log`). Temporal eliminado.
+- **CI:** run `52829202700` del commit `51a2540` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **238/238** unitarias y **36/36** e2e.
+
 ## Ronda 81 (2026-12-30, ramas de exportExcel y cobertura 94.08% ramas)
 
 - **Nueva prueba en `tests/branches.test.ts`:** exportExcel con pago sin `doctos`, sin
