@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 28 (2026-12-30, capturas reproducibles y runbook de operación)
+
+- **Script reproducible `npm run screenshots`** (`scripts/screenshots.mjs`): ejecuta el
+  build, levanta `vite preview` local, genera con Playwright las 5 capturas de
+  `docs/screenshots/` (clara, oscura, alertas, móvil y detalle NC) y detiene el
+  servidor; sin red externa. Capturas regeneradas y verificadas.
+- **Runbook `docs/OPERACION.md`:** requisitos, comandos, flujo de trabajo, fixtures,
+  build/deploy a GitHub Pages, propagación/CDN, CI, solución de problemas, seguridad
+  operativa, rollback y checklist de release.
+- **Docs:** README (comandos y enlaces), CHANGELOG, INFORME, METRICS y STATUS.
+
 ## Ronda 27 (2026-12-30, filtros por rango de fechas en Facturas y Pagos)
 
 - **Nuevo módulo puro `src/engine/invoiceView.ts`:** `invoiceMatches` con filtros de

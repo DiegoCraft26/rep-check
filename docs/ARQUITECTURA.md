@@ -179,6 +179,8 @@ lector independiente en las pruebas.
   contraste >= 4.5:1, foco visible y nombres accesibles. Impresión siempre en paleta clara. Matriz de requisitos en `docs/TRAZABILIDAD.md`.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.
+- **Operación:** runbook en `docs/OPERACION.md`; capturas reproducibles con
+  `scripts/screenshots.mjs` (`npm run screenshots`).
 - **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test`, `npm run build` y
   `npm run test:e2e` (con Chromium instalado).
 

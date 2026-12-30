@@ -15,7 +15,8 @@
     "deploy": "bash scripts/deploy.sh",
     "test:coverage": "vitest run --coverage",
     "audit": "npm audit",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

@@ -100,6 +100,7 @@ npm run test:coverage  # cobertura V8 del motor (src/engine/, ~91% sentencias)
 npm run audit          # npm audit (0 vulnerabilidades)
 npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
+npm run screenshots    # regenera docs/screenshots con Playwright y la demo sintética
 npm run deploy         # publica dist/ en la rama gh-pages (GitHub Pages)
 ```
 
@@ -146,6 +147,8 @@ KNOWN_ISSUES.md     Limitaciones y fallas conocidas
 CHANGELOG.md        Bitácora de rondas de mejora
 docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
 docs/TRAZABILIDAD.md Matriz requisito→implementación→prueba/evidencia
+docs/OPERACION.md   Runbook: desarrollo, pruebas, deploy, troubleshooting y release
+scripts/screenshots.mjs Generador reproducible de capturas de la UI
 METRICS.md          Bitácora de métricas por ronda
 metrics.jsonl       Métricas en JSON por línea
 STATUS.json         Estado actual del proyecto y URL desplegada
