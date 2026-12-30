@@ -3,7 +3,7 @@
 **Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
-- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **233 pruebas unitarias** y **30 e2e** en verde.
+- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **233 pruebas unitarias** y **31 e2e** en verde.
 - **12 reglas SAT** documentadas en [RULES.md](RULES.md).
 - Exportación a **Excel de 3 hojas** (Resumen y Facturas / Pagos / Alertas) con totales idénticos a pantalla.
 - Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).

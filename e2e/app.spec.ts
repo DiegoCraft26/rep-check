@@ -1140,6 +1140,23 @@ test('lote mixto: archivos no XML se ignoran y se informan sin afectar la concil
   await expect(page.getByTestId('process-time')).toContainText('2 archivo(s) no XML ignorados');
 });
 
+test('un nuevo lote colapsa detalles expandidos y conserva la factura filtrada actualizada', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  const firstRow = page.getByTestId('invoice-row').first();
+  const uuid = await firstRow.getAttribute('data-uuid');
+  await page.getByTestId('invoice-toggle').first().click();
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  await page.getByTestId('file-input').setInputFiles('fixtures/xml/01-pagada-total/factura.xml');
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row')).toHaveAttribute('data-uuid', uuid!);
+  await expect(page.getByTestId('invoice-detail')).toHaveCount(0);
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

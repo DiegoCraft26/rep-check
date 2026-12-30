@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 61 (2026-12-30, colapso de detalles al cargar nuevo lote y CI 52822912464)
+
+- **UI:** al iniciar el procesamiento de un lote nuevo se limpian los detalles
+  expandidos (`expandedInvoices.clear()`), y `openInvoiceDetail` (Alertas/Pagos→Facturas)
+  colapsa los demás detalles dejando solo el de la factura destino. E2E nuevo:
+  demo con detalle abierto → cargar de nuevo la misma factura → 1 fila y detalle
+  colapsado → **31/31** e2e; **233/233** unitarias.
+- **CI:** run `52822912464` del commit `9a8415e` → **success** en 1m20s, con
+  `check-docs` ya integrado en `verify.sh`.
+- **Docs:** README (31 e2e), CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION,
+  INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 60 (2026-12-30, verificador de consistencia documental)
 
 - **Nuevo `scripts/check-docs.py` (`npm run docs:check`), integrado en

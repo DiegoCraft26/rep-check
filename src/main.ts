@@ -560,6 +560,7 @@ function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
     );
     return;
   }
+  expandedInvoices.clear();
   const runId = ++runSeq;
   activeRun = runId;
   runStartedAt = performance.now();
@@ -883,6 +884,7 @@ function openInvoiceDetail(uuid: string) {
   invoiceSortKey = null;
   invoiceSortDir = 'asc';
   invoiceRenderLimit = MAX_RENDER_ROWS;
+  expandedInvoices.clear();
   expandedInvoices.add(uuid);
   renderInvoices(uuid);
 }
