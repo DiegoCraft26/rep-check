@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 89 (2026-12-30, clon limpio 239/39, smoke 35/35 y CI 52832792403)
+
+- **Clon limpio del repo público (commit `45dd9d3`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 239/239; cobertura → 98.83% / 94.12% / 100% / 99.50%;
+  `npm run stress` → 4/4; build OK (JS 314.72 kB / 68.64 kB gzip, CSS 15.14 kB,
+  worker 126.42 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda89.log`). Temporal eliminado.
+- **Smoke live:** `npm run smoke:live` → **35/35** (`live-suite-ronda89.log`).
+- **CI:** run `52832792403` del commit `45dd9d3` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **239/239** unitarias y **39/39** e2e.
+
 ## Ronda 88 (2026-12-30, atajos / y Escape para búsquedas)
 
 - **Atajos de teclado:** `/` (fuera de campos editables, con resultados cargados y sin
