@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 73 (2026-12-30, auditoría completa y CI 52826332069)
+
+- **Auditoría completa repetida:** `fixtures --check` → `FIXTURES OK`; `npm audit` →
+  0; `npm run stress` → 4/4 (8,000 facturas ~0.79 s); `npm run smoke:live` →
+  **35/35** comprobaciones OK contra GitHub Pages (`live-suite-ronda73.log`,
+  `full-audit-ronda73.log`).
+- **CI:** run `52826332069` del commit `030e59d` (docs:check 70) → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **236/236** unitarias y **33/33** e2e.
+
 ## Ronda 72 (2026-12-30, docs:check ampliado a 70 comprobaciones)
 
 - **`scripts/check-docs.py` ampliado:** además de README e INFORME, exige que
