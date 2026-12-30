@@ -54,6 +54,19 @@ consulta de estatus en el SAT ni constituye asesoría fiscal.
 - **No:** CFDI 3.3, Pagos 1.0, descarga del SAT, consulta de cancelados, nómina, backend,
   cuentas, cobro o envío de datos.
 
+## Capturas
+
+Datos de la demo sintética (30 casos ficticios, 65 XML). Capturas generadas con
+Playwright sobre el build de producción.
+
+| Vista clara | Vista oscura automática |
+|---|---|
+| ![Vista clara](docs/screenshots/light.jpg) | ![Vista oscura](docs/screenshots/dark.jpg) |
+
+| Alertas y resumen por regla | Móvil (390 × 844) |
+|---|---|
+| ![Alertas y reglas](docs/screenshots/alerts.jpg) | ![Vista móvil](docs/screenshots/mobile.jpg) |
+
 ## Privacidad
 
 Reglas en versión **1.1.0** (verificadas contra la documentación oficial del SAT; ver

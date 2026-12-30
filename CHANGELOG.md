@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 20 (2026-12-30, capturas y metadatos del repositorio)
+
+- **Capturas reales de la UI** en `docs/screenshots/`: `light.jpg` (vista clara),
+  `dark.jpg` (modo oscuro automático), `alerts.jpg` (alertas + resumen por regla) y
+  `mobile.jpg` (390×844), generadas con Playwright sobre el build de producción con
+  la demo sintética. Nueva sección **Capturas** en el README.
+- **Metadatos del repositorio GitHub:** homepage
+  `https://diegocraft26.github.io/rep-check/` y topics (`cfdi`, `sat`, `rep`,
+  `pagos-2-0`, `privacidad`, `typescript`, `vite`).
+- **Docs:** README, CHANGELOG, METRICS y STATUS.
+
 ## Ronda 19 (2026-12-30, filtros y orden en la pestaña Pagos)
 
 - **Módulo puro `src/engine/paymentView.ts`:** `flattenPagos`, `pagoMatchesFilters`,

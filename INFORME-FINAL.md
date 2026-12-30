@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 19) hasta la ventana de cierre (18:25 CST).
+(ronda 20) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -18,7 +18,7 @@ facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 19)
+## Métricas verificadas (ronda 20)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
