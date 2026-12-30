@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 48). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 49). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -125,7 +125,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   probado), errores aislados por archivo, DOM con `textContent`/`createElement`.
 - ZIP en memoria con límites anti zip-bomb (50 MB comprimido, 100 MB total
   descomprimido, 5 MB/archivo, 20k entradas); nunca escribe en disco.
-- Excel: `sanitizeCellText` antepone apóstrofo a `= + - @ tab CR` y trunca a 32,767.
+- Excel: `sanitizeCellText` antepone apóstrofo a `= + - @ tab CR LF` y trunca a 32,767.
 - `npm audit` = 0; dependencias runtime: `decimal.js`, `fast-xml-parser` 5.12.2,
   `fflate`; ExcelJS solo devDependency para lectura independiente en pruebas.
 - Detalle en [SECURITY.md](SECURITY.md) y [PRIVACY.md](PRIVACY.md).

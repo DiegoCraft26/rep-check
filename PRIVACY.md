@@ -69,7 +69,8 @@ cargar la página son únicamente los del propio sitio local, sin dominios exter
 - La interfaz inserta texto con `textContent`/DOM APIs (sin `innerHTML` con datos del
   usuario), evitando ejecución de scripts provenientes de nombres de archivo o XML.
 - La exportación neutraliza celdas de texto que comienzan con `=`, `+`, `-`, `@`,
-  tabulador o retorno de carro (inyección de fórmulas) anteponiendo un apóstrofo.
+  tabulador, retorno de carro o salto de línea (inyección de fórmulas) anteponiendo
+  un apóstrofo.
 - Los XML se limitan a 5,000,000 de caracteres por archivo; los archivos que no son
   `.xml` se ignoran.
 - El repositorio y los fixtures contienen exclusivamente datos sintéticos; no hay XML

@@ -79,7 +79,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 ### 4. Inyección de fórmulas en Excel
 
 - `sanitizeCellText` (`src/engine/exportExcel.ts`) antepone un apóstrofo a cualquier
-  celda de texto que comience con `=`, `+`, `-`, `@`, tabulador o retorno de carro, y
+  celda de texto que comience con `=`, `+`, `-`, `@`, tabulador, CR o LF, y
   trunca a 32,767 caracteres después de sanear.
 - Se aplica a nombres de archivo, RFC, nombres, folios, mensajes y demás texto
   proveniente del lote. Las celdas numéricas se escriben como números controlados.

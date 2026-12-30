@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 49 (2026-12-30, sanitización CR/LF y teclado Space)
+
+- **Neutralización de fórmulas ampliada:** `sanitizeCellText` antepone apóstrofo
+  también a textos que inician con CR/LF (`\r`, `\n`) además de `=`, `+`, `-`, `@` y
+  tabulador; pruebas de Excel actualizadas (CR, LF, CRLF y espacios iniciales).
+- **Teclado:** e2e de accesibilidad verifica que **Space** en la dropzone abre el
+  selector múltiple de archivos, igual que Enter.
+- **Docs:** README, PRIVACY, SECURITY, INFORME, METRICS y STATUS.
+  **224/224** unitarias y **26/26** e2e.
+
 ## Ronda 48 (2026-12-30, enlaces de documentación y fallback de portapapeles)
 
 - **Auditoría de enlaces:** los 12 archivos Markdown tienen 25 enlaces locales y

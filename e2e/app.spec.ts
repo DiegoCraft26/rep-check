@@ -930,6 +930,13 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
     page.keyboard.press('Enter'),
   ]);
   expect(chooser.isMultiple()).toBe(true);
+  // Teclado: Space también abre el selector de archivos
+  await page.getByTestId('dropzone').focus();
+  const [chooserSpace] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.keyboard.press('Space'),
+  ]);
+  expect(chooserSpace.isMultiple()).toBe(true);
 
   // Teclado en pestañas: flecha derecha cambia de panel (tras cargar demo)
   await page.getByTestId('demo-btn').click();

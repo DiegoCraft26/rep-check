@@ -256,8 +256,8 @@ draft-07, schema `rep-check/conciliacion/v1`). Se valida con Ajv en las pruebas
 unitarias y en la e2e de exportación JSON.
 
 Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=`, `+`,
-`-`, `@`, tabulador o CR se neutralizan anteponiendo un apóstrofo para evitar inyección
-de fórmulas. El XLSX se genera con un escritor OOXML propio sobre `fflate` (celdas
+`-`, `@`, tabulador, CR o LF se neutralizan anteponiendo un apóstrofo para evitar
+inyección de fórmulas. El XLSX se genera con un escritor OOXML propio sobre `fflate` (celdas
 `inlineStr`, estilos, anchos, paneles congelados y autofiltro), por lo que el bundle
 principal queda en ~313 kB (~68 kB gzip). ExcelJS se usa solo como lector independiente
 en las pruebas.

@@ -16,7 +16,7 @@ export const SHEET_NAMES = ['Resumen y Facturas', 'Pagos', 'Alertas'] as const;
 export function sanitizeCellText(value: unknown): string {
   if (value === undefined || value === null) return '';
   let s = String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (/^[=+\-@\t\r\n]/.test(s)) s = `'${s}`;
   if (s.length > 32767) s = s.slice(0, 32767);
   return s;
 }

@@ -207,6 +207,10 @@ describe('exportación Excel de 3 hojas', () => {
     expect(sanitizeCellText('-2+3')).toBe("'-2+3");
     expect(sanitizeCellText('@cmd')).toBe("'@cmd");
     expect(sanitizeCellText('\t=1')).toBe("'\t=1");
+    expect(sanitizeCellText('\r=1')).toBe("'\r=1");
+    expect(sanitizeCellText('\n=1')).toBe("'\n=1");
+    expect(sanitizeCellText('\r\n+SUM(A1)')).toBe("'\r\n+SUM(A1)");
+    expect(sanitizeCellText('  =1')).toBe('  =1');
     expect(sanitizeCellText('texto normal')).toBe('texto normal');
     expect(sanitizeCellText(null)).toBe('');
   });
