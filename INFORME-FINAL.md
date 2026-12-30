@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 96). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 97). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -43,7 +43,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
 | Bundle JS principal | ligero | ~315 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~127 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
-| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 96, commit `15542f1`) |
+| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 97, commit `0f978c9`) |
 
 ## Requisitos del objetivo vs. cumplimiento
 
@@ -96,11 +96,11 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `52827251346` (`4fe38be`), `52828015363` (`317f171`), `52829202700` (`51a2540`) y `52830231487` (`0bbd3f2`), `52832024978` (`bc536c9`) y `52832792403` (`45dd9d3`) y `52835624073` (`e8b8141`) → **success**; jobs con fixtures `--check`,
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
-- **Clon limpio (ronda 96, commit `15542f1`):** `generate.py --check` → `FIXTURES OK`;
+- **Clon limpio (ronda 97, commit `0f978c9`):** `generate.py --check` → `FIXTURES OK`;
   `npm ci`; `npm audit` → 0; `npm test` → 240/240; cobertura 98.84% / 94.29% / 100% /
   99.51%; `npm run stress` → 4/4; `npm run build` OK (JS 315.23 kB, CSS 15.14 kB,
   worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
-  `VERIFY OK` (`clean-clone-verify-ronda96.log`).
+  `VERIFY OK` (`clean-clone-verify-ronda97.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
@@ -118,7 +118,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300
   mutaciones de REP → 4/4 en ~1.8 s (`stress-ronda58.log`).
 - **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57/73):** **39/39** comprobaciones
-  OK sobre GitHub Pages (`live-suite-ronda96.log`): demo, filtros, pestañas, detalle,
+  OK sobre GitHub Pages (`live-suite-ronda97.log`): demo, filtros, pestañas, detalle,
   enlaces, portapapeles, Excel/JSON/ZIP, privacidad, CSP, `privacidad.html`, móvil
   390×844, text-spacing 320 px con reglas abiertas y lote mixto con no-XML.
 - **Smoke tests en vivo** sobre GitHub Pages: demo 30 facturas/65 XML, CSP,
