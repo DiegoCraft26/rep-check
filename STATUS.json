@@ -11,15 +11,16 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T11:48:00-06:00",
-  "notes": "Ronda 11: auditoría axe-core WCAG 2 A/AA (inicio, demo, detalle, pagos, alertas) con 0 violaciones; corregidos contraste botón demo, nombre accesible dropzone, regiones desplazables enfocables y nombres de chips; 132/132 unitarias y 10/10 e2e; npm audit 0; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T11:47:00-06:00",
+  "notes": "Ronda 12: docs/TRAZABILIDAD.md (matriz requisito→implementación→prueba/evidencia), script npm run verify, cobertura V8 final 91.36% stmts / 97.07% lines / 97.91% funcs; 132/132 unitarias, 10/10 e2e, npm audit 0, verify OK. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
-  "coverage_statements_pct": 91.13,
-  "coverage_lines_pct": 96.97,
-  "coverage_functions_pct": 97.89,
+  "coverage_statements_pct": 91.36,
+  "coverage_lines_pct": 97.07,
+  "coverage_functions_pct": 97.91,
   "bundle_main_kb": 294.48,
   "bundle_main_gzip_kb": 63.51,
-  "rules_version": "1.1.0"
+  "rules_version": "1.1.0",
+  "coverage_branches_pct": 77.47
 }

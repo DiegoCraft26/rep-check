@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 12 (2026-12-30, trazabilidad, script verify y cobertura final)
+
+- **`docs/TRAZABILIDAD.md`:** matriz requisito → implementación → prueba/evidencia
+  (22 requisitos del MVP, 8 hitos, 12 reglas con códigos/fixtures/pruebas, calidad de
+  segunda pasada, comandos y evidencia de la run).
+- **Script `npm run verify`:** alias de `bash scripts/verify.sh`.
+- **Cobertura final V8 del motor:** 91.36% sentencias, 77.47% ramas, 97.91% funciones,
+  97.07% líneas (`agente/evidencia/coverage-ronda12.log`).
+- **Docs:** README, INFORME, STATUS, METRICS actualizados; `npm audit` = 0.
+
 ## Ronda 11 (2026-12-30, auditoría automatizada de accesibilidad axe-core)
 
 - **Nueva prueba e2e con `@axe-core/playwright`** (WCAG 2 A/AA: wcag2a, wcag2aa,

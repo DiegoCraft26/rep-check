@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 11) hasta la ventana de cierre (18:25 CST).
+(ronda 12) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -18,7 +18,7 @@ facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 11)
+## Métricas verificadas (ronda 12)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
@@ -33,7 +33,7 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | URL publicada y verificada |
 | `npm audit` | 0 vulnerabilidades | 0 (dependencias actualizadas + overrides) |
-| Cobertura motor (`src/engine`) | — | 91.13% sentencias / 96.97% líneas (V8) |
+| Cobertura motor (`src/engine`) | — | 91.36% sentencias / 97.07% líneas / 97.91% funciones (V8) |
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos y alertas |
 | Bundle JS principal | ligero | ~294 kB (~64 kB gzip; antes ~1.21 MB por ExcelJS) |
 
@@ -51,7 +51,7 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
   (`ImpPagado / EquivalenciaDR`) y R09 (`EquivalenciaDR=1` con misma moneda), reglas
   v1.1.0.
 - `npm audit`: 0 vulnerabilidades (evidencia `agente/evidencia/npm-audit-ronda7.log`).
-- `npm run test:coverage`: 91.13% sentencias / 96.97% líneas / 97.89% funciones en `src/engine/`.
+- `npm run test:coverage`: 91.36% sentencias / 97.07% líneas / 97.91% funciones en `src/engine/`.
 - `bash scripts/verify.sh`: salida `VERIFY OK` (se anexa en la sección de verificación).
 - `deploy-url.txt` / `STATUS.json`: URL de GitHub Pages.
 - `metrics.jsonl` y `METRICS.md`: bitácora de métricas por ronda.
@@ -71,8 +71,8 @@ Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
    pestañas Facturas/Pagos/Alertas, filtros, resumen y estado; 5,000 XML en <10 s.
 6. **Excel:** 3 hojas con totales idénticos al resumen y neutralización de fórmulas.
 7. **Publicación:** GitHub Pages con demo de datos ficticios y e2e de cero red.
-8. **Cierre:** README, PRIVACY, SECURITY, KNOWN_ISSUES, RULES, docs/ARQUITECTURA,
-   METRICS, INFORME-FINAL.
+8. **Cierre:** README, PRIVACY, SECURITY, KNOWN_ISSUES, RULES, CHANGELOG,
+   docs/ARQUITECTURA, docs/TRAZABILIDAD, METRICS, INFORME-FINAL.
 
 ## Pendientes / segunda pasada
 

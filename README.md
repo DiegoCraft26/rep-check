@@ -71,7 +71,7 @@ npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
 npm run test:coverage  # cobertura V8 del motor (src/engine/, ~91% sentencias)
 npm run audit          # npm audit (0 vulnerabilidades)
-bash scripts/verify.sh # verificación completa (tests, build, e2e, STATUS, deploy HTTP 200)
+npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
 npm run deploy         # publica dist/ en la rama gh-pages (GitHub Pages)
 ```
@@ -109,7 +109,9 @@ RULES.md            Las 12 reglas SAT con fundamento, códigos y comportamiento
 PRIVACY.md          Política de privacidad y método de verificación
 SECURITY.md         Modelo de amenazas, controles de seguridad y cadena de suministro
 KNOWN_ISSUES.md     Limitaciones y fallas conocidas
+CHANGELOG.md        Bitácora de rondas de mejora
 docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
+docs/TRAZABILIDAD.md Matriz requisito→implementación→prueba/evidencia
 METRICS.md          Bitácora de métricas por ronda
 metrics.jsonl       Métricas en JSON por línea
 STATUS.json         Estado actual del proyecto y URL desplegada
@@ -175,7 +177,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es ~90% de sentencias y ~96% de líneas. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **91.36% de sentencias y 97.07% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

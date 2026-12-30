@@ -168,7 +168,7 @@ lector independiente en las pruebas.
   worker se ejerce vía e2e).
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,
   pagos y alertas; regiones desplazables enfocables, contraste >= 4.5:1, foco visible y
-  nombres accesibles.
+  nombres accesibles. Matriz de requisitos en `docs/TRAZABILIDAD.md`.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.
 - **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test` y `npm run build`.
