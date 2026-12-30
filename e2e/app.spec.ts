@@ -861,7 +861,6 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
-  await expect(page.getByTestId('dropzone')).toHaveAttribute('aria-labelledby', 'drop-title');
   await expect(page.getByTestId('dropzone')).toHaveAttribute(
     'aria-describedby',
     'drop-help drop-privacy',

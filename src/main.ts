@@ -67,7 +67,7 @@ app.innerHTML = `
   <div class="wrap">
     <main id="main-content" tabindex="-1">
       <section class="card" aria-labelledby="drop-title">
-        <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone" aria-labelledby="drop-title" aria-describedby="drop-help drop-privacy">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone" aria-describedby="drop-help drop-privacy">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
           <p id="drop-help">Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes arrastrar un archivo ZIP con XML o seleccionarlos manualmente.</p>
           <span class="sr-only">Presiona Enter o Espacio para seleccionar archivos.</span>

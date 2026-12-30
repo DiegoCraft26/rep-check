@@ -4,9 +4,9 @@
 
 - **Ayudas contextuales accesibles:** los badges de estado (`PAGADA`, `PARCIAL`,
   `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`) y de severidad de alertas incluyen
-  `title` explicativo; la zona de carga usa `aria-labelledby="drop-title"` y
-  `aria-describedby="drop-help drop-privacy"` con ids en las ayudas y aviso de
-  privacidad.
+  `title` explicativo; la zona de carga usa `aria-describedby="drop-help drop-privacy"`
+  con ids en las ayudas y aviso de privacidad (se conserva el nombre accesible desde
+  su contenido para no romper `label-content-name-mismatch` de axe).
 - **README:** nueva sección **Preguntas frecuentes** (privacidad, estados, cálculo de
   saldos, `REVISAR`, cancelaciones, comprobantes soportados, ZIP, exportaciones,
   funcionamiento sin conexión y alcance).
