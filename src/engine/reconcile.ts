@@ -60,6 +60,27 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
   const pushAlert = (alert: Alert) => alerts.push(alert);
 
   for (const f of sorted) {
+    if (f.error) {
+      filesProcessed += 1;
+      const code = f.error.code.startsWith(`${f.error.ruleId}:`)
+        ? f.error.code
+        : `${f.error.ruleId}:${f.error.code}`;
+      const fileError: FileError = {
+        file: f.name,
+        ruleId: f.error.ruleId,
+        code,
+        message: f.error.message,
+      };
+      fileErrors.push(fileError);
+      pushAlert({
+        ruleId: f.error.ruleId,
+        code,
+        severity: f.error.severity ?? 'error',
+        file: f.name,
+        message: f.error.message,
+      });
+      continue;
+    }
     if (!isXmlFileName(f.name)) {
       filesIgnored += 1;
       continue;

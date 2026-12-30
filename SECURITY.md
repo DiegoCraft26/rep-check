@@ -53,7 +53,15 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 - **XXE / entidades externas:** el parser no resuelve DTD ni entidades externas; la
   prueba `DOCTYPE con entidad externa no expande archivos locales` verifica que el
   contenido de `file:///etc/passwd` no aparece en el resultado.
-- Los archivos que no terminan en `.xml` se ignoran y solo se cuentan como ignorados.
+- Los archivos que no terminan en `.xml` (salvo `.zip`) se ignoran y solo se cuentan
+  como ignorados.
+- **ZIP no confiable (`src/engine/zip.ts`):** se expande en memoria con `fflate` y solo
+  se extraen entradas `.xml`; límites anti zip-bomb: 50,000,000 bytes comprimidos,
+  100,000,000 bytes descomprimidos totales, 5,000,000 bytes por archivo y 20,000
+  entradas. Las entradas omitidas emiten `R01:ZIP_LIMITE` (aviso); ZIP corrupto
+  `R01:ZIP_INVALIDO`, ZIP sin XML `R01:ZIP_SIN_XML`, ZIP grande `R01:ZIP_GRANDE`. No
+  se escriben archivos al sistema: los nombres internos solo se muestran como texto
+  con `textContent`; no hay recursión de ZIP dentro de ZIP ni soporte de cifrado.
 - Los importes se validan con una expresión estricta (`^-?\d+(\.\d+)?$`) y se operan
   con `decimal.js` (precisión 28, `ROUND_HALF_UP`), sin `parseFloat` para dinero.
 - `fast-xml-parser` se actualizó a `5.12.2` para cubrir avisos de DoS (ReDoS/tiempo
@@ -126,7 +134,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 160 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX y propiedades
+npm test                   # 167 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, ZIP, fuzz y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```

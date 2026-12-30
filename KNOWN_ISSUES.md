@@ -98,3 +98,13 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 25. **Verificación de URL publicada:** `scripts/verify.sh` descarga la URL y exige HTTP
     200; GitHub Pages puede tardar algunos segundos/minutos en propagar un despliegue
     nuevo (se reintenta durante el despliegue).
+
+## Entrada ZIP
+
+26. **Archivos `.zip`:** solo se procesan entradas con extensión `.xml` (sin distinguir
+    mayúsculas); los demás archivos del ZIP se ignoran. No hay ZIP recursivo ni ZIP
+    cifrados (se reportan como `R01:ZIP_INVALIDO`). Límites: 50 MB comprimidos, 100 MB
+    descomprimidos totales, 5 MB por archivo y 20,000 entradas; lo que exceda el límite
+    se omite con aviso `R01:ZIP_LIMITE`. Solo se soportan métodos de compresión
+    estándar de `fflate` (almacenar/deflate). Los nombres internos (incluidos `../`)
+    se conservan solo como etiqueta de texto en memoria; nunca se escriben en disco.

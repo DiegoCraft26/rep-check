@@ -8,6 +8,8 @@ o generar el Excel **no se realiza ninguna petición de red**.
 
 - Los archivos XML que tú arrastras o seleccionas (facturas CFDI 4.0 y complementos de
   pago Pagos 2.0), leídos localmente mediante la API `File`/`Blob` del navegador.
+- Los archivos `.zip` se expanden **en memoria** dentro del Web Worker con `fflate`;
+  solo se leen sus entradas `.xml`, nunca se escriben en disco ni se envían a red.
 - El contenido se procesa en memoria en un **Web Worker** local (`src/worker/rep.worker.ts`)
   usando el motor determinista (`src/engine/`). No interviene IA ni servicio externo.
 - Los resultados (tablas, resumen y alertas) viven solo en la memoria de la pestaña.

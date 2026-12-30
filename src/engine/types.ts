@@ -161,6 +161,13 @@ export interface ReconcileResult {
 export interface InputFile {
   name: string;
   text: string;
+  /** Error conocido antes del parseo (p. ej. ZIP inválido o demasiado grande). */
+  error?: {
+    ruleId: RuleId;
+    code: string;
+    message: string;
+    severity?: Severity;
+  };
 }
 
 export interface RuleInfo {

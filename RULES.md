@@ -54,7 +54,12 @@ Federación (CFF):
   `TimbreFiscalDigital` con `UUID` con formato válido.
 - **Códigos:** `R01:XML_INVALIDO`, `R01:VERSION_NO_SOPORTADA`,
   `R01:TIPO_NO_SOPORTADO`, `R01:SIN_TIMBRE`, `R01:UUID_INVALIDO`,
-  `R01:CAMPOS_FALTANTES`, `R01:ARCHIVO_GRANDE`, `R01:UUID_DUPLICADO` (aviso).
+  `R01:CAMPOS_FALTANTES`, `R01:ARCHIVO_GRANDE`, `R01:UUID_DUPLICADO` (aviso),
+  `R01:ZIP_INVALIDO`, `R01:ZIP_GRANDE`, `R01:ZIP_SIN_XML` (aviso),
+  `R01:ZIP_LIMITE` (aviso).
+- **ZIP:** los archivos `.zip` se expanden en memoria; solo se procesan sus entradas
+  `.xml` y los errores/avisos del contenedor se reportan con los códigos `R01:ZIP_*`
+  sin abortar el resto del lote (ver `SECURITY.md` y `KNOWN_ISSUES.md` para límites).
 - **Comportamiento:** un archivo inválido se reporta en la pestaña Alertas y en la
   hoja Excel de Alertas, y **no aborta** el resto del lote. Los XML mayores a
   5,000,000 de caracteres se rechazan. Un UUID duplicado conserva el primer archivo
@@ -239,7 +244,7 @@ Federación (CFF):
 
 | Regla | Códigos |
 |---|---|
-| R01 | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO` |
+| R01 | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO`, `ZIP_INVALIDO`, `ZIP_GRANDE`, `ZIP_SIN_XML`, `ZIP_LIMITE` |
 | R02 | `SIN_REP`, `DOCTO_A_NO_PPD` |
 | R03 | `SIN_COMPLEMENTO_PAGOS`, `VERSION_PAGOS`, `REP_INCOMPLETO` |
 | R04 | `RFC_MISMATCH` |

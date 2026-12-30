@@ -10,8 +10,8 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 |---|---|---|---|
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
-| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **160/160** pruebas (12 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **12/12** pruebas |
+| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **167/167** pruebas (12 archivos) |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **13/13** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser.test.ts` (16); `tests/edge-cases.test.ts` (22); `tests/fixtures.test.ts` (30 casos) |
@@ -20,7 +20,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 10 | Un REP pagando varias facturas | `parser.ts` (`DoctoRelacionado[]`), `reconcile.ts` | Fixtures 07, 20; `tests/engine.test.ts`; `tests/details.test.ts` |
 | 11 | 12 reglas SAT documentadas | `RULES.md`, `src/engine/rules.ts` (`RULES_VERSION = 1.1.0`), alertas en `reconcile.ts`/`parser.ts` | `tests/engine.test.ts` (RULES.md contiene R01–R12, fuentes y URLs); `tests/fixtures.test.ts`; `tests/alertSummary.test.ts` |
 | 12 | 30 fixtures sintéticos con resultado esperado | `fixtures/generate.py` → `fixtures/xml/<30 casos>` (65 XML) + `fixtures/manifest.json` | `tests/fixtures.test.ts` (30 casos + `generate.py --check`); `python3 fixtures/generate.py --check` → `FIXTURES OK` |
-| 13 | ≥ 40 pruebas unitarias | `tests/` | **160/160** en verde (12 archivos) |
+| 13 | ≥ 40 pruebas unitarias | `tests/` | **167/167** en verde (12 archivos) |
 | 14 | UI arrastrar carpeta/archivos XML | `src/main.ts` (dropzone, drop, inputs archivo/carpeta `webkitdirectory`, demo local) | `e2e/app.spec.ts` (carpeta 65 XML, entradas inválidas, rendimiento con drop de 5,000) |
 | 15 | Tabla con filtros | `src/main.ts` (búsqueda, estado, moneda, alertas en Facturas; búsqueda en Pagos; regla/severidad/texto en Alertas) | `e2e/app.spec.ts` (demo, filtros, resumen por regla) |
 | 16 | Rendimiento 5,000 XML < 10 s | Worker + parser + motor; render acotado a 300 filas | `tests/performance.test.ts` (motor ~0.7 s); e2e rendimiento UI ~0.8 s |
@@ -29,6 +29,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 19 | Procesamiento local / cero peticiones de red | `src/` sin red; CSP de producción `connect-src 'none'`; sin cookies/storage | `e2e/app.spec.ts` (privacidad: 0 `request`, CSP, `fetch` bloqueado); `PRIVACY.md` |
 | 20 | `PRIVACY.md`, `README.md`, `KNOWN_ISSUES.md`, `INFORME-FINAL.md` | Archivos en la raíz | `scripts/verify.sh` valida existencia; revisión de contenido |
 | 21 | No usar XML reales | `fixtures/generate.py` (RFC/nombres/UUID/sellos ficticios); demo empaquetada | `tests/fixtures.test.ts`; revisión de `fixtures/` |
+| 23 | Entrada ZIP con XML (extra) | `src/engine/zip.ts`, worker; límites anti zip-bomb y errores R01:ZIP_* | `tests/zip.test.ts` (7); e2e `archivo ZIP`; `SECURITY.md` |
 | 22 | Deploy GitHub Pages + URL HTTP 200 + demo ficticia | Repo `DiegoCraft26/rep-check`, rama `gh-pages` (`scripts/deploy.sh`), `deploy-url.txt`, `STATUS.json` | `scripts/verify.sh` paso 5 (`curl` HTTP 200 + texto esperado); smoke live con demo de 30 facturas |
 
 ## 2. Los 8 hitos del plan
@@ -38,7 +39,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1. Reglas y datos (12 reglas + 30 fixtures + generador) | Cumplido | `RULES.md` v1.1.0; `fixtures/generate.py`; `fixtures/manifest.json`; `tests/fixtures.test.ts` |
 | 2. Lector (CFDI 4.0 y Pagos 2.0; XML roto no truena) | Cumplido | `src/engine/parser.ts`; `tests/parser.test.ts`; `tests/edge-cases.test.ts` |
 | 3. Cruce por UUID (parcialidades, REP multi-factura) | Cumplido | `src/engine/reconcile.ts`; fixtures 02, 03, 07, 08, 11, 20, 21, 27; `tests/engine.test.ts` |
-| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **160** pruebas unitarias; cobertura motor 98.10% sentencias / 99.21% líneas |
+| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **167** pruebas unitarias; cobertura motor 98.10% sentencias / 99.21% líneas |
 | 5. Interfaz drag & drop, filtros, 5,000 XML <10 s | Cumplido | `src/main.ts`; `tests/performance.test.ts`; e2e rendimiento UI (~0.8 s) y viewport móvil 390×844 sin desbordamiento |
 | 6. Excel 3 hojas con totales consistentes | Cumplido | `src/engine/exportExcel.ts`, `src/engine/xlsxWriter.ts`; `tests/excel.test.ts`; e2e demo/Excel |
 | 7. Publicar URL HTTP 200 + demo + e2e cero red | Cumplido | https://diegocraft26.github.io/rep-check/; `scripts/verify.sh`; e2e privacidad/CSP; `deploy-url.txt` |
@@ -82,10 +83,10 @@ reglas tienen al menos un caso en los fixtures.
 
 ```bash
 python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest)
-npm test                               # 160/160 unitarias (Vitest)
-npm run test:coverage                  # cobertura V8 motor: 98.26% stmts / 99.22% lines
+npm test                               # 167/167 unitarias (Vitest)
+npm run test:coverage                  # cobertura V8 motor: 98.23% stmts / 99.12% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 12/12 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 13/13 e2e (Playwright, incl. axe-core y privacidad)
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```

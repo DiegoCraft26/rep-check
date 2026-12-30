@@ -1,5 +1,22 @@
 # Changelog — rep-check
 
+## Ronda 18 (2026-12-30, soporte de archivos ZIP)
+
+- **Entrada ZIP en el navegador:** el worker expande `.zip` en memoria con `fflate`,
+  añade solo sus entradas `.xml` (incluidas mayúsculas `.XML`, subcarpetas y rutas
+  anidadas) y las concilia junto al resto del lote; no escribe en disco ni usa red.
+  La zona de carga acepta `.zip` además de XML y del selector de carpeta.
+- **Límites anti zip-bomb (`src/engine/zip.ts`):** 50 MB comprimidos, 100 MB
+  descomprimidos totales, 5 MB por archivo, 20,000 entradas; entradas omitidas generan
+  aviso `R01:ZIP_LIMITE`. ZIP corrupto → `R01:ZIP_INVALIDO`; ZIP sin XML →
+  `R01:ZIP_SIN_XML`; ZIP demasiado grande → `R01:ZIP_GRANDE`. El motor acepta
+  `InputFile.error` para reportar errores previos al parseo sin abortar el lote.
+- **Pruebas:** `tests/zip.test.ts` (7 pruebas) y e2e `archivo ZIP` (ZIP válido
+  concilia y ZIP corrupto se reporta en Alertas) → **167/167** unitarias y **13/13**
+  e2e; cobertura motor **98.23% stmts / 89.90% ramas / 98.98% funcs / 99.12% líneas**.
+- **Docs:** RULES, README, PRIVACY, SECURITY, KNOWN_ISSUES, ARQUITECTURA,
+  TRAZABILIDAD, INFORME, METRICS y STATUS.
+
 ## Ronda 17 (2026-12-30, fuzz determinista y validación de hojas XLSX)
 
 - **Fuzz determinista** (`tests/fuzz.test.ts`, PRNG mulberry32 con semillas fijas):

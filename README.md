@@ -15,8 +15,11 @@
 ## Uso
 
 1. Abre **https://diegocraft26.github.io/rep-check/** (o `npm run dev` en local).
-2. Arrastra una **carpeta** o **archivos XML** CFDI 4.0 (facturas Ingreso/Egreso) y
-   Complementos de Pago (Pagos 2.0), o presiona **“Cargar demo (30 casos ficticios)”**.
+2. Arrastra una **carpeta**, **archivos XML** o un **archivo ZIP con XML** CFDI 4.0
+   (facturas Ingreso/Egreso) y Complementos de Pago (Pagos 2.0), o presiona
+   **“Cargar demo (30 casos ficticios)”**. El ZIP se expande localmente en memoria y
+   solo se procesan sus entradas `.xml` (límites anti zip-bomb documentados en
+   `SECURITY.md`).
 3. Revisa el resumen y las tres pestañas:
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
@@ -85,6 +88,7 @@ src/engine/
   types.ts          Tipos del dominio y del resultado de conciliación
   rules.ts          Metadatos de las 12 reglas (R01–R12)
   parser.ts         Parser CFDI 4.0 y Pagos 2.0 con fast-xml-parser; nunca lanza por XML roto
+  zip.ts            Expansión segura de .zip en memoria (solo XML, límites anti zip-bomb)
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
@@ -101,7 +105,7 @@ fixtures/
   manifest.json     Resultado esperado por caso
   xml/<caso>/*.xml  65 XML sintéticos
 tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
-                    ordenamiento, detalles, propiedades aleatorias y rendimiento
+                    ordenamiento, detalles, propiedades aleatorias, ZIP, fuzz y rendimiento
 e2e/                Pruebas Playwright: demo, filtros, Excel, privacidad/CSP,
                     rendimiento y accesibilidad WCAG 2 A/AA con axe-core
 scripts/verify.sh   Verificador independiente del proyecto

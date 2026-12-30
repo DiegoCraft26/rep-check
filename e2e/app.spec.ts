@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import AxeBuilder from '@axe-core/playwright';
+import { strToU8, zipSync } from 'fflate';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -336,6 +337,38 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await expect(page.getByTestId('panel-alerts')).toBeVisible();
   await expect(printHeadings.first()).toBeHidden();
   await expect(page.locator('header.top')).toBeVisible();
+});
+
+test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
+  await page.goto('/');
+  const zip = zipSync({
+    'facturas/factura.xml': strToU8(fs.readFileSync(fixtureFile('01-pagada-total', 'factura.xml'), 'utf8')),
+    'reps/rep.xml': strToU8(fs.readFileSync(fixtureFile('01-pagada-total', 'rep.xml'), 'utf8')),
+    'leeme.txt': strToU8('archivo no XML dentro del ZIP'),
+  });
+  await page.setInputFiles('[data-testid="file-input"]', {
+    name: 'lote-zip.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(zip),
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('2 XML procesados');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row').first()).toHaveAttribute('data-status', 'PAGADA');
+
+  // ZIP corrupto: se reporta en Alertas sin tronar
+  await page.getByTestId('reset-btn').click();
+  await page.setInputFiles('[data-testid="file-input"]', {
+    name: 'roto.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('esto no es un zip'),
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo: 0 factura(s)', {
+    timeout: 30_000,
+  });
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row').first()).toContainText('R01:ZIP_INVALIDO');
 });
 
 test('detalle por factura: muestra parcialidades y alertas, conserva foco y se limpia al reiniciar', async ({

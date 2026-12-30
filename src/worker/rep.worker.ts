@@ -1,6 +1,7 @@
 import { isXmlFileName } from '../engine/parser';
 import { processXmlFiles } from '../engine/reconcile';
 import type { InputFile } from '../engine/types';
+import { expandZip } from '../engine/zip';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 const ctx = self as unknown as {
@@ -24,7 +25,7 @@ ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
     let lastReported = 0;
     for (const entry of entries) {
       processed += 1;
-      // Los archivos que no son .xml se omiten sin leer su contenido.
+      const lowerName = entry.name.toLowerCase();
       if (isXmlFileName(entry.name)) {
         let text = '';
         try {
@@ -33,7 +34,25 @@ ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
           text = '';
         }
         inputs.push({ name: entry.name, text });
+      } else if (lowerName.endsWith('.zip')) {
+        // Expande el ZIP en memoria (con límites anti zip-bomb) y añade solo sus XML.
+        try {
+          const bytes = new Uint8Array(await entry.file.arrayBuffer());
+          inputs.push(...expandZip(entry.name, bytes));
+        } catch (err: any) {
+          inputs.push({
+            name: entry.name,
+            text: '',
+            error: {
+              ruleId: 'R01',
+              code: 'R01:ZIP_INVALIDO',
+              message: `No se pudo leer el ZIP ${entry.name}: ${err?.message ?? 'error'}.`,
+              severity: 'error',
+            },
+          });
+        }
       } else {
+        // Los archivos que no son .xml ni .zip se omiten sin leer su contenido.
         inputs.push({ name: entry.name, text: '' });
       }
       if (processed - lastReported >= 250 || processed === total) {

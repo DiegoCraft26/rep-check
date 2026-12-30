@@ -53,8 +53,10 @@ fixtures/generate.py ──► fixtures/xml/<30 casos> + manifest.json
 1. **Entrada:** el usuario arrastra una carpeta/archivos, selecciona archivos o carpeta
    (`webkitdirectory`), o pulsa “Cargar demo” (65 XML sintéticos empaquetados con
    `import.meta.glob`, sin red). Se crea una lista `{name, File}`.
-2. **Worker:** el Web Worker lee cada archivo con `File.text()` (solo si termina en
-   `.xml`), reporta progreso cada 250 archivos y llama a `processXmlFiles`.
+2. **Worker:** el Web Worker lee cada archivo con `File.text()` (si termina en
+   `.xml`), expande los `.zip` en memoria con `expandZip` (`src/engine/zip.ts`, solo
+   entradas XML y límites anti zip-bomb), reporta progreso cada 250 archivos y llama
+   a `processXmlFiles`.
 3. **Parseo (`parser.ts`):** valida XML, exige `Version=4.0`, `TimbreFiscalDigital`
    con UUID, campos obligatorios y estructura Pagos 2.0. Devuelve `invoice` (I/E),
    `payment` (P) o `error` con código de regla.
@@ -113,6 +115,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `types.ts` | Contratos de dominio (factura, pago, alerta, resultado) | (tipos) |
 | `rules.ts` | Metadatos de las 12 reglas y versión | `engine.test.ts` |
 | `parser.ts` | Parseo y validación CFDI/REP | `parser.test.ts`, `edge-cases.test.ts` |
+| `zip.ts` | Expansión segura de `.zip` en memoria (solo XML, límites, errores R01:ZIP_*) | `zip.test.ts` |
 | `reconcile.ts` | Cruce, reglas, estados y resumen | `fixtures.test.ts`, `engine.test.ts`, `properties.test.ts`, `performance.test.ts` |
 | `details.ts` | Detalle puro por factura (pagos, alertas, NC) | `details.test.ts` |
 | `sort.ts` | Ordenamiento estable con Decimal | `sort.test.ts` |
@@ -162,8 +165,8 @@ lector independiente en las pruebas.
   alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
 - **E2E (Playwright, 11):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
-  `webkitdirectory`, accesibilidad desktop/móvil y modo oscuro (axe-core WCAG 2 A/AA) y
-  rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
+  `webkitdirectory`, archivo ZIP, accesibilidad desktop/móvil y modo oscuro (axe-core
+  WCAG 2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
 - **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,

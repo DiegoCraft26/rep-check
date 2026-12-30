@@ -58,7 +58,7 @@ app.innerHTML = `
       <section class="card" aria-labelledby="drop-title">
         <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
-          <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes seleccionarlos manualmente.</p>
+          <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes arrastrar un archivo ZIP con XML o seleccionarlos manualmente.</p>
           <span class="sr-only">Presiona Enter o Espacio para seleccionar archivos.</span>
         </div>
         <div class="actions" role="group" aria-label="Acciones de carga de archivos">
@@ -66,7 +66,7 @@ app.innerHTML = `
           <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
           <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
         </div>
-        <input id="file-input" type="file" accept=".xml,text/xml,application/xml" multiple hidden data-testid="file-input" />
+        <input id="file-input" type="file" accept=".xml,.zip,text/xml,application/xml,application/zip" multiple hidden data-testid="file-input" />
         <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
         <p class="privacy-note"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
 
@@ -427,12 +427,12 @@ async function entriesFromDrop(dt: DataTransfer): Promise<WorkerFileEntry[]> {
 }
 
 function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
-  const xmlEntries = entries.filter((e) => e.name.toLowerCase().endsWith('.xml'));
+  const processable = entries.filter((e) => /\.(xml|zip)$/i.test(e.name));
   if (entries.length === 0) {
-    setStatus('error', 'No se encontraron archivos en la selección. Arrastra una carpeta o archivos XML.');
+    setStatus('error', 'No se encontraron archivos en la selección. Arrastra una carpeta, archivos XML o un ZIP.');
     return;
   }
-  if (xmlEntries.length === 0) {
+  if (processable.length === 0) {
     setStatus(
       'error',
       `No se encontraron archivos .xml (${entries.length} archivo(s) recibidos) en ${originLabel}.`,
@@ -444,7 +444,7 @@ function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
   runStartedAt = performance.now();
   setBusy(
     true,
-    `Procesando ${xmlEntries.length} archivo(s) XML de ${originLabel}…`,
+    `Procesando ${processable.length} archivo(s) XML/ZIP de ${originLabel}…`,
   );
   const req: WorkerRequest = { type: 'process', runId, entries };
   worker.postMessage(req);
