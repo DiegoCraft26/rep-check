@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 43). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 44). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -29,9 +29,9 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 |---|---:|---:|
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
-| Pruebas unitarias | ≥ 40 | **193 / 193** en verde (Vitest, 20 archivos) |
+| Pruebas unitarias | ≥ 40 | **223 / 223** en verde (Vitest, 26 archivos) |
 | Pruebas e2e | — | **23 / 23** en verde (Playwright) |
-| Cobertura motor (`src/engine`) | — | **98.36%** sentencias / 90.86% ramas / 99.16% funciones / **99.11%** líneas (V8) |
+| Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.47% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.6–0.8 s (`tests/performance.test.ts`) |
@@ -41,9 +41,9 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Exportación JSON | determinista | schema `rep-check/conciliacion/v1` |
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
-| Bundle JS principal | ligero | ~304.8 kB (~66.2 kB gzip); worker ~126.4 kB; sin ExcelJS en runtime |
+| Bundle JS principal | ligero | ~313 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
-| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + build + e2e + `verify.sh` → OK |
+| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + build + e2e + `verify.sh` → OK (ronda 30; se repite al cierre) |
 
 ## Requisitos del objetivo vs. cumplimiento
 
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **223/223** |
+| ≥ 40 pruebas unitarias | **223/223** (26 archivos) |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros, orden, fechas, reglas y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -69,10 +69,10 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
 - `npm test` → **26 archivos, 223 pruebas aprobadas** (Vitest).
-- `npm run test:coverage` → 98.33% stmts / 90.99% ramas / 99.13% funcs / 99.09%
-  líneas en `src/engine/` (`agente/evidencia/coverage-ronda26.log`).
+- `npm run test:coverage` → 98.82% stmts / 93.47% ramas / 100% funcs / 99.50%
+  líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
-  assets locales; JS principal 304.8 kB (66.2 kB gzip).
+  assets locales; JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
 - `npm run test:e2e` → **23 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
@@ -84,9 +84,11 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `npm-audit-ronda11.log`).
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;
   salidas en `agente/evidencia/verify-ronda*.log`.
-- **Clon limpio:** clon del repo público (`f2dc1f8`), `npm ci` (157 paquetes),
-  `generate.py --check`, `npm test` (223/223), `npm run build`, `npm run test:e2e`
-  (23/23) y `bash scripts/verify.sh` (`VERIFY OK`) → `clean-clone-verify-ronda30.log`.
+- **Clon limpio (ronda 30):** clon del repo público en ese momento (`f2dc1f8`),
+  `npm ci` (157 paquetes), `generate.py --check`, `npm test` (193/193), `npm run build`,
+  `npm run test:e2e` (18/18) y `bash scripts/verify.sh` (`VERIFY OK`) →
+  `clean-clone-verify-ronda30.log`. Las rondas posteriores añadieron funciones y
+  pruebas; la verificación final de cierre repite el clon limpio sobre el commit final.
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /

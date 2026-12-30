@@ -144,7 +144,7 @@ npm run dev            # servidor local Vite
 npm test               # pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
-npm run test:coverage  # cobertura V8 del motor (src/engine/, ~91% sentencias)
+npm run test:coverage  # cobertura V8 del motor con umbrales 95/90/95/95
 npm run audit          # npm audit (0 vulnerabilidades)
 npm run verify         # verificación completa (equivale a bash scripts/verify.sh)
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
@@ -172,7 +172,6 @@ src/engine/
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   exportJson.ts     Exportación JSON determinista del resultado (schema v1)
   exportText.ts     Resumen en texto plano determinista para copiar al portapapeles
-docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
   xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor
@@ -184,10 +183,11 @@ fixtures/
   manifest.json     Resultado esperado por caso
   xml/<caso>/*.xml  65 XML sintéticos
 tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
-                    ordenamiento, detalles, propiedades aleatorias, ZIP, fuzz, tolerancia
-                    y rendimiento
-e2e/                Pruebas Playwright: demo, filtros, Excel, privacidad/CSP,
-                    rendimiento y accesibilidad WCAG 2 A/AA con axe-core
+                    ordenamiento, detalles, propiedades aleatorias, invariantes, ZIP, fuzz,
+                    tolerancia, estáticos y rendimiento
+e2e/                Pruebas Playwright: demo, filtros/fechas/limpiar, Excel/JSON/ZIP,
+                    detalle y enlaces, privacidad/CSP, paginación, rendimiento y
+                    accesibilidad WCAG 2 A/AA con axe-core
 public/privacidad.html Página estática de privacidad publicada en el sitio
 scripts/verify.sh   Verificador independiente del proyecto
 scripts/deploy.sh   Build + publicación de dist/ en gh-pages
@@ -199,6 +199,8 @@ CHANGELOG.md        Bitácora de rondas de mejora
 docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
 docs/TRAZABILIDAD.md Matriz requisito→implementación→prueba/evidencia
 docs/OPERACION.md   Runbook: desarrollo, pruebas, deploy, troubleshooting y release
+docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
+public/manifest.webmanifest + public/icon.svg  Metadatos e ícono local de la app
 scripts/screenshots.mjs Generador reproducible de capturas de la UI
 METRICS.md          Bitácora de métricas por ronda
 metrics.jsonl       Métricas en JSON por línea
@@ -257,7 +259,7 @@ Las celdas de texto provenientes de XML o nombres de archivo que empiezan con `=
 `-`, `@`, tabulador o CR se neutralizan anteponiendo un apóstrofo para evitar inyección
 de fórmulas. El XLSX se genera con un escritor OOXML propio sobre `fflate` (celdas
 `inlineStr`, estilos, anchos, paneles congelados y autofiltro), por lo que el bundle
-principal queda en ~294 kB (~64 kB gzip). ExcelJS se usa solo como lector independiente
+principal queda en ~313 kB (~68 kB gzip). ExcelJS se usa solo como lector independiente
 en las pruebas.
 
 ### Fixtures sintéticos
@@ -273,7 +275,9 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.72% de sentencias y 99.37% de líneas** (con umbral mínimo en `vitest.config.ts`: 95% stmts/funcs/lines, 90% ramas).. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.82% de sentencias, 93.47% de ramas, 100% de funciones y 99.50% de líneas**
+(con umbrales mínimos en `vitest.config.ts`: 95% stmts/funcs/lines, 90% ramas).
+La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

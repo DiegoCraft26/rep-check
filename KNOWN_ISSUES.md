@@ -62,25 +62,25 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     resumen, el Excel y el JSON incluyen todas las facturas. La impresión/PDF imprime
     las filas actualmente renderizadas (las ampliadas con “Mostrar más”) y las tres
     vistas; para lotes mayores conviene exportar el Excel/JSON.
-    Exportar un lote de decenas de miles de filas con ExcelJS puede tardar varios
-    segundos y consumir memoria; se recomienda filtrar o dividir el lote.
+    La exportación XLSX de un lote muy grande (decenas de miles de filas) puede tardar
+    varios segundos y consumir memoria; se recomienda filtrar o dividir el lote.
 17. **Navegadores:** requiere navegador moderno con ES2022, Web Worker tipo módulo,
     `File`/`Blob` y `DataTransfer`. Probado en Chromium (Playwright 1.66). No se probó en
     Safari antiguo ni en navegadores móviles integrados.
 18. **Worker:** se leen los archivos secuencialmente con `File.text()`; 5,000 XML
-    sintéticos toman ~0.7 s en UI y ~0.56 s en el motor, dentro de la meta de <10 s.
+    sintéticos toman ~0.7–0.8 s en UI y ~0.6–0.8 s en el motor, dentro de la meta de <10 s.
     No hay cancelación explícita de un procesamiento en curso (solo se ignora el
     resultado de una ejecución anterior).
 
 ## Privacidad / seguridad
 
-19. **GitHub Pages** registra las peticiones estáticas de carga inicial (HTML/JS/CSS),
-    como cualquier sitio web. No recibe los XML, que nunca salen del navegador. Ver
-    PRIVACY.md.
-20. **Bundle:** el JS principal pesa ~294 kB (~64 kB gzip) gracias al escritor XLSX
-    propio con `fflate`; el Web Worker pesa ~114 kB. ExcelJS ya no se incluye en el
-    runtime (solo se usa como lector independiente en pruebas). Todo es código local
-    del mismo origen.
+19. **GitHub Pages** registra las peticiones estáticas de carga inicial (HTML/JS/CSS,
+    manifest e ícono), como cualquier sitio web. No recibe los XML, que nunca salen del
+    navegador. Ver PRIVACY.md.
+20. **Bundle:** el JS principal pesa ~313 kB (~68 kB gzip) y el CSS ~15 kB (~4 kB gzip)
+    gracias al escritor XLSX propio con `fflate`; el Web Worker pesa ~126 kB. ExcelJS ya
+    no se incluye en el runtime (solo se usa como lector independiente en pruebas). Todo
+    es código local del mismo origen.
 21. **Enlaces externos** en el pie de página apuntan a GitHub (código, reglas,
     privacidad). Solo se abren si el usuario hace clic; no se solicitan al cargar.
 22. **No hay autenticación ni multiusuario:** cualquiera con la URL puede usar la
@@ -101,6 +101,10 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     nuevo (se reintenta durante el despliegue).
 
 ## Entrada ZIP
+
+27. **Sin service worker:** el manifest y el ícono son metadatos locales; la app no
+    registra service worker ni caché offline persistente. Una vez cargada la página, el
+    procesamiento y las exportaciones funcionan sin red.
 
 26. **Archivos `.zip`:** solo se procesan entradas con extensión `.xml` (sin distinguir
     mayúsculas); los demás archivos del ZIP se ignoran. No hay ZIP recursivo ni ZIP

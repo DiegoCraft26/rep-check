@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 44 (2026-12-30, auditoría de consistencia documental)
+
+- **Auditoría de documentación:** corregidas cifras obsoletas en README, SECURITY,
+  KNOWN_ISSUES, PRIVACY, INFORME-FINAL y docs/OPERACION: 223 unitarias / 26 archivos,
+  23 e2e, cobertura 98.82% stmts / 93.47% ramas / 100% funcs / 99.50% líneas, bundle
+  ~313 kB (~68 kB gzip), CSS ~15 kB, worker ~126 kB, umbrales 95/90/95/95.
+- **PRIVACY:** se aclara que las exportaciones usan el escritor XLSX propio + `fflate`,
+  JSON y texto local (sin ExcelJS en runtime) y que el navegador solicita los activos
+  estáticos locales (HTML/JS/CSS, manifest, ícono) al cargar.
+- **KNOWN_ISSUES:** actualizadas notas de rendimiento de exportación, bundle, peticiones
+  estáticas (manifest/ícono) y añadida nota de ausencia de service worker.
+- **INFORME-FINAL:** aclarado que la verificación de clon limpio de la ronda 30 fue
+  sobre el commit `f2dc1f8` (193/193 y 18/18) y que se repetirá al cierre.
+- **Docs:** README, PRIVACY, SECURITY, KNOWN_ISSUES, INFORME-FINAL, docs/OPERACION,
+  CHANGELOG, METRICS y STATUS. Sin cambios de `src`/`dist`; 223/223 y 23/23 en verde.
+
 ## Ronda 43 (2026-12-30, tarjetas de moneda extranjera y notas de crédito)
 
 - **Resumen ampliado a 8 tarjetas:** se añaden **Moneda extranjera** (cuántas facturas

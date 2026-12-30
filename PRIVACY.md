@@ -32,8 +32,9 @@ o generar el Excel **no se realiza ninguna petición de red**.
   30 fixtures sintéticos de la demo) están empaquetados en el propio sitio estático.
 - La demo “Cargar demo (30 casos ficticios)” usa datos **sintéticos** incluidos en el
   paquete JavaScript; no descarga archivos ni consulta al SAT.
-- La exportación a Excel se genera en el navegador (ExcelJS + Blob + descarga local);
-  no se sube a ningún servicio de conversión.
+- Las exportaciones (Excel con escritor OOXML propio + `fflate`, JSON, resumen de texto
+  para portapapeles y PDF vía impresión del navegador) se generan localmente; ninguna
+  se sube a un servicio externo.
 
 ## Hospedaje en GitHub Pages
 

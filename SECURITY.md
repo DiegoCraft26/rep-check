@@ -121,9 +121,9 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
   usuario) como cualquier sitio; no recibe los XML.
 - **Disponibilidad del navegador:** un lote enorme de XML válidos puede consumir
   memoria/CPU; se limita el tamaño por archivo, no el número total de archivos. Las
-  tablas renderizan como máximo 300 filas por vista.
-- **Dependencias en el bundle:** el JS principal pesa ~294 kB (~64 kB gzip) y el
-  Web Worker ~114 kB; es código local del mismo origen. No se ejecuta código remoto.
+  tablas renderizan inicialmente 300 filas por vista con botón “Mostrar más” (+300).
+- **Dependencias en el bundle:** el JS principal pesa ~313 kB (~68 kB gzip) y el
+  Web Worker ~126 kB; es código local del mismo origen. No se ejecuta código remoto.
 - **Dependencias de desarrollo:** las herramientas de build/pruebas no se despliegan
   al sitio; los avisos actuales están en 0 con las versiones fijadas.
 - **Criptografía/firma:** no se valida el sello digital ni el certificado del SAT; el
