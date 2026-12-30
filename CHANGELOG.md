@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 66 (2026-12-30, roundtrip del ZIP de demo)
+
+- **Prueba unitaria (+1 en `tests/demoZip.test.ts`):** `buildDemoZip` → `expandZip`
+  expande 65 XML sin errores y concilia el mismo lote (30 facturas, 24 alertas,
+  facturado 324800.00, 6 errores de archivo).
+- **Nuevo e2e:** descarga **Descargar demo ZIP** y lo vuelve a cargar como
+  `demo-descargada.zip`; verifica estado `30 factura(s), 26 REP, 24 alerta(s)`,
+  65 XML procesados, 30 filas y tarjetas de resumen → **33/33** e2e;
+  **236/236** unitarias.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME,
+  SECURITY, METRICS y STATUS.
+
 ## Ronda 65 (2026-12-30, flujo completo con teclado y CI 52824074192)
 
 - **Nuevo e2e de teclado:** skip link (Tab + Enter mueve foco a `#main-content`),

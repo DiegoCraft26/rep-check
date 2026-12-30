@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import { buildDemoZip, cleanFixtureName, DEMO_ZIP_FILENAME } from '../src/engine/demoZip';
 import { processXmlFiles } from '../src/engine/reconcile';
+import { expandZip } from '../src/engine/zip';
 import { readAllFixtureXml } from './helpers';
 
 function fixtureMap(): Record<string, string> {
@@ -44,5 +45,18 @@ describe('ZIP de la demo sintética (demoZip)', () => {
     expect(cleanFixtureName('carpeta/suelto.xml')).toBe('suelto.xml');
     expect(cleanFixtureName('sin-extension')).toBe('sin-extension');
     expect(DEMO_ZIP_FILENAME).toBe('rep-check-demo-sintetica.zip');
+  });
+
+  it('el ZIP generado se puede expandir con expandZip y concilia el mismo lote', () => {
+    const bytes = buildDemoZip(fixtureMap());
+    const expanded = expandZip('demo.zip', bytes);
+    expect(expanded).toHaveLength(65);
+    expect(expanded.every((f) => !f.error)).toBe(true);
+    expect(expanded.some((f) => f.name === 'demo.zip/15-nota-credito/nota_credito.xml')).toBe(true);
+    const r = processXmlFiles(expanded);
+    expect(r.invoices).toHaveLength(30);
+    expect(r.alerts).toHaveLength(24);
+    expect(r.summary.facturadoMxn).toBe('324800.00');
+    expect(r.summary.fileErrors).toBe(6);
   });
 });

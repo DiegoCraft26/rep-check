@@ -704,6 +704,29 @@ test('limpiar filtros por pestaña conserva resultados y los filtros de las otra
   await expect(page.getByTestId('invoice-search')).toBeFocused();
 });
 
+test('roundtrip demo ZIP: descargar la demo y volver a cargarla reproduce los 30 casos', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('demo-zip-btn').click(),
+  ]);
+  const buf = fs.readFileSync((await download.path())!);
+  await page.getByTestId('file-input').setInputFiles({
+    name: 'demo-descargada.zip',
+    mimeType: 'application/zip',
+    buffer: buf,
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('30 factura(s), 26 REP, 24 alerta(s)');
+  await expect(page.getByTestId('status')).toContainText('65 XML procesados');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  const values = page.locator('[data-testid="summary"] .stat .value');
+  await expect(values.nth(1)).toHaveAttribute('data-raw', '324800.00');
+  await expect(values.nth(4)).toHaveAttribute('data-raw', '24');
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({

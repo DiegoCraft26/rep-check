@@ -10,8 +10,8 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 |---|---|---|---|
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
-| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **235/235** pruebas (29 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **32/32** pruebas |
+| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **236/236** pruebas (29 archivos) |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **33/33** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser.test.ts` (16); `tests/edge-cases.test.ts` (22); `tests/fixtures.test.ts` (30 casos) |
@@ -20,7 +20,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 10 | Un REP pagando varias facturas | `parser.ts` (`DoctoRelacionado[]`), `reconcile.ts` | Fixtures 07, 20; `tests/engine.test.ts`; `tests/details.test.ts` |
 | 11 | 12 reglas SAT documentadas | `RULES.md`, `src/engine/rules.ts` (`RULES_VERSION = 1.1.0`), alertas en `reconcile.ts`/`parser.ts` | `tests/engine.test.ts` (RULES.md contiene R01–R12, fuentes y URLs); `tests/fixtures.test.ts`; `tests/alertSummary.test.ts` |
 | 12 | 30 fixtures sintéticos con resultado esperado | `fixtures/generate.py` → `fixtures/xml/<30 casos>` (65 XML) + `fixtures/manifest.json` | `tests/fixtures.test.ts` (30 casos + `generate.py --check`); `python3 fixtures/generate.py --check` → `FIXTURES OK` |
-| 13 | ≥ 40 pruebas unitarias | `tests/` | **235/235** en verde (29 archivos) |
+| 13 | ≥ 40 pruebas unitarias | `tests/` | **236/236** en verde (29 archivos) |
 | 14 | UI arrastrar carpeta/archivos XML | `src/main.ts` (dropzone, drop, inputs archivo/carpeta `webkitdirectory`, demo local) | `e2e/app.spec.ts` (carpeta 65 XML, entradas inválidas, rendimiento con drop de 5,000) |
 | 15 | Tabla con filtros | `src/main.ts` (búsqueda, estado, moneda, alertas con/sin o por regla R01–R12 y fechas Desde/Hasta en Facturas; búsqueda, moneda DR, alertas REP, fechas y orden en Pagos; regla/severidad/texto y orden en Alertas) + `invoiceView.ts` / `paymentView.ts` + `paymentView.ts` | `e2e/app.spec.ts` (demo, filtros, pagos, resumen por regla); `tests/paymentView.test.ts` |
 | 16 | Rendimiento 5,000 XML < 10 s | Worker + parser + motor; render acotado a 300 filas | `tests/performance.test.ts` (motor ~0.7 s); e2e rendimiento UI ~0.8 s |
@@ -86,10 +86,10 @@ reglas tienen al menos un caso en los fixtures.
 
 ```bash
 python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest)
-npm test                               # 235/235 unitarias (Vitest)
+npm test                               # 236/236 unitarias (Vitest)
 npm run test:coverage                  # cobertura V8 motor: 98.82% stmts / 99.50% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 32/32 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 33/33 e2e (Playwright, incl. axe-core y privacidad)
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```
