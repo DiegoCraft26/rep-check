@@ -71,3 +71,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 14:04 | 50 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | Clon limpio commit 3c1aabd: npm ci 162, audit 0, 224/224, cobertura 98.82/93.47/100/99.50, 26/26 e2e, verify OK |
 | 2026-12-30 14:08 | 51 | 9-segunda-pasada | 227/227 | 8/8 | sí | sí | +3 tests rules-doc: códigos emitidos documentados en RULES.md y 12 reglas; 26/26 e2e |
 | 2026-12-30 14:12 | 52 | 9-segunda-pasada | 227/227 | 8/8 | sí | sí | Axe 320px en estados filtrados/vacío/pagos/alertas; 27/27 e2e |
+| 2026-12-30 14:16 | 53 | 9-segunda-pasada | 231/231 | 8/8 | sí | sí | docs/DEPENDENCIAS.md + 4 tests supply-chain; 27 archivos unitarios; audit 0; 27/27 e2e |

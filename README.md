@@ -199,6 +199,7 @@ CHANGELOG.md        Bitácora de rondas de mejora
 docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
 docs/TRAZABILIDAD.md Matriz requisito→implementación→prueba/evidencia
 docs/OPERACION.md   Runbook: desarrollo, pruebas, deploy, troubleshooting y release
+docs/DEPENDENCIAS.md Dependencias runtime/dev, licencias y cadena de suministro
 docs/schema-conciliacion-v1.json Contrato JSON Schema (draft-07) validado con Ajv
 public/manifest.webmanifest + public/icon.svg  Metadatos e ícono local de la app
 scripts/screenshots.mjs Generador reproducible de capturas de la UI

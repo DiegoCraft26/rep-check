@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 53 (2026-12-30, auditoría de dependencias, licencias y cadena de suministro)
+
+- **Nuevo `docs/DEPENDENCIAS.md`:** inventario de 3 dependencias runtime y 9 de
+  desarrollo con versiones fijadas, licencias y uso; notas de `overrides`
+  (`unzipper` 0.12.5, `uuid` ^11.1.1), lockfile v3 (209 paquetes), único script de
+  instalación transitivo (`fsevents`, opcional macOS), política de actualización y
+  superficie de confianza del código propio.
+- **Nuevas pruebas `tests/supply-chain.test.ts` (+4 unitarias):** whitelist de
+  dependencias runtime y ausencia de hooks de instalación propios; integridad/registry
+  del lockfile y licencias directas; imports de `src/` limitados a las 3 runtime, sin
+  red/almacenamiento/`eval`/`new Function`/`innerHTML` dinámico; HTML/CSS sin recursos
+  externos y manifest con iconos locales.
+- **Docs:** README (estructura y docs), SECURITY (enlace), ARQUITECTURA, TRAZABILIDAD,
+  OPERACION, INFORME, METRICS y STATUS. **231/231** unitarias (27 archivos) y
+  **27/27** e2e; `npm audit` = 0.
+
 ## Ronda 52 (2026-12-30, auditoría axe a 320 px y estados filtrados)
 
 - **Nuevo e2e de accesibilidad a 320×640:** recorre inicio, demo, Facturas filtradas

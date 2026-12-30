@@ -115,6 +115,9 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 - Sin telemetría, sin cuentas, sin cookies, sin persistencia local.
 - Ver [PRIVACY.md](PRIVACY.md) para el detalle y la verificación.
 
+Inventario de dependencias, licencias y cadena de suministro en
+[docs/DEPENDENCIAS.md](docs/DEPENDENCIAS.md).
+
 ## Riesgos residuales y limitaciones aceptadas
 
 - **GitHub Pages** registra las peticiones estáticas de carga inicial (IP, agente de
@@ -134,7 +137,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 227 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
+npm test                   # 231 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```
