@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 78). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 79). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -43,7 +43,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
 | Bundle JS principal | ligero | ~313 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
-| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 74, commit `843f793`) |
+| Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 79, commit `317f171`) |
 
 ## Requisitos del objetivo vs. cumplimiento
 
@@ -92,15 +92,15 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `gh-pages` con HTTPS forzado (`github-repo-pages-ronda70.log`).
 - **GitHub Actions CI:** runs `52821637363` (`426a77f`), `52822912464` (`9a8415e`),
   `52823470691` (`775dec6`), `52824074192` (`f994e4a`), `52824557910` (`c958345`) y
-  `52825100363` (`98d2093`), `52826332069` (`030e59d`), `52826669441` (`843f793`) y
-  `52827251346` (`4fe38be`) → **success**; jobs con fixtures `--check`,
+  `52825100363` (`98d2093`), `52826332069` (`030e59d`), `52826669441` (`843f793`),
+  `52827251346` (`4fe38be`) y `52828015363` (`317f171`) → **success**; jobs con fixtures `--check`,
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
-- **Clon limpio (ronda 74, commit `843f793`):** `generate.py --check` → `FIXTURES OK`;
-  `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 237/237; cobertura 98.82% /
-  93.77% / 100% / 99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 313.12 kB,
-  CSS 15.02 kB, worker 126.42 kB); `npm run test:e2e` → 35/35;
-  `bash scripts/verify.sh` → `VERIFY OK` (`clean-clone-verify-ronda74.log`).
+- **Clon limpio (ronda 79, commit `317f171`):** `generate.py --check` → `FIXTURES OK`;
+  `npm ci`; `npm audit` → 0; `npm test` → 237/237; cobertura 98.82% / 93.77% / 100% /
+  99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 313.12 kB, CSS 15.02 kB,
+  worker 126.42 kB); `npm run test:e2e` → 35/35; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda79.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
