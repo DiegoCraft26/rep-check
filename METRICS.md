@@ -115,3 +115,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 17:06 | 95 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Aceptación live completa (demo, XLSX, JSON, RFC, 0 red, zoom 200%) + capturas; 39/39 e2e |
 | 2026-12-30 17:10 | 96 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Clon limpio commit 15542f1 (240/240, 39/39 e2e), smoke 35/35 y e2e 2× estable; CI 52836895672 success |
 | 2026-12-30 17:14 | 97 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | E2E 4× repetido 156/156, smoke 35/35 y clon limpio 0f978c9 (240/240, verify OK) |
+| 2026-12-30 17:18 | 98 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | E2E 6× repetido 234/234, smoke 35/35 y clon limpio 1a58750 (240/240, verify OK) |
