@@ -71,6 +71,20 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   await expect(page.getByTestId('invoice-row')).toHaveCount(2);
   await page.getByTestId('invoice-currency').selectOption('');
 
+  // Filtro por regla específica (R08 afecta a los fixtures 04 y 27)
+  await page.getByTestId('invoice-alerts').selectOption('R08');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(2);
+  const r08Rows = await page.$$eval('[data-testid="invoice-row"]', (rows) =>
+    rows.map((r) => ({ status: (r as HTMLElement).dataset.status, text: r.textContent ?? '' })),
+  );
+  expect(r08Rows.every((r) => r.text.includes('R08'))).toBe(true);
+  expect(r08Rows.map((r) => r.status).sort()).toEqual(['EXCEDIDA', 'REVISAR']);
+  await page.getByTestId('invoice-alerts').selectOption('R11');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('invoice-row').first()).toHaveAttribute('data-status', 'REVISAR');
+  await page.getByTestId('invoice-alerts').selectOption('');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+
   // Fixture 25 (USD pagada en MXN con EquivalenciaDR, regla SAT de división)
   await page.getByTestId('invoice-search').fill('10025000-0000-4000-8000-000000000001');
   await expect(page.getByTestId('invoice-row')).toHaveCount(1);

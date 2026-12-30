@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 24 (2026-12-30, filtro por regla en Facturas y capturas actualizadas)
+
+- **Filtro por regla específica en Facturas:** el selector “Alertas” añade un grupo
+  “Por regla” con R01–R12; al elegir una regla se muestran solo facturas con códigos
+  de esa regla (reutilizando `invoiceMatches`). E2E ampliado: R08 → 2 filas
+  (`EXCEDIDA`, `REVISAR`), R11 → 1 fila `REVISAR`, y regreso a 30 filas.
+- **Capturas actualizadas** en `docs/screenshots/`: `light.jpg`, `dark.jpg`,
+  `alerts.jpg`, `mobile.jpg` regeneradas con el botón “Exportar JSON” y se añade
+  `invoice-detail-nc.jpg` (detalle de factura con tabla de nota de crédito) al README.
+- **Docs:** README, CHANGELOG, TRAZABILIDAD, INFORME, METRICS y STATUS.
+
 ## Ronda 23 (2026-12-30, notas de crédito en el detalle por factura)
 
 - **Detalle por factura enriquecido:** `getInvoiceDetails` (`src/engine/details.ts`)

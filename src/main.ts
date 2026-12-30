@@ -136,6 +136,9 @@ app.innerHTML = `
                   <option value="">Todas</option>
                   <option value="__CON__">Con alertas</option>
                   <option value="__SIN__">Sin alertas</option>
+                  <optgroup label="Por regla">
+                    ${RULES.map((r) => `<option value="${r.id}">${r.id} — ${r.title}</option>`).join('')}
+                  </optgroup>
                 </select>
               </label>
               <span class="table-meta" id="invoice-count" data-testid="invoice-count">0 facturas</span>

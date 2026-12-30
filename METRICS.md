@@ -42,3 +42,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:09 | 21 | 9-segunda-pasada | 177/177 | 8/8 | sí | sí | Exportación JSON determinista (schema v1) con botón y pruebas; 15/15 e2e; cobertura 98.23%/99.05% |
 | 2026-12-30 12:13 | 22 | 9-segunda-pasada | 177/177 | 8/8 | sí | sí | Página privacidad.html en el sitio (CSP, axe) + enlace pie; CI con e2e Playwright; 16/16 e2e |
 | 2026-12-30 12:17 | 23 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Tabla de notas de crédito relacionadas en el detalle por factura; 16/16 e2e; cobertura 98.25%/99.06% |
+| 2026-12-30 12:21 | 24 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Filtro por regla R01–R12 en Facturas; capturas actualizadas + detalle NC; 16/16 e2e |

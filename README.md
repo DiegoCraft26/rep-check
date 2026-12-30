@@ -23,7 +23,7 @@
 3. Revisa el resumen y las tres pestañas:
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
-     moneda y alertas. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
+     moneda y alertas (incluido filtro por regla específica R01–R12). El botón **Ver/Ocultar** de cada fila despliega el detalle de la
      factura: pagos aplicados en orden, alertas que la afectan y la tabla de notas de
      crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
@@ -68,6 +68,10 @@ Playwright sobre el build de producción.
 | Alertas y resumen por regla | Móvil (390 × 844) |
 |---|---|
 | ![Alertas y reglas](docs/screenshots/alerts.jpg) | ![Vista móvil](docs/screenshots/mobile.jpg) |
+
+| Detalle por factura (pagos y nota de crédito) |
+|---|
+| ![Detalle por factura](docs/screenshots/invoice-detail-nc.jpg) |
 
 ## Privacidad
 
