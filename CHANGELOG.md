@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 95 (2026-12-30, aceptación en vivo del sitio publicado y capturas)
+
+- **Aceptación live (Playwright contra GitHub Pages):** título, demo (30 facturas,
+  26 REP, 24 alertas, 65 XML en 0.02 s), totales del resumen ($324,800 / $261,400 /
+  $51,800), descarga Excel válida (15,161 bytes, ZIP `PK`), JSON con esquema
+  `rep-check/conciliacion/v1` (30 facturas, 69,829 bytes), filtro RFC (30 filas),
+  24 alertas, **0 peticiones externas**, zoom 200% sin overflow y 0 errores de
+  consola (`live-acceptance-ronda95.log`).
+- **Capturas:** 6 capturas regeneradas con el build actual.
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 94 (2026-12-30, clon limpio e8b8141 con validación de fechas y XLSX determinista)
 
 - **Clon limpio del repo público (commit `e8b8141`):** `FIXTURES OK`; `npm ci`;

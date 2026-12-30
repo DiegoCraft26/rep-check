@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 94). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 95). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -106,6 +106,9 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
+- **Aceptación live (ronda 95):** demo, totales, descarga XLSX/JSON (esquema v1),
+  filtro RFC, 24 alertas, 0 peticiones externas, zoom 200% sin overflow y 0 errores
+  en el sitio publicado (`live-acceptance-ronda95.log`).
 - **Higiene del repo (ronda 90):** 163 archivos versionados, sin `.env`/claves/
   secretos, 30 casos/65 XML sintéticos (`synthetic_only=true`), `git status` limpio
   (`repo-hygiene-ronda90.log`).
