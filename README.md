@@ -130,7 +130,8 @@ fixtures/
   manifest.json     Resultado esperado por caso
   xml/<caso>/*.xml  65 XML sintéticos
 tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
-                    ordenamiento, detalles, propiedades aleatorias, ZIP, fuzz y rendimiento
+                    ordenamiento, detalles, propiedades aleatorias, ZIP, fuzz, tolerancia
+                    y rendimiento
 e2e/                Pruebas Playwright: demo, filtros, Excel, privacidad/CSP,
                     rendimiento y accesibilidad WCAG 2 A/AA con axe-core
 public/privacidad.html Página estática de privacidad publicada en el sitio

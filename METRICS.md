@@ -44,3 +44,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:17 | 23 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Tabla de notas de crédito relacionadas en el detalle por factura; 16/16 e2e; cobertura 98.25%/99.06% |
 | 2026-12-30 12:21 | 24 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Filtro por regla R01–R12 en Facturas; capturas actualizadas + detalle NC; 16/16 e2e |
 | 2026-12-30 12:25 | 25 | 9-segunda-pasada | 183/183 | 8/8 | sí | sí | Botón Descargar demo ZIP (65 XML sintéticos, sin red) + try/catch render; 17/17 e2e; cobertura 98.27%/99.07% |
+| 2026-12-30 12:29 | 26 | 9-segunda-pasada | 188/188 | 8/8 | sí | sí | Frontera tolerancia 0.01 (R06/R07/R08/R10), privacidad solo local y PDF real >10 kB; 17/17 e2e |

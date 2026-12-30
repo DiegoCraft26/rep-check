@@ -8,7 +8,9 @@ Cada alerta lleva el identificador de regla (`R01`–`R12`), un código estable
 - **Versión de reglas:** `1.1.0` (constante `RULES_VERSION` en `src/engine/rules.ts`).
 - **Verificación de fuentes:** 2026-12-30, documentación oficial del SAT consultada y
 descargada (ver “Fuentes oficiales verificadas” al final de este documento).
-- **Tolerancia de redondeo:** `0.01` (un centavo) en comparaciones de importes.
+- **Tolerancia de redondeo:** `0.01` (un centavo) en comparaciones de importes. Es una
+  tolerancia **absoluta**: una diferencia de ≤ 0.01 se tolera y > 0.01 se reporta
+  (verificado en `tests/tolerance.test.ts` para R06, R07, R08 y R10).
 - **Aritmética:** `decimal.js` con precisión de 28 dígitos y redondeo comercial
   (`ROUND_HALF_UP`); nunca se comparan ni suman montos con punto flotante.
 - **Sin ajuste silencioso:** el motor reporta; no modifica XML ni saldos de forma

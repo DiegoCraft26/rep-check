@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 26 (2026-12-30, frontera de tolerancia, PDF real y privacidad local)
+
+- **Pruebas de frontera de tolerancia 0.01** (`tests/tolerance.test.ts`): R06
+  (insoluto ±0.01 tolerado vs 0.02 reportado), R07 (saldo anterior de parcialidad),
+  R08 (sobrepago 0.01 → PAGADA saldo -0.01; 0.02 → EXCEDIDA con ambos códigos),
+  R10 (Monto ±0.01 contra conversión divisoria) y pago 0.01 menor tolerado como
+  PAGADA saldo 0.01 → **188/188** unitarias.
+- **E2E privacidad:** la página `privacidad.html` solo solicita su propio documento
+  local (ninguna petición externa ni de assets adicionales).
+- **E2E impresión:** generación real de PDF con `page.pdf` en media print; se verifica
+  cabecera `%PDF-` y tamaño > 10 kB además de las 3 vistas y encabezados.
+- **Docs:** RULES (nota de tolerancia absoluta), CHANGELOG, INFORME, METRICS y STATUS.
+
 ## Ronda 25 (2026-12-30, descarga del ZIP de demo sintética)
 
 - **Botón “Descargar demo ZIP”:** genera localmente con `fflate` un ZIP

@@ -346,6 +346,10 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await expect(printHeadings.nth(0)).toContainText('1. Facturas del lote (30)');
   await expect(printHeadings.nth(1)).toContainText('2. Pagos y documentos relacionados');
   await expect(printHeadings.nth(2)).toContainText('3. Alertas de conciliación (24)');
+  // Generación real de PDF con el navegador en media print
+  const pdf = await page.pdf({ format: 'A4', printBackground: true });
+  expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+  expect(pdf.length).toBeGreaterThan(10_000);
   await page.emulateMedia({ media: 'screen' });
   await expect(page.getByTestId('panel-invoices')).toBeHidden();
   await expect(page.getByTestId('panel-alerts')).toBeVisible();
@@ -869,6 +873,8 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
   await page.goto('/');
   const privacyLink = page.locator('footer.foot a', { hasText: 'Privacidad del sitio' });
   await expect(privacyLink).toHaveAttribute('href', './privacidad.html');
+  const privacyRequests: string[] = [];
+  page.on('request', (req) => privacyRequests.push(req.url()));
   await privacyLink.click();
   await expect(page).toHaveURL(/\/privacidad\.html$/);
   await expect(page.locator('h1')).toContainText('Privacidad — rep-check');
@@ -878,6 +884,9 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
     .getAttribute('content');
   expect(csp).toContain("connect-src 'none'");
   expect(csp).toContain("script-src 'self'");
+  // La página de privacidad solo solicita su propio documento local (sin assets externos)
+  expect(privacyRequests.every((url) => url.startsWith('http://127.0.0.1:4173/'))).toBe(true);
+  expect(privacyRequests.filter((url) => !url.endsWith('/privacidad.html'))).toEqual([]);
   await expect(page.locator('main')).toBeVisible();
   const res = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
