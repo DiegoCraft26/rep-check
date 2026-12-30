@@ -6,7 +6,7 @@
 **Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
-- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **239 pruebas unitarias** y **39 e2e** en verde.
+- Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **240 pruebas unitarias** y **39 e2e** en verde.
 - **12 reglas SAT** documentadas en [RULES.md](RULES.md).
 - Exportación a **Excel de 3 hojas** (Resumen y Facturas / Pagos / Alertas) con totales idénticos a pantalla.
 - Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).
@@ -159,7 +159,7 @@ Requisitos: Node 20+ (probado con Node 24), npm y Python 3 (solo para regenerar 
 ```bash
 npm install
 npm run dev            # servidor local Vite
-npm test               # 239 pruebas unitarias (Vitest)
+npm test               # 240 pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
 npm run test:coverage  # cobertura V8 del motor con umbrales 95/90/95/95
@@ -300,7 +300,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.83% de sentencias, 94.12% de ramas, 100% de funciones y 99.50% de líneas**
+es **98.84% de sentencias, 94.29% de ramas, 100% de funciones y 99.51% de líneas**
 (con umbrales mínimos en `vitest.config.ts`: 95% stmts/funcs/lines, 90% ramas).
 La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:

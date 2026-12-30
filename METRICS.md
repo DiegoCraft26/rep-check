@@ -109,3 +109,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:42 | 89 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit 45dd9d3 (239/239, 39/39 e2e), smoke live 35/35, CI 52832792403 success |
 | 2026-12-30 16:46 | 90 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Higiene repo (163 archivos, sin secretos) + smoke 35/35 + audit 0 + stress 4/4; 39/39 e2e |
 | 2026-12-30 16:50 | 91 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit dfd6ff0 (239/239, 39/39 e2e), smoke 35/35 y e2e 2× estable |
+| 2026-12-30 16:54 | 92 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Validación fechas CFDI/Pagos (formato/calendario) + RULES; 240/240 y 39/39 e2e; cobertura 98.84/94.29 |

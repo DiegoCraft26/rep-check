@@ -127,7 +127,7 @@ Inventario de dependencias, licencias y cadena de suministro en
   memoria/CPU; se limita el tamaño por archivo, no el número total de archivos. Las
   tablas renderizan inicialmente 300 filas por vista con botón “Mostrar más” (+300).
 - **Dependencias en el bundle:** el JS principal pesa ~315 kB (~68 kB gzip) y el
-  Web Worker ~126 kB; es código local del mismo origen. No se ejecuta código remoto.
+  Web Worker ~127 kB; es código local del mismo origen. No se ejecuta código remoto.
 - **Dependencias de desarrollo:** las herramientas de build/pruebas no se despliegan
   al sitio; los avisos actuales están en 0 con las versiones fijadas.
 - **Criptografía/firma:** no se valida el sello digital ni el certificado del SAT; el
@@ -138,7 +138,7 @@ Inventario de dependencias, licencias y cadena de suministro en
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 239 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
+npm test                   # 240 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```

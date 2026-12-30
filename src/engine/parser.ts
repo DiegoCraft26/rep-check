@@ -45,6 +45,16 @@ function attr(node: any, key: string): string {
   return String(v).trim();
 }
 
+function validFecha(raw: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(raw)) return false;
+  const [datePart, timePart] = raw.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [hh, mm, ss] = timePart.split(':').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31 || hh > 23 || mm > 59 || ss > 59) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 function errorResult(
   file: string,
   ruleId: RuleId,
@@ -124,6 +134,7 @@ function parseInvoice(file: string, root: any, timbreInfo: { uuid: string }): Pa
   const missing: string[] = [];
   if (!version) missing.push('Version');
   if (!fecha) missing.push('Fecha');
+  else if (!validFecha(fecha)) missing.push('Fecha(formato AAAA-MM-DDThh:mm:ss)');
   if (!moneda) missing.push('Moneda');
   if (!subtotal) missing.push('SubTotal');
   if (!total) missing.push('Total');
@@ -229,6 +240,7 @@ function parsePago(node: any): PagoItem | string {
   let tipoCambioP = attr(node, 'TipoCambioP');
   const missing: string[] = [];
   if (!fechaPago) missing.push('FechaPago');
+  else if (!validFecha(fechaPago)) missing.push('FechaPago(formato AAAA-MM-DDThh:mm:ss)');
   if (!formaDePago) missing.push('FormaDePagoP');
   if (!monedaP) missing.push('MonedaP');
   if (!monto) missing.push('Monto');
@@ -265,6 +277,7 @@ function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): Pa
   const total = attr(root, 'Total');
   const missing: string[] = [];
   if (!fecha) missing.push('Fecha');
+  else if (!validFecha(fecha)) missing.push('Fecha(formato AAAA-MM-DDThh:mm:ss)');
   if (!moneda) missing.push('Moneda');
   if (!subtotal) missing.push('SubTotal');
   if (!total) missing.push('Total');

@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 92 (2026-12-30, validación de fechas CFDI/Pagos)
+
+- **Endurecimiento del parser:** `Fecha` (factura y comprobante P) y `FechaPago`
+  (Pago) exigen `AAAA-MM-DDThh:mm:ss` y fecha de calendario real; se rechazan
+  formatos como `10/01/2026`, días inexistentes (`2026-02-30`), horas 25, etc. con
+  `R01:CAMPOS_FALTANTES` / `R03:REP_INCOMPLETO`. Año bisiesto y `23:59:59` válidos.
+  Documentado en `RULES.md`; +1 unitaria (5 casos) → **240/240** unitarias y
+  **39/39** e2e.
+- **Cobertura motor:** 98.84% stmts / 94.29% ramas / 100% funcs / 99.51% líneas.
+  Build: JS 315.20 kB (68.85 kB gzip), worker 126.91 kB, CSS 15.14 kB.
+- **Docs:** RULES, README, INFORME, KNOWN_ISSUES, ARQUITECTURA, TRAZABILIDAD,
+  OPERACION, DEPENDENCIAS, SECURITY, PLAN, CHANGELOG, METRICS y STATUS.
+
 ## Ronda 91 (2026-12-30, clon limpio 239/39, smoke 35/35 y e2e 2×)
 
 - **Clon limpio del repo público (commit `dfd6ff0`):** `FIXTURES OK`; `npm ci`;

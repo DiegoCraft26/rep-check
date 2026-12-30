@@ -52,8 +52,10 @@ Federación (CFF):
 - **Fuente:** Anexo 20 Guía de llenado CFDI 4.0 (SAT); CFF Art. 29-A.
 - **Descripción:** el archivo debe ser XML bien formado, con raíz
   `cfdi:Comprobante`, `Version="4.0"`, campos obligatorios (Fecha, Moneda, SubTotal,
-  Total, Emisor.Rfc/Nombre, Receptor.Rfc/Nombre, MetodoPago en I/E) y
-  `TimbreFiscalDigital` con `UUID` con formato válido.
+  Total, Emisor.Rfc/Nombre, Receptor.Rfc/Nombre, MetodoPago en I/E), con `Fecha`
+  (y `FechaPago` en Pagos) en formato `AAAA-MM-DDThh:mm:ss` y fecha de calendario
+  real (se rechazan `2026-02-30`, horas 25, etc.), y `TimbreFiscalDigital` con `UUID`
+  con formato válido.
 - **Códigos:** `R01:XML_INVALIDO`, `R01:VERSION_NO_SOPORTADA`,
   `R01:TIPO_NO_SOPORTADO`, `R01:SIN_TIMBRE`, `R01:UUID_INVALIDO`,
   `R01:CAMPOS_FALTANTES`, `R01:ARCHIVO_GRANDE`, `R01:UUID_DUPLICADO` (aviso),

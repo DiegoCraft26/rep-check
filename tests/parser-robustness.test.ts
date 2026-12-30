@@ -356,4 +356,36 @@ describe('robustez del parser: codificación, espacios de nombres y validaciones
     expect(r.fileErrors[0].code).toBe('R01:ARCHIVO_GRANDE');
     expect(r.summary.errores).toBe(1);
   });
+
+  it('rechaza fechas con formato inválido o fecha de calendario inexistente', () => {
+    expectError(
+      invoiceXml().replace('Fecha="2026-01-10T10:00:00"', 'Fecha="2026-02-30T10:00:00"'),
+      'R01:CAMPOS_FALTANTES',
+      'Fecha(formato AAAA-MM-DDThh:mm:ss)',
+    );
+    expectError(
+      invoiceXml().replace('Fecha="2026-01-10T10:00:00"', 'Fecha="10/01/2026"'),
+      'R01:CAMPOS_FALTANTES',
+      'Fecha(formato AAAA-MM-DDThh:mm:ss)',
+    );
+    expectError(
+      invoiceXml().replace('Fecha="2026-01-10T10:00:00"', 'Fecha="2026-01-10T25:00:00"'),
+      'R01:CAMPOS_FALTANTES',
+      'Fecha(formato AAAA-MM-DDThh:mm:ss)',
+    );
+    expectError(
+      repXml().replace('FechaPago="2026-01-15T12:00:00"', 'FechaPago="2026-13-01T12:00:00"'),
+      'R03:REP_INCOMPLETO',
+      'FechaPago(formato AAAA-MM-DDThh:mm:ss)',
+    );
+    expectError(
+      repXml().replace(' Fecha="2026-01-15T12:05:00"', ' Fecha="2026-01-15"'),
+      'R01:CAMPOS_FALTANTES',
+      'Fecha(formato AAAA-MM-DDThh:mm:ss)',
+    );
+    // Fecha válida con año bisiesto y fin de año se acepta
+    expect(
+      parseXmlFile('ok.xml', invoiceXml().replace('Fecha="2026-01-10T10:00:00"', 'Fecha="2024-02-29T23:59:59"')).kind,
+    ).toBe('invoice');
+  });
 });

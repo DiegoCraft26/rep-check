@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 91). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 92). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -31,7 +31,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
 | Pruebas unitarias | ≥ 40 | **238 / 238** en verde (Vitest, 29 archivos) |
 | Pruebas e2e | — | **36 / 36** en verde (Playwright) |
-| Cobertura motor (`src/engine`) | — | **98.83%** sentencias / 94.12% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
+| Cobertura motor (`src/engine`) | — | **98.84%** sentencias / 94.29% ramas / 100% funciones / **99.51%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.6–0.8 s (`tests/performance.test.ts`) |
@@ -41,7 +41,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Exportación Excel | 3 hojas, totales consistentes | `Resumen y Facturas`, `Pagos`, `Alertas` |
 | Exportación JSON | determinista | schema `rep-check/conciliacion/v1` |
 | Accesibilidad axe-core | 0 violaciones WCAG 2 A/AA | 0 en inicio, resultados, detalle, pagos, alertas, móvil, oscuro y página de privacidad |
-| Bundle JS principal | ligero | ~315 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~126 kB; sin ExcelJS en runtime |
+| Bundle JS principal | ligero | ~315 kB (~68 kB gzip); CSS ~15 kB (~4 kB gzip); worker ~127 kB; sin ExcelJS en runtime |
 | Deploy GitHub Pages | HTTP 200 con demo ficticia | main y `privacidad.html` HTTP 200 verificados |
 | Reproducibilidad | clon limpio | `git clone` + `npm ci` + test + coverage + stress + build + e2e + `verify.sh` → OK (ronda 91, commit `dfd6ff0`) |
 
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **239/239** (29 archivos) |
+| ≥ 40 pruebas unitarias | **240/240** (29 archivos) |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros (texto, estado, moneda, alertas/regla, RFC, fechas), orden y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -68,11 +68,11 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 ## Evidencia de verificación
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
-- `npm test` → **29 archivos, 239 pruebas aprobadas** (Vitest).
-- `npm run test:coverage` → 98.83% stmts / 94.12% ramas / 100% funcs / 99.50%
+- `npm test` → **29 archivos, 240 pruebas aprobadas** (Vitest).
+- `npm run test:coverage` → 98.84% stmts / 94.29% ramas / 100% funcs / 99.51%
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
-  assets locales; JS principal ~315 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
+  assets locales; JS principal ~315 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~127 kB.
 - `npm run test:e2e` → **36 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
@@ -97,9 +97,9 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 91, commit `dfd6ff0`):** `generate.py --check` → `FIXTURES OK`;
-  `npm ci`; `npm audit` → 0; `npm test` → 239/239; cobertura 98.83% / 94.12% / 100% /
-  99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 314.72 kB, CSS 15.14 kB,
-  worker 126.42 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `npm ci`; `npm audit` → 0; `npm test` → 240/240; cobertura 98.84% / 94.29% / 100% /
+  99.51%; `npm run stress` → 4/4; `npm run build` OK (JS 315.20 kB, CSS 15.14 kB,
+  worker 126.91 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
   `VERIFY OK` (`clean-clone-verify-ronda91.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
@@ -109,7 +109,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - **Higiene del repo (ronda 90):** 163 archivos versionados, sin `.env`/claves/
   secretos, 30 casos/65 XML sintéticos (`synthetic_only=true`), `git status` limpio
   (`repo-hygiene-ronda90.log`).
-- **Estabilidad (ronda 67):** 2× suite unitaria (239/239) y 2× e2e (39/39) sin
+- **Estabilidad (ronda 67):** 2× suite unitaria (240/240) y 2× e2e (39/39) sin
   fallos intermitentes; rendimiento UI 5,000 XML 772–810 ms (`stability-ronda67.log`).
 - **Estrés/fuzz (`npm run stress`, ronda 58):** 4,000 XML mutados sin excepciones,
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300

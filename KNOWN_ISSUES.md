@@ -78,7 +78,7 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     manifest e ícono), como cualquier sitio web. No recibe los XML, que nunca salen del
     navegador. Ver PRIVACY.md.
 20. **Bundle:** el JS principal pesa ~315 kB (~68 kB gzip) y el CSS ~15 kB (~4 kB gzip)
-    gracias al escritor XLSX propio con `fflate`; el Web Worker pesa ~126 kB. ExcelJS ya
+    gracias al escritor XLSX propio con `fflate`; el Web Worker pesa ~127 kB. ExcelJS ya
     no se incluye en el runtime (solo se usa como lector independiente en pruebas). Todo
     es código local del mismo origen.
 21. **Enlaces externos** en el pie de página apuntan a GitHub (código, reglas,
@@ -121,8 +121,8 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     `build`, Chromium y `test:e2e` (Node 22). Usa `actions/checkout@v7` y
     `actions/setup-node@v7` (sin aviso de deprecación de Node 20). La publicación en
     GitHub Pages se hace con `scripts/deploy.sh` (rama `gh-pages`) y no depende de la CI.
-29. **Cobertura y estrés:** la suite normal son 239 pruebas unitarias (cobertura motor
-    98.83% stmts / 94.12% ramas / 100% funcs / 99.50% líneas, con umbrales) y 39 e2e.
+29. **Cobertura y estrés:** la suite normal son 240 pruebas unitarias (cobertura motor
+    98.84% stmts / 94.29% ramas / 100% funcs / 99.51% líneas, con umbrales) y 39 e2e.
     `npm run stress` (separado) añade 4,000 XML mutados, 200 lotes aleatorios, 8,000
     facturas válidas (~0.6 s) y 300 mutaciones de REP; no sustituye una validación con
     CFDIs reales timbrados.
