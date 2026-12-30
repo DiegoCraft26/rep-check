@@ -122,6 +122,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `paymentView.ts` | Aplanado, filtros (texto/moneda/alertas REP) y orden de Pagos | `paymentView.test.ts` |
 | `alertSummary.ts` | Conteo de alertas por regla R01–R12 | `alertSummary.test.ts` |
 | `exportExcel.ts` | Libro XLSX de 3 hojas y saneo de celdas | `excel.test.ts` |
+| `exportJson.ts` | Serialización JSON determinista (schema v1) | `exportJson.test.ts` |
 | `xlsxWriter.ts` | Escritor OOXML/ZIP determinista con fflate (estilos, freeze, autofiltro) | `xlsxWriter.test.ts` |
 
 ## Web Worker y protocolo
@@ -166,8 +167,8 @@ lector independiente en las pruebas.
   alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
 - **E2E (Playwright, 11):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
-  `webkitdirectory`, archivo ZIP, filtros/orden de Pagos, accesibilidad desktop/móvil y
-  modo oscuro (axe-core WCAG 2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
+  `webkitdirectory`, archivo ZIP, filtros/orden de Pagos, exportación JSON,
+  accesibilidad desktop/móvil y modo oscuro (axe-core WCAG 2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
 - **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,

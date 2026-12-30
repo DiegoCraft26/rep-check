@@ -39,3 +39,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:02 | 18 | 9-segunda-pasada | 167/167 | 8/8 | sí | sí | Soporte de archivos ZIP en memoria (solo XML, límites anti zip-bomb, errores R01:ZIP_*); 13/13 e2e; cobertura 98.23%/99.12% |
 | 2026-12-30 12:06 | 19 | 9-segunda-pasada | 172/172 | 8/8 | sí | sí | Pagos: filtros moneda DR/alertas REP y orden fecha/monto/pagado/archivo; 14/14 e2e; cobertura 98.23%/99.04% |
 | 2026-12-30 12:10 | 20 | 9-segunda-pasada | 172/172 | 8/8 | sí | sí | 4 capturas reales en docs/screenshots + sección README; homepage/topics GitHub configurados; 14/14 e2e |
+| 2026-12-30 12:09 | 21 | 9-segunda-pasada | 177/177 | 8/8 | sí | sí | Exportación JSON determinista (schema v1) con botón y pruebas; 15/15 e2e; cobertura 98.23%/99.05% |

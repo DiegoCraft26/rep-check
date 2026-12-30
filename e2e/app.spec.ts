@@ -433,6 +433,37 @@ test('pagos: filtros por moneda y alertas REP, orden por fecha/monto/archivo y r
   await expect(page.getByTestId('payment-row')).toHaveCount(totalRows);
 });
 
+test('exportación JSON: descarga resultados locales íntegros, deterministas y sin red', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('export-json-btn').click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^rep-check-conciliacion-\d{8}-\d{4}\.json$/);
+  const jsonText = fs.readFileSync((await download.path())!, 'utf8');
+  const data = JSON.parse(jsonText);
+  expect(data.schema).toBe('rep-check/conciliacion/v1');
+  expect(data.rulesVersion).toBe('1.1.0');
+  expect(data.summary.facturadoMxn).toBe('324800.00');
+  expect(data.invoices).toHaveLength(30);
+  expect(data.payments).toHaveLength(26);
+  expect(data.alerts).toHaveLength(24);
+  expect(data.fileErrors).toHaveLength(6);
+  expect(data.orphans).toHaveLength(1);
+
+  // Segunda descarga: mismo contenido (determinista)
+  const [download2] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('export-json-btn').click(),
+  ]);
+  const jsonText2 = fs.readFileSync((await download2.path())!, 'utf8');
+  expect(jsonText2).toBe(jsonText);
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({
@@ -530,6 +561,11 @@ test('privacidad: cero peticiones de red al procesar XML y exportar Excel', asyn
     page.getByTestId('export-btn').click(),
   ]);
   expect(await download.path()).toBeTruthy();
+  const [jsonDownload] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('export-json-btn').click(),
+  ]);
+  expect(await jsonDownload.path()).toBeTruthy();
   await page.waitForTimeout(400);
 
   expect(requestsDuringProcessing).toEqual([]);

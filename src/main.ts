@@ -1,4 +1,5 @@
 import './style.css';
+import { buildJsonExport } from './engine/exportJson';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { summarizeAlertsByRule } from './engine/alertSummary';
 import { getInvoiceDetails } from './engine/details';
@@ -89,6 +90,7 @@ app.innerHTML = `
             <h2>Resultados de la conciliación</h2>
             <div class="actions" style="margin-top:0">
               <button type="button" class="btn btn-primary" id="export-btn" data-testid="export-btn" disabled>Exportar Excel (.xlsx)</button>
+              <button type="button" class="btn no-print" id="export-json-btn" data-testid="export-json-btn" disabled>Exportar JSON</button>
               <button type="button" class="btn no-print" id="print-btn" data-testid="print-btn">Imprimir / PDF</button>
               <button type="button" class="btn" id="reset-btn" data-testid="reset-btn">Limpiar</button>
             </div>
@@ -317,6 +319,7 @@ const summaryGrid = $('summary-grid');
 const statusPills = $('status-pills');
 const foreignNotice = $('foreign-notice');
 const exportBtn = $('export-btn') as HTMLButtonElement;
+const exportJsonBtn = $('export-json-btn') as HTMLButtonElement;
 const resetBtn = $('reset-btn') as HTMLButtonElement;
 
 const worker = new Worker(new URL('./worker/rep.worker.ts', import.meta.url), {
@@ -356,6 +359,7 @@ function setBusy(value: boolean, text?: string) {
   progress.hidden = !value;
   resetBtn.disabled = value;
   exportBtn.disabled = value || !currentResult;
+  exportJsonBtn.disabled = value || !currentResult;
   resultsSection.setAttribute('aria-busy', String(value));
   if (value) {
     setStatus('busy', text ?? 'Procesando…');
@@ -502,6 +506,7 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
     currentResult = msg.result;
     setBusy(false);
     exportBtn.disabled = false;
+    exportJsonBtn.disabled = false;
     renderResult(msg.result, elapsed);
     const s = msg.result;
     setStatus(
@@ -1249,6 +1254,30 @@ exportBtn.addEventListener('click', async () => {
   }
 });
 
+let exportingJson = false;
+exportJsonBtn.addEventListener('click', () => {
+  if (!currentResult || exportingJson) return;
+  exportingJson = true;
+  exportJsonBtn.disabled = true;
+  try {
+    const json = buildJsonExport(currentResult);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rep-check-conciliacion-${timestampForFile(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  } catch (err: any) {
+    setStatus('error', `No se pudo generar el JSON: ${err?.message ?? 'error'}`);
+  } finally {
+    exportingJson = false;
+    exportJsonBtn.disabled = !currentResult || busy;
+  }
+});
+
 resetBtn.addEventListener('click', (ev) => {
   ev.stopPropagation();
   if (busy) return;
@@ -1261,6 +1290,7 @@ resetBtn.addEventListener('click', (ev) => {
   resultsSection.hidden = true;
   resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;
+  exportJsonBtn.disabled = true;
   processTime.textContent = '';
   fileInput.value = '';
   folderInput.value = '';

@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 21 (2026-12-30, exportación JSON de resultados)
+
+- **Módulo `src/engine/exportJson.ts`:** `buildJsonExport(result)` serializa de forma
+  determinista (sin `generatedAt` ni `elapsedMs`) el esquema
+  `rep-check/conciliacion/v1` con `rulesVersion`, archivos procesados/ignorados,
+  resumen, facturas, egresos, pagos, alertas, errores de archivo y huérfanos.
+- **UI:** botón **Exportar JSON** junto a Excel/Imprimir; descarga local vía Blob
+  (`rep-check-conciliacion-YYYYMMDD-HHmm.json`), deshabilitado sin resultados o
+  durante el procesamiento, y se limpia con “Limpiar”.
+- **Pruebas:** +5 unitarias (`tests/exportJson.test.ts`) y +1 e2e de exportación JSON
+  (integridad, determinismo, sin red; la prueba de privacidad ahora exporta Excel y
+  JSON con 0 peticiones) → **177/177** unitarias y **15/15** e2e; cobertura motor
+  **98.23% stmts / 90.59% ramas / 99.08% funcs / 99.05% líneas** (`exportJson.ts` 100%).
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 20 (2026-12-30, capturas y metadatos del repositorio)
 
 - **Capturas reales de la UI** en `docs/screenshots/`: `light.jpg` (vista clara),

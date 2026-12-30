@@ -134,7 +134,7 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.0.0`).
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 172 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, ZIP, fuzz y propiedades
+npm test                   # 177 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, ZIP, fuzz y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```
