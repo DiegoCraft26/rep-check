@@ -818,6 +818,37 @@ test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móv
   await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
 });
 
+test('página de privacidad estática: navegación local, CSP, axe-core y sin red', async ({ page }) => {
+  await page.goto('/');
+  const privacyLink = page.locator('footer.foot a', { hasText: 'Privacidad del sitio' });
+  await expect(privacyLink).toHaveAttribute('href', './privacidad.html');
+  await privacyLink.click();
+  await expect(page).toHaveURL(/\/privacidad\.html$/);
+  await expect(page.locator('h1')).toContainText('Privacidad — rep-check');
+  await expect(page.locator('main')).toContainText(/ninguna\s+petición\s+de\s+red/);
+  const csp = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute('content');
+  expect(csp).toContain("connect-src 'none'");
+  expect(csp).toContain("script-src 'self'");
+  await expect(page.locator('main')).toBeVisible();
+  const res = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  if (res.violations.length) {
+    throw new Error(
+      'AXE privacidad:\n' +
+        res.violations
+          .map((v) => `${v.id} [${v.impact}] ${v.help}`)
+          .join('\n'),
+    );
+  }
+  expect(res.violations).toEqual([]);
+  await page.getByRole('link', { name: 'Volver a rep-check' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('dropzone')).toBeVisible();
+});
+
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({
   page,
 }) => {

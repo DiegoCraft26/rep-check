@@ -11,7 +11,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
 | 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **177/177** pruebas (12 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **15/15** pruebas |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **16/16** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser.test.ts` (16); `tests/edge-cases.test.ts` (22); `tests/fixtures.test.ts` (30 casos) |
@@ -28,7 +28,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 17 | Exportación Excel 3 hojas | `src/engine/exportExcel.ts` + `src/engine/xlsxWriter.ts` (fflate, XLSX propio) | `tests/excel.test.ts` (8); `tests/xlsxWriter.test.ts` (7); `tests/performance.test.ts` (5,000 XML → XLSX ~216 ms); e2e demo descarga y lee con ExcelJS; smoke live |
 | 18 | Totales consistentes pantalla/Excel | `reconcile.ts` (`summary`) y `exportExcel.ts` (mismas funciones Decimal) | `tests/excel.test.ts` (suma de filas = summary = fila TOTAL); e2e compara `data-raw` de UI con celdas TOTAL |
 | 19 | Procesamiento local / cero peticiones de red | `src/` sin red; CSP de producción `connect-src 'none'`; sin cookies/storage | `e2e/app.spec.ts` (privacidad: 0 `request`, CSP, `fetch` bloqueado); `PRIVACY.md` |
-| 20 | `PRIVACY.md`, `README.md`, `KNOWN_ISSUES.md`, `INFORME-FINAL.md` | Archivos en la raíz | `scripts/verify.sh` valida existencia; revisión de contenido |
+| 20 | `PRIVACY.md`, `README.md`, `KNOWN_ISSUES.md`, `INFORME-FINAL.md`, página `privacidad.html` | Archivos en la raíz | `scripts/verify.sh` valida existencia; revisión de contenido |
 | 21 | No usar XML reales | `fixtures/generate.py` (RFC/nombres/UUID/sellos ficticios); demo empaquetada | `tests/fixtures.test.ts`; revisión de `fixtures/` |
 | 23 | Entrada ZIP con XML (extra) | `src/engine/zip.ts`, worker; límites anti zip-bomb y errores R01:ZIP_* | `tests/zip.test.ts` (7); e2e `archivo ZIP`; `SECURITY.md` |
 | 22 | Deploy GitHub Pages + URL HTTP 200 + demo ficticia | Repo `DiegoCraft26/rep-check`, rama `gh-pages` (`scripts/deploy.sh`), `deploy-url.txt`, `STATUS.json` | `scripts/verify.sh` paso 5 (`curl` HTTP 200 + texto esperado); smoke live con demo de 30 facturas |
@@ -87,7 +87,7 @@ python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest
 npm test                               # 177/177 unitarias (Vitest)
 npm run test:coverage                  # cobertura V8 motor: 98.23% stmts / 99.05% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 15/15 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 16/16 e2e (Playwright, incl. axe-core y privacidad)
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```

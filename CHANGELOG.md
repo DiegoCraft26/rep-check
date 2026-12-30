@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 22 (2026-12-30, página de privacidad en el sitio y e2e en CI)
+
+- **Página estática de privacidad desplegada:** `public/privacidad.html` → servida en
+  `https://diegocraft26.github.io/rep-check/privacidad.html`; HTML/CSS sin scripts, con
+  su propia CSP (`connect-src 'none'`, `script-src 'self'`), soporte claro/oscuro,
+  resumen de datos procesados, ZIP en memoria, ausencia de red, GitHub Pages,
+  verificación, seguridad y contacto. Enlace “Privacidad del sitio” en el pie de la app.
+- **E2E:** nueva prueba que navega desde el pie a la página de privacidad, verifica
+  título, texto, CSP, **axe-core WCAG 2 A/AA sin violaciones**, enlace de regreso y
+  funcionamiento local → **16/16** e2e; 177/177 unitarias.
+- **CI:** `.github/workflows/ci.yml` ahora instala Chromium y ejecuta
+  `npm run test:e2e` además de `npm test` y `npm run build`.
+- **Docs:** README, PRIVACY, SECURITY, ARQUITECTURA, TRAZABILIDAD, INFORME, METRICS y
+  STATUS.
+
 ## Ronda 21 (2026-12-30, exportación JSON de resultados)
 
 - **Módulo `src/engine/exportJson.ts`:** `buildJsonExport(result)` serializa de forma

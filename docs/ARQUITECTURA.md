@@ -168,7 +168,8 @@ lector independiente en las pruebas.
 - **E2E (Playwright, 11):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
   `webkitdirectory`, archivo ZIP, filtros/orden de Pagos, exportación JSON,
-  accesibilidad desktop/móvil y modo oscuro (axe-core WCAG 2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
+  página de privacidad, accesibilidad desktop/móvil y modo oscuro (axe-core WCAG
+  2 A/AA) y rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
 - **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,
@@ -176,7 +177,8 @@ lector independiente en las pruebas.
   contraste >= 4.5:1, foco visible y nombres accesibles. Impresión siempre en paleta clara. Matriz de requisitos en `docs/TRAZABILIDAD.md`.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.
-- **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test` y `npm run build`.
+- **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test`, `npm run build` y
+  `npm run test:e2e` (con Chromium instalado).
 
 ## Build y despliegue
 
@@ -185,7 +187,8 @@ lector independiente en las pruebas.
   aplica para no romper HMR.
 - `scripts/deploy.sh`: `npm run build`, copia `dist/` a una rama huérfana `gh-pages`
   con `.nojekyll` y hace push forzado. GitHub Pages sirve desde `gh-pages`.
-- URL: https://diegocraft26.github.io/rep-check/ (ver `deploy-url.txt`).
+- URL: https://diegocraft26.github.io/rep-check/ (ver `deploy-url.txt`); página de
+  privacidad estática en `./privacidad.html` (`public/privacidad.html`).
 
 ## Decisiones y compromisos
 

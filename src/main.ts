@@ -291,6 +291,7 @@ app.innerHTML = `
       <footer class="foot">
         <div>rep-check v${APP_VERSION} · reglas v${RULES_VERSION} · Motor determinista sin IA · Exportación Excel: ${SHEET_NAMES.length} hojas (${SHEET_NAMES.join(' / ')})</div>
         <div class="links">
+          <a href="./privacidad.html">Privacidad del sitio</a>
           <a href="https://github.com/DiegoCraft26/rep-check" rel="noopener noreferrer">Código en GitHub</a>
           <a href="https://github.com/DiegoCraft26/rep-check/blob/main/PRIVACY.md" rel="noopener noreferrer">Privacidad (PRIVACY.md)</a>
           <a href="https://github.com/DiegoCraft26/rep-check/blob/main/RULES.md" rel="noopener noreferrer">Reglas (RULES.md)</a>

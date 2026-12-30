@@ -1,5 +1,9 @@
 # Privacidad — rep-check
 
+> Página estática publicada en el sitio: **https://diegocraft26.github.io/rep-check/privacidad.html**
+> (enlazada desde el pie de la aplicación; sin scripts ni peticiones de red, con su
+> propia Content-Security-Policy). Este documento `PRIVACY.md` es la versión fuente.
+
 **Resumen:** `rep-check` procesa tus XML **100% dentro de tu navegador**. Tus archivos no
 se suben, no se envían a ningún servidor y no se comparten con terceros. Al procesar XML
 o generar el Excel **no se realiza ninguna petición de red**.

@@ -127,6 +127,7 @@ tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtu
                     ordenamiento, detalles, propiedades aleatorias, ZIP, fuzz y rendimiento
 e2e/                Pruebas Playwright: demo, filtros, Excel, privacidad/CSP,
                     rendimiento y accesibilidad WCAG 2 A/AA con axe-core
+public/privacidad.html Página estática de privacidad publicada en el sitio
 scripts/verify.sh   Verificador independiente del proyecto
 scripts/deploy.sh   Build + publicación de dist/ en gh-pages
 RULES.md            Las 12 reglas SAT con fundamento, códigos y comportamiento
