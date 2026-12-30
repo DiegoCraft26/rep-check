@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 39 (2026-12-30, invariantes sobre lotes aleatorios y móvil ampliado)
+
+- **Pruebas de invariantes (`tests/invariants.test.ts`, +3 unitarias):** 20
+  subconjuntos aleatorios de fixtures + lote completo verifican: determinismo del JSON
+  exportado, independencia del orden de entrada, sumas MXN exactas
+  (`facturado = Σ total`, `pagado = Σ pagado`, `saldo = Σ saldo`), `saldo = total −
+  pagado` (con `NO_PPD` en 0), coherencia estado/saldo, alertas bien formadas
+  (`R01`–`R12`, prefijo de código, severidad, mensaje) y validez contra el JSON Schema
+  con Ajv.
+- **E2E móvil ampliado (390×844):** filtros de facturas, limpiar filtros, detalle de
+  factura, filtro de pagos con columna Alertas REP, filtro de alertas R08 y axe-core,
+  verificando ausencia de desbordamiento horizontal en cada paso → **217/217**
+  unitarias y **21/21** e2e.
+- **Cobertura motor:** **98.82% stmts / 93.47% ramas / 100% funcs / 99.50% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 38 (2026-12-30, ayudas contextuales y preguntas frecuentes)
 
 - **Ayudas contextuales accesibles:** los badges de estado (`PAGADA`, `PARCIAL`,

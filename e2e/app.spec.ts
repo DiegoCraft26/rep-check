@@ -1016,8 +1016,32 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   if (results.violations.length) throw new Error('AXE mobile results:\n' + format(results.violations));
   expect(results.violations).toEqual([]);
 
+  // Filtros, limpiar y detalle en móvil sin desbordamiento horizontal
+  await page.getByTestId('invoice-search').fill('zzz-sin-coincidencias');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await page.getByTestId('invoice-clear-filters').click();
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await page.getByTestId('invoice-toggle').first().click();
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await page.getByTestId('invoice-toggle').first().click();
+
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-row').first()).toBeVisible();
+  await page.getByTestId('payment-search').fill('13-rep-totales-mal');
+  await expect(page.getByTestId('payment-row')).toHaveCount(1);
+  await expect(page.getByTestId('payment-alerts-cell').first()).toContainText(
+    'R10:TOTALES_INCONSISTENTES',
+  );
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await page.getByTestId('payment-clear-filters').click();
+
   await page.getByTestId('tab-alerts').click();
   await expect(page.getByTestId('rule-summary')).toBeVisible();
+  await page.getByTestId('alert-rule').selectOption('R08');
+  await expect(page.getByTestId('alert-row')).toHaveCount(3);
   expect(await overflow()).toBeLessThanOrEqual(1);
   const alerts = await new AxeBuilder({ page }).withTags(tags).analyze();
   if (alerts.violations.length) throw new Error('AXE mobile alerts:\n' + format(alerts.violations));
