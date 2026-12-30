@@ -583,6 +583,65 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   expect(alerts.violations).toEqual([]);
 });
 
+test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móvil e impresión clara', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const format = (violations: any[]) =>
+    violations
+      .map(
+        (v) =>
+          `${v.id} [${v.impact}] ${v.help}: ${v.nodes
+            .map((n: any) => n.target.join(' '))
+            .join(' | ')}`,
+      )
+      .join('\n');
+  const assertAxe = async (label: string) => {
+    const res = await new AxeBuilder({ page }).withTags(tags).analyze();
+    if (res.violations.length) throw new Error(`AXE dark ${label}:\n` + format(res.violations));
+    expect(res.violations).toEqual([]);
+  };
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  expect(bg).toBe('rgb(12, 20, 31)');
+  await assertAxe('initial');
+
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await assertAxe('results');
+
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('rule-summary')).toBeVisible();
+  await assertAxe('alerts');
+
+  // Móvil en modo oscuro
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTestId('tab-invoices').click();
+  await expect(page.getByTestId('panel-invoices')).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+  await assertAxe('mobile results');
+
+  // Impresión: debe usar paleta clara aunque el sistema esté en oscuro
+  await page.emulateMedia({ media: 'print' });
+  const printColors = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    color: getComputedStyle(document.body).color,
+    thColor: getComputedStyle(document.querySelector('table.data th')!).color,
+    thBg: getComputedStyle(document.querySelector('table.data th')!).backgroundColor,
+  }));
+  expect(printColors.bg).toBe('rgb(255, 255, 255)');
+  expect(printColors.color).toBe('rgb(0, 0, 0)');
+  expect(printColors.thColor).toBe('rgb(0, 0, 0)');
+  await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+});
+
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({
   page,
 }) => {

@@ -162,13 +162,13 @@ lector independiente en las pruebas.
   alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
 - **E2E (Playwright, 11):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
-  `webkitdirectory`, accesibilidad desktop y móvil (axe-core WCAG 2 A/AA) y
+  `webkitdirectory`, accesibilidad desktop/móvil y modo oscuro (axe-core WCAG 2 A/AA) y
   rendimiento UI (5,000 XML < 10 s; XLSX del mismo lote en ~216 ms).
 - **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
 - **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,
-  pagos y alertas; regiones desplazables enfocables, contraste >= 4.5:1, foco visible y
-  nombres accesibles. Matriz de requisitos en `docs/TRAZABILIDAD.md`.
+  pagos y alertas, en modo claro y oscuro y en móvil; regiones desplazables enfocables,
+  contraste >= 4.5:1, foco visible y nombres accesibles. Impresión siempre en paleta clara. Matriz de requisitos en `docs/TRAZABILIDAD.md`.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.
 - **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test` y `npm run build`.

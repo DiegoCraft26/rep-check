@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 15 (2026-12-30, modo oscuro automático)
+
+- **Modo oscuro automático** con `@media (prefers-color-scheme: dark)` y variables CSS
+  (fondo `#0c141f`, superficies `#132031/#182a3e`, texto `#e8eff8`, colores de estado
+  y badges ajustados para contraste); `meta color-scheme="light dark"` y `theme-color`
+  claro/oscuro por preferencia.
+- **Impresión siempre en paleta clara:** bloque `@media print` final que restablece
+  variables a blanco/negro y fondos transparentes aunque el sistema esté en oscuro.
+- **Nueva prueba e2e:** verifica fondo oscuro, **axe-core WCAG 2 A/AA sin violaciones**
+  en inicio/resultados/alertas en escritorio y resultados en móvil 390×844, ausencia de
+  desbordamiento y colores de impresión claros (`rgb(255,255,255)` / `rgb(0,0,0)`) →
+  **12/12** e2e; 155/155 unitarias.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, METRICS y STATUS.
+
 ## Ronda 14 (2026-12-30, robustez del parser y cobertura)
 
 - **22 pruebas nuevas de robustez del parser** (`tests/parser-robustness.test.ts`):

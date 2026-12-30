@@ -8,6 +8,8 @@
   --brand: #1e3a5f;
   --brand-2: #146c94;
   --accent: #0a6b5a;
+  --primary-bg: #1e3a5f;
+  --primary-bg-hover: #162f4e;
   --ok: #0f7a52;
   --ok-bg: #e3f6ec;
   --warn: #8a5a00;
@@ -245,14 +247,14 @@ input:focus-visible,
 }
 
 .btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #162f4e;
-  border-color: #162f4e;
+  background: var(--primary-bg-hover);
+  border-color: var(--primary-bg-hover);
 }
 
 .btn-accent {
@@ -944,5 +946,196 @@ th[aria-sort='descending'] .sort-icon {
   tr,
   .rule-item {
     break-inside: avoid;
+  }
+}
+
+/* ---------- Modo oscuro automático (prefers-color-scheme: dark) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0c141f;
+    --surface: #132031;
+    --surface-2: #182a3e;
+    --ink: #e8eff8;
+    --muted: #b4c3d5;
+    --line: #2c4058;
+    --brand: #9cc8f5;
+    --brand-2: #7cc0e8;
+    --accent: #0a6b5a;
+    --primary-bg: #1f5c96;
+    --primary-bg-hover: #174a7a;
+    --ok: #7ee2b8;
+    --ok-bg: #10382c;
+    --warn: #ffd166;
+    --warn-bg: #3d2f0e;
+    --err: #ff9aa2;
+    --err-bg: #471a20;
+    --info: #9ecbff;
+    --info-bg: #153552;
+    --review: #d4b3ff;
+    --review-bg: #2f2047;
+  }
+
+  .dropzone {
+    border-color: #3f5d7a;
+    background: linear-gradient(180deg, #17293c, #122133);
+  }
+
+  .dropzone:hover,
+  .dropzone:focus-visible {
+    background: #1d3550;
+  }
+
+  .dropzone.dragover {
+    background: #133a31;
+    border-color: var(--accent);
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #1f3550;
+    border-color: #4a6a8a;
+  }
+
+  .btn-accent {
+    background: #0a6b5a;
+    border-color: #0a6b5a;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #085547;
+    border-color: #085547;
+  }
+
+  .status-bar.busy {
+    border-color: #2f5f8a;
+    background: #142c44;
+  }
+
+  .status-bar.done {
+    border-color: #2a7a5e;
+    background: #103327;
+  }
+
+  .status-bar.error {
+    border-color: #7a323c;
+  }
+
+  .progress {
+    background: #263a50;
+  }
+
+  .pill,
+  .tab .count,
+  .rule-chip .rule-count {
+    background: #22374c;
+  }
+
+  .badge.NO_PPD {
+    background: #253647;
+    color: #d5e0ec;
+  }
+
+  .tab:hover {
+    background: var(--surface-2);
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--surface-2);
+  }
+
+  table.data th {
+    background: #1e3348;
+  }
+
+  table.data td {
+    border-bottom-color: #223449;
+  }
+
+  table.data tbody tr:nth-child(even) {
+    background: #152638;
+  }
+
+  table.data tbody tr:hover {
+    background: #1b3148;
+  }
+
+  .rule-item code {
+    background: #23384e;
+  }
+
+  .notice {
+    border-color: #6b5a2a;
+    background: #2a2412;
+    color: #f3d58a;
+  }
+
+  .skip-link {
+    background: var(--surface);
+    color: var(--brand);
+  }
+
+  .detail-row td {
+    background: #112032;
+  }
+
+  .detail-table th {
+    background: #1c3146;
+  }
+
+  .rule-chip:hover {
+    background: #1f3550;
+    border-color: #4a6a8a;
+  }
+
+  .rule-chip.has-errors {
+    border-color: #7a323c;
+  }
+
+  .rule-chip.has-warns {
+    border-color: #6b5a2a;
+  }
+
+  .rule-chip.active {
+    background: #1b3b56;
+  }
+}
+
+/* ---------- La impresión siempre usa paleta clara ---------- */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --ink: #000;
+    --muted: #333;
+    --line: #999;
+    --brand: #1e3a5f;
+    --brand-2: #146c94;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .card,
+  .stat,
+  .table-wrap,
+  .detail-row td,
+  .detail-table th,
+  table.data tbody tr:nth-child(even),
+  table.data tbody tr:hover {
+    background: #fff !important;
+  }
+  .pill,
+  .badge,
+  .rule-chip {
+    background: transparent !important;
+    color: #000 !important;
+    border-color: #666 !important;
+  }
+  .notice {
+    border-color: #999 !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 }

@@ -6,7 +6,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Repositorio:** https://github.com/DiegoCraft26/rep-check
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Estado de esta edición:** MVP completo desplegado; segunda pasada de calidad en curso
-(ronda 14) hasta la ventana de cierre (18:25 CST).
+(ronda 15) hasta la ventana de cierre (18:25 CST).
 
 ## Resumen ejecutivo
 
@@ -14,11 +14,11 @@ Se construyó `rep-check` con TypeScript + Vite + Web Worker + Vitest + Playwrig
 motor determinista sin IA en runtime, aritmética decimal exacta (`decimal.js`),
 parser CFDI 4.0 / Pagos 2.0, cruce por UUID con parcialidades y REP que paga varias
 facturas, 12 reglas SAT documentadas, 30 fixtures sintéticos generados por
-`fixtures/generate.py`, 155 pruebas unitarias en verde, 11 pruebas e2e (incluyendo
+`fixtures/generate.py`, 155 pruebas unitarias en verde, 12 pruebas e2e (incluyendo
 privacidad con cero peticiones de red y rendimiento de 5,000 XML <10 s), exportación
 Excel de 3 hojas con totales consistentes y despliegue en GitHub Pages.
 
-## Métricas verificadas (ronda 14)
+## Métricas verificadas (ronda 15)
 
 | Métrica | Meta | Resultado |
 |---|---:|---:|
