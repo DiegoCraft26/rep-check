@@ -1,5 +1,20 @@
 # Changelog — rep-check
 
+## Ronda 19 (2026-12-30, filtros y orden en la pestaña Pagos)
+
+- **Módulo puro `src/engine/paymentView.ts`:** `flattenPagos`, `pagoMatchesFilters`,
+  `filterAndSortPagos`, `isPagosSortKey`; cada renglón incluye alertas del REP y texto
+  de búsqueda; ordenamiento numérico con `Decimal` (fecha, monto, pagado, archivo) con
+  estabilidad en empates.
+- **UI pestaña Pagos:** filtros por **Moneda DR** (Todas/MXN/USD/EUR/Otra moneda),
+  **Alertas REP** (Todas/Con/Sin), **Orden** (fecha ↓/↑, monto ↓/↑, imp. pagado ↓,
+  archivo A-Z, original), además de la búsqueda; contador “X de Y documentos” y
+  `data-*` en filas para pruebas. “Limpiar” restablece controles.
+- **Pruebas:** +5 unitarias (`tests/paymentView.test.ts`) y +1 e2e de pagos → **172/172**
+  unitarias y **14/14** e2e; cobertura motor **98.23% stmts / 90.59% ramas / 99.07%
+  funcs / 99.04% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 18 (2026-12-30, soporte de archivos ZIP)
 
 - **Entrada ZIP en el navegador:** el worker expande `.zip` en memoria con `fflate`,

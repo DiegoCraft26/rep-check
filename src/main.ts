@@ -3,6 +3,12 @@ import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { summarizeAlertsByRule } from './engine/alertSummary';
 import { getInvoiceDetails } from './engine/details';
 import { isInvoiceSortKey, sortInvoices, type InvoiceSortKey, type SortDir } from './engine/sort';
+import {
+  filterAndSortPagos,
+  flattenPagos,
+  isPagosSortKey,
+  type PagosSortKey,
+} from './engine/paymentView';
 import { processXmlFiles } from './engine/reconcile';
 import { RULES, RULES_VERSION } from './engine/rules';
 import type { Alert, InvoiceResult, ReconcileResult, StatusCounts } from './engine/types';
@@ -163,6 +169,33 @@ app.innerHTML = `
             <div class="toolbar">
               <label class="field">Buscar
                 <input id="payment-search" type="search" placeholder="UUID, archivo, folio, monto…" data-testid="payment-search" />
+              </label>
+              <label class="field">Moneda DR
+                <select id="payment-currency" data-testid="payment-currency">
+                  <option value="">Todas</option>
+                  <option value="MXN">MXN</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="__OTRAS__">Otra moneda</option>
+                </select>
+              </label>
+              <label class="field">Alertas REP
+                <select id="payment-alerts" data-testid="payment-alerts">
+                  <option value="">Todas</option>
+                  <option value="__CON__">Con alertas</option>
+                  <option value="__SIN__">Sin alertas</option>
+                </select>
+              </label>
+              <label class="field">Orden
+                <select id="payment-sort" data-testid="payment-sort">
+                  <option value="">Original (archivo)</option>
+                  <option value="fecha:desc">Fecha pago ↓</option>
+                  <option value="fecha:asc">Fecha pago ↑</option>
+                  <option value="monto:desc">Monto pago ↓</option>
+                  <option value="monto:asc">Monto pago ↑</option>
+                  <option value="pagado:desc">Imp. pagado ↓</option>
+                  <option value="archivo:asc">Archivo A-Z</option>
+                </select>
               </label>
               <span class="table-meta" id="payment-count" data-testid="payment-count">0 pagos</span>
             </div>
@@ -968,69 +1001,38 @@ document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) 
 ($('invoice-currency') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-alerts') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 
-interface FlatPagoRow {
-  file: string;
-  payUuid: string;
-  fechaPago: string;
-  facturaUuid: string;
-  folio: string;
-  monedaDR: string;
-  parcialidad: number;
-  saldoAnt: string;
-  pagado: string;
-  insoluto: string;
-  montoPago: string;
-  search: string;
-}
-
-function flattenPagos(result: ReconcileResult): FlatPagoRow[] {
-  const rows: FlatPagoRow[] = [];
-  for (const pay of result.payments) {
-    for (const pago of pay.pagos) {
-      for (const d of pago.doctos) {
-        rows.push({
-          file: pay.file,
-          payUuid: pay.uuid,
-          fechaPago: pago.fechaPago,
-          facturaUuid: d.idDocumento,
-          folio: d.folio,
-          monedaDR: d.monedaDR,
-          parcialidad: d.numParcialidad,
-          saldoAnt: d.impSaldoAnt,
-          pagado: d.impPagado,
-          insoluto: d.impSaldoInsoluto,
-          montoPago: pago.monto,
-          search: [
-            pay.file,
-            pay.uuid,
-            pago.fechaPago,
-            pago.formaDePago,
-            pago.monedaP,
-            pago.monto,
-            d.idDocumento,
-            d.folio,
-            d.monedaDR,
-            d.impPagado,
-          ]
-            .join(' ')
-            .toLowerCase(),
-        });
-      }
-    }
-  }
-  return rows;
-}
-
 function renderPayments() {
   const result = currentResult;
   if (!result) return;
-  const q = ($('payment-search') as HTMLInputElement).value.trim().toLowerCase();
-  const rows = flattenPagos(result).filter((r) => !q || r.search.includes(q));
+  const allRows = flattenPagos(result);
+  const sortRaw = ($('payment-sort') as HTMLSelectElement).value;
+  let sortKey: PagosSortKey | null = null;
+  let sortDir: SortDir = 'asc';
+  if (sortRaw) {
+    const [k, d] = sortRaw.split(':');
+    if (isPagosSortKey(k)) {
+      sortKey = k;
+      sortDir = d === 'desc' ? 'desc' : 'asc';
+    }
+  }
+  const rows = filterAndSortPagos(allRows, {
+    query: ($('payment-search') as HTMLInputElement).value,
+    moneda: ($('payment-currency') as HTMLSelectElement).value,
+    alertas: ($('payment-alerts') as HTMLSelectElement).value,
+    sortKey,
+    sortDir,
+  });
   const shown = rows.slice(0, MAX_RENDER_ROWS);
   const frag = document.createDocumentFragment();
   for (const r of shown) {
     const tr = document.createElement('tr');
     tr.dataset.testid = 'payment-row';
+    tr.dataset.monedaDR = r.monedaDR;
+    tr.dataset.fecha = r.fechaPago;
+    tr.dataset.monto = r.montoPago;
+    tr.dataset.pagado = r.pagado;
+    tr.dataset.repAlerts = r.alertCodes.length > 0 ? '1' : '0';
+    if (r.alertCodes.length > 0) tr.title = `Alertas REP: ${r.alertCodes.join(', ')}`;
     tr.append(
       makeCell(r.file, 'mono'),
       makeCell(r.payUuid, 'mono uuid'),
@@ -1061,19 +1063,23 @@ function renderPayments() {
     td.textContent =
       result.payments.length === 0
         ? 'No se encontraron complementos de pago (REP) en el lote.'
-        : 'No hay pagos que coincidan con el filtro.';
+        : 'No hay pagos que coincidan con los filtros.';
     tr.append(td);
     tbody.append(tr);
   }
   const countEl = $('payment-count');
+  const totalRows = allRows.length;
   countEl.textContent =
-    rows.length === result.payments.reduce((acc, p) => acc + p.pagos.reduce((a, pg) => a + pg.doctos.length, 0), 0)
+    rows.length === totalRows
       ? `${rows.length} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`
-      : `${rows.length} documento(s) relacionado(s)`;
+      : `${rows.length} de ${totalRows} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`;
   if (rows.length > MAX_RENDER_ROWS) countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
 }
 
-($('payment-search') as HTMLInputElement).addEventListener('input', renderPayments);
+($('payment-search') as HTMLInputElement).addEventListener('input', () => renderPayments());
+($('payment-currency') as HTMLSelectElement).addEventListener('change', () => renderPayments());
+($('payment-alerts') as HTMLSelectElement).addEventListener('change', () => renderPayments());
+($('payment-sort') as HTMLSelectElement).addEventListener('change', () => renderPayments());
 
 function alertMatches(a: Alert, q: string, rule: string, severity: string): boolean {
   if (rule && a.ruleId !== rule) return false;
@@ -1264,6 +1270,9 @@ resetBtn.addEventListener('click', (ev) => {
   ($('invoice-currency') as HTMLSelectElement).value = '';
   ($('invoice-alerts') as HTMLSelectElement).value = '';
   ($('payment-search') as HTMLInputElement).value = '';
+  ($('payment-currency') as HTMLSelectElement).value = '';
+  ($('payment-alerts') as HTMLSelectElement).value = '';
+  ($('payment-sort') as HTMLSelectElement).value = '';
   ($('alert-search') as HTMLInputElement).value = '';
   ($('alert-rule') as HTMLSelectElement).value = '';
   ($('alert-severity') as HTMLSelectElement).value = '';

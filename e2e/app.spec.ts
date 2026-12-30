@@ -339,6 +339,100 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
   await expect(page.locator('header.top')).toBeVisible();
 });
 
+test('pagos: filtros por moneda y alertas REP, orden por fecha/monto/archivo y reinicio', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('panel-payments')).toBeVisible();
+
+  const rowsLoc = page.getByTestId('payment-row');
+  const totalRows = await rowsLoc.count();
+  expect(totalRows).toBeGreaterThan(10);
+
+  // Filtro por moneda DR
+  await page.getByTestId('payment-currency').selectOption('MXN');
+  const mxnCount = await rowsLoc.count();
+  expect(mxnCount).toBeGreaterThan(0);
+  expect(mxnCount).toBeLessThan(totalRows);
+  const monedasMxn = await rowsLoc.evaluateAll((rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.monedaDR),
+  );
+  expect(monedasMxn.every((m) => m === 'MXN')).toBe(true);
+  await expect(page.getByTestId('payment-count')).toContainText(
+    `${mxnCount} de ${totalRows} documento(s) relacionado(s)`,
+  );
+
+  await page.getByTestId('payment-currency').selectOption('__OTRAS__');
+  const otrasCount = totalRows - mxnCount;
+  await expect(rowsLoc).toHaveCount(otrasCount);
+  const monedasOtras = await rowsLoc.evaluateAll((rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.monedaDR),
+  );
+  expect(monedasOtras.every((m) => m !== 'MXN')).toBe(true);
+  expect(monedasOtras).toContain('USD');
+  await page.getByTestId('payment-currency').selectOption('');
+  await expect(rowsLoc).toHaveCount(totalRows);
+
+  // Filtro por alertas del REP
+  await page.getByTestId('payment-alerts').selectOption('__CON__');
+  const conAlertas = await rowsLoc.count();
+  expect(conAlertas).toBeGreaterThan(0);
+  const flagsCon = await rowsLoc.evaluateAll((rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.repAlerts),
+  );
+  expect(flagsCon.every((f) => f === '1')).toBe(true);
+  await page.getByTestId('payment-alerts').selectOption('__SIN__');
+  const sinAlertas = await rowsLoc.count();
+  expect(sinAlertas).toBeGreaterThan(0);
+  expect(conAlertas + sinAlertas).toBe(totalRows);
+  await page.getByTestId('payment-alerts').selectOption('');
+
+  // Orden por monto descendente y fecha descendente
+  const readRowData = (key: string) =>
+    rowsLoc.evaluateAll(
+      (rows, k) => rows.map((r) => (r as HTMLElement).dataset[k] ?? ''),
+      key,
+    );
+  await page.getByTestId('payment-sort').selectOption('monto:desc');
+  const montos = (await readRowData('monto')).map(Number);
+  expect(montos).toEqual([...montos].sort((a, b) => b - a));
+  expect(montos[0]).toBe(40600);
+
+  await page.getByTestId('payment-sort').selectOption('fecha:desc');
+  const fechas = await readRowData('fecha');
+  expect(fechas).toEqual([...fechas].sort((a, b) => b.localeCompare(a)));
+
+  await page.getByTestId('payment-sort').selectOption('archivo:asc');
+  const archivosVisibles = await page.$$eval('[data-testid="payment-row"]', (rows) =>
+    rows.map((r) => (r.querySelector('td')?.textContent ?? '')),
+  );
+  expect(archivosVisibles).toEqual(
+    [...archivosVisibles].sort((a, b) => a.localeCompare(b, 'es')),
+  );
+
+  // Búsqueda combinada con filtro de moneda
+  await page.getByTestId('payment-sort').selectOption('');
+  await page.getByTestId('payment-search').fill('10025000-0000-4000-8000-000000000001');
+  await expect(rowsLoc).toHaveCount(1);
+  await expect(rowsLoc.first()).toContainText('25-moneda-usd-pago-mxn');
+  await expect(rowsLoc.first()).toContainText('USD');
+
+  // Reinicio limpia controles y filtros
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('results')).toBeHidden();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-search')).toHaveValue('');
+  await expect(page.getByTestId('payment-currency')).toHaveValue('');
+  await expect(page.getByTestId('payment-alerts')).toHaveValue('');
+  await expect(page.getByTestId('payment-sort')).toHaveValue('');
+  await expect(page.getByTestId('payment-row')).toHaveCount(totalRows);
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({

@@ -28,7 +28,9 @@
      relacionadas. Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
-     saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda.
+     saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda, filtros por
+     moneda DR y alertas del REP, y ordenamiento por fecha, monto, importe pagado o
+     archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
      regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
@@ -92,6 +94,7 @@ src/engine/
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
+  paymentView.ts    Aplanado, filtros y orden de los documentos de Pagos
   alertSummary.ts   Resumen determinista de alertas por regla (R01–R12)
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   xlsxWriter.ts     Escritor OOXML/ZIP propio con fflate (sin ExcelJS en runtime)
@@ -183,7 +186,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.26% de sentencias y 99.22% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.23% de sentencias y 99.04% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)
