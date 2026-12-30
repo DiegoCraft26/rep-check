@@ -1,5 +1,13 @@
 # Changelog — rep-check
 
+## Ronda 106 (2026-12-30, CI 52850130730 y consolidación de evidencia)
+
+- **CI:** run `52850130730` del commit `c524bc9` → **success**; documentado en
+  `INFORME-FINAL.md` junto al clon limpio `c01b10c` (240/240, cobertura 98.84% /
+  94.73% / 100% / 99.51%, stress 4/4, build 315.23 kB / 68.87 kB gzip, 39/39 e2e).
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y
+  **39/39** e2e.
+
 ## Ronda 105 (2026-12-30, clon limpio c01b10c y e2e 12× 468/468)
 
 - **Clon limpio del repo público (commit `c01b10c`):** `FIXTURES OK`; `npm ci`;
