@@ -11,8 +11,11 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T11:31:00-06:00",
-  "notes": "Ronda 6: resumen clicable por regla R01-R12 en pestaña Alertas (conteos+severidad+filtro sincronizado) con alertSummary.ts; botón Imprimir/PDF y estilos @media print; 120/120 unitarias y 9/9 e2e; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T11:34:00-06:00",
+  "notes": "Ronda 7: npm audit 10 avisos -> 0 vulnerabilidades (fast-xml-parser 5.12.2, Vite 8.4.6, Vitest 5.1.2, TypeScript 7.1.2, overrides unzipper 0.12.5/uuid 11.1.1); cobertura V8 ~89.7% sentencias / ~95.9% líneas; SECURITY.md y docs/ARQUITECTURA.md; 120/120 unitarias y 9/9 e2e; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
-  "deploy_ok": true
+  "deploy_ok": true,
+  "audit_vulnerabilities": 0,
+  "coverage_statements_pct": 89.65,
+  "coverage_lines_pct": 95.86
 }

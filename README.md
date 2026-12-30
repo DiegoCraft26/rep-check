@@ -68,6 +68,8 @@ npm run dev            # servidor local Vite
 npm test               # pruebas unitarias (Vitest)
 npm run build          # TypeScript + build de producción a dist/
 npm run test:e2e       # Playwright contra dist/ (requiere build previo)
+npm run test:coverage  # cobertura V8 del motor (src/engine/)
+npm run audit          # npm audit (0 vulnerabilidades)
 bash scripts/verify.sh # verificación completa (tests, build, e2e, STATUS, deploy HTTP 200)
 npm run fixtures       # regenera los 30 fixtures sintéticos y manifest.json
 npm run deploy         # publica dist/ en la rama gh-pages (GitHub Pages)
@@ -102,7 +104,9 @@ scripts/verify.sh   Verificador independiente del proyecto
 scripts/deploy.sh   Build + publicación de dist/ en gh-pages
 RULES.md            Las 12 reglas SAT con fundamento, códigos y comportamiento
 PRIVACY.md          Política de privacidad y método de verificación
+SECURITY.md         Modelo de amenazas, controles de seguridad y cadena de suministro
 KNOWN_ISSUES.md     Limitaciones y fallas conocidas
+docs/ARQUITECTURA.md Arquitectura técnica, flujo de datos y decisiones
 METRICS.md          Bitácora de métricas por ronda
 metrics.jsonl       Métricas en JSON por línea
 STATUS.json         Estado actual del proyecto y URL desplegada
@@ -164,7 +168,8 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 
 ### Verificación
 
-`bash scripts/verify.sh` ejecuta, en orden:
+`npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
+es ~90% de sentencias y ~96% de líneas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)
 2. `npm run build` y comprueba `dist/index.html`

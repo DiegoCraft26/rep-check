@@ -25,3 +25,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:26 | 4 | 9-segunda-pasada | 110/110 | 8/8 | sí | sí | Ordenamiento de facturas con aria-sort y pruebas de entradas inválidas; 8/8 e2e; deploy actualizado |
 | 2026-12-30 11:29 | 5 | 9-segunda-pasada | 115/115 | 8/8 | sí | sí | Pruebas de propiedades con PRNG + CSP estricta en producción (connect-src none) verificada en e2e |
 | 2026-12-30 11:31 | 6 | 9-segunda-pasada | 120/120 | 8/8 | sí | sí | Resumen por regla clicable en Alertas e impresión/PDF con @media print; 9/9 e2e |
+| 2026-12-30 11:34 | 7 | 9-segunda-pasada | 120/120 | 8/8 | sí | sí | Auditoría: npm audit 0 vulns (upgrades+overrides); cobertura motor ~90% stmts/~96% líneas; SECURITY.md y ARQUITECTURA |

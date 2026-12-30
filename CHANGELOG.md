@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 7 (2026-12-30, seguridad, dependencias y arquitectura)
+
+- **Auditoría de dependencias:** `npm audit` pasó de 10 avisos (incluyendo 2 high y 3
+  critical) a **0 vulnerabilidades**: `fast-xml-parser` 5.12.2, Vite 8.4.6,
+  Vitest 5.1.2, coverage V8 5.1.2, TypeScript 7.1.2, `@types/node` 26.6.12,
+  `@playwright/test` 1.66.1 y `overrides` para `unzipper` 0.12.5 y `uuid` 11.1.1.
+- **Cobertura:** script `npm run test:coverage` (V8) sobre `src/engine/`:
+  ~89.7% sentencias, ~95.9% líneas, 95.2% funciones; `coverage/` ignorado por git.
+- **Documentación de seguridad y arquitectura:** `SECURITY.md` (modelo de amenazas,
+  controles XXE/XSS/fórmulas/CSP, cadena de suministro, riesgos residuales,
+  verificación) y `docs/ARQUITECTURA.md` (componentes, flujo de datos, estados,
+  módulos, worker, Excel, fixtures, pruebas y despliegue).
+- **Scripts:** `npm run audit`, `npm run test:coverage`.
+- **Verificación:** 120/120 unitarias, 9/9 e2e, build y deploy bajo Vite 8 y
+  `fast-xml-parser` 5.12.2; `npm audit` = 0.
+
 ## Ronda 6 (2026-12-30, resumen por regla e impresión)
 
 - **Resumen por regla en Alertas:** 12 chips clicables (R01–R12) con conteo de
