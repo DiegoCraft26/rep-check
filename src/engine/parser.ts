@@ -45,15 +45,6 @@ function attr(node: any, key: string): string {
   return String(v).trim();
 }
 
-function textOf(value: any): string {
-  if (value === undefined || value === null) return '';
-  if (typeof value === 'object') {
-    const t = (value as any)['#text'];
-    return t === undefined || t === null ? '' : String(t).trim();
-  }
-  return String(value).trim();
-}
-
 function errorResult(
   file: string,
   ruleId: RuleId,
@@ -117,26 +108,9 @@ function parseRelacionados(root: any): string[] {
 }
 
 function parseInvoice(file: string, root: any, timbreInfo: { uuid: string }): ParseResult {
+  // Version y TipoDeComprobante ya se validaron en parseXmlFile.
   const version = attr(root, 'Version');
-  if (version !== '4.0') {
-    return errorResult(
-      file,
-      'R01',
-      'VERSION_NO_SOPORTADA',
-      `Versión de CFDI ${version || '(vacía)'} no soportada; solo se procesa CFDI 4.0.`,
-    );
-  }
-
   const tipo = attr(root, 'TipoDeComprobante');
-  if (tipo !== 'I' && tipo !== 'E') {
-    return errorResult(
-      file,
-      'R01',
-      'TIPO_NO_SOPORTADO',
-      `TipoDeComprobante ${tipo || '(vacío)'} no soportado en este documento.`,
-    );
-  }
-
   const emisor = arr(root.Emisor)[0] ?? {};
   const receptor = arr(root.Receptor)[0] ?? {};
   const fecha = attr(root, 'Fecha');
@@ -281,24 +255,8 @@ function parsePago(node: any): PagoItem | string {
 }
 
 function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): ParseResult {
+  // Version y TipoDeComprobante ya se validaron en parseXmlFile.
   const version = attr(root, 'Version');
-  if (version !== '4.0') {
-    return errorResult(
-      file,
-      'R01',
-      'VERSION_NO_SOPORTADA',
-      `Versión de CFDI ${version || '(vacía)'} no soportada; solo se procesa CFDI 4.0.`,
-    );
-  }
-  const tipo = attr(root, 'TipoDeComprobante');
-  if (tipo !== 'P') {
-    return errorResult(
-      file,
-      'R01',
-      'TIPO_NO_SOPORTADO',
-      `TipoDeComprobante ${tipo || '(vacío)'} no corresponde a un complemento de pago.`,
-    );
-  }
   const emisor = arr(root.Emisor)[0] ?? {};
   const receptor = arr(root.Receptor)[0] ?? {};
   const fecha = attr(root, 'Fecha');
@@ -345,7 +303,8 @@ function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): Pa
   }
 
   const totalesNode = arr(pagosNode.Totales)[0];
-  const hasTotales = !!(totalesNode && typeof totalesNode === 'object');
+  // Un nodo <Totales/> vacío llega como cadena ''; sigue existiendo para R03.
+  const hasTotales = totalesNode !== undefined && totalesNode !== null;
   const montoTotalPagos = hasTotales ? attr(totalesNode, 'MontoTotalPagos') : '';
   const pagos: PagoItem[] = [];
   const problemas: string[] = [];

@@ -1,5 +1,24 @@
 # Changelog — rep-check
 
+## Ronda 14 (2026-12-30, robustez del parser y cobertura)
+
+- **22 pruebas nuevas de robustez del parser** (`tests/parser-robustness.test.ts`):
+  entrada no-string/BOM, Version/TipoDeComprobante ausentes, todos los campos
+  obligatorios ausentes, numéricos inválidos (SubTotal/Total/IVA/TipoCambioP),
+  entidades XML/CDATA/comentarios, atributo duplicado, texto plano, múltiples
+  `CfdiRelacionados`, REP sin campos del comprobante, Pagos sin Version, Totales
+  vacío/numérico inválido, sin nodos Pago, cada atributo de Pago ausente/inválido,
+  DoctoRelacionado sin campos/enumera faltantes, IdDocumento no UUID, numéricos y
+  parcialidad inválidos, Pago vacío y complementos separados → **155/155** unitarias.
+- **Corrección real:** un nodo `<pago20:Totales/>` vacío ahora se detecta como
+  presente y reporta `Totales.MontoTotalPagos vacío` (`R03:REP_INCOMPLETO`) en lugar
+  de tratarse como ausente.
+- **Limpieza:** eliminado código muerto (`textOf`, validaciones duplicadas de
+  Version/TipoDeComprobante dentro de parseInvoice/parsePayment).
+- **Cobertura V8 del motor:** **98.10% sentencias / 89.73% ramas / 98.94% funciones /
+  99.21% líneas**; `parser.ts` 97.32% stmts / 93.85% branches.
+- **Docs:** README, SECURITY, ARQUITECTURA, TRAZABILIDAD, INFORME, METRICS y STATUS.
+
 ## Ronda 13 (2026-12-30, rendimiento XLSX y viewport móvil)
 
 - **Rendimiento de exportación XLSX:** nueva prueba con 5,000 XML sintéticos
