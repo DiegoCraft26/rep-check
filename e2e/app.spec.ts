@@ -804,6 +804,20 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
+  // Progreso accesible y manifest web local
+  const progressEl = page.getByTestId('progress');
+  await expect(progressEl).toHaveAttribute('role', 'progressbar');
+  await expect(progressEl).toHaveAttribute('aria-valuemin', '0');
+  await expect(progressEl).toHaveAttribute('aria-valuemax', '100');
+  await expect(progressEl).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', './manifest.webmanifest');
+  const manifestRes = await page.request.get('/manifest.webmanifest');
+  expect(manifestRes.status()).toBe(200);
+  const manifest = await manifestRes.json();
+  expect(manifest.short_name).toBe('rep-check');
+  const homeHtml = await (await page.request.get('/')).text();
+  expect(homeHtml).toContain('<noscript>');
+  expect(homeHtml).toContain('manifest.webmanifest');
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   for (const id of ['invoice-count', 'payment-count', 'alert-count']) {

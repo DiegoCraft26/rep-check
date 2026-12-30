@@ -1,0 +1,19 @@
+{
+  "name": "rep-check — Conciliador CFDI 4.0 PPD vs Complementos de Pago",
+  "short_name": "rep-check",
+  "description": "Conciliador 100% local en navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 36 (2026-12-30, manifest web, noscript y progreso accesible)
+
+- **Manifest web e ícono:** `public/manifest.webmanifest` + `public/icon.svg`
+  (name/short_name/lang/display/theme_color/icono SVG) enlazados desde `index.html`
+  (sin service worker ni red: solo metadatos locales).
+- **Fallback `<noscript>`:** mensaje visible sin JavaScript explicando que el
+  procesamiento es local y requiere JS.
+- **Progreso accesible:** el indicador de carga ahora es `role="progressbar"` con
+  `aria-label`, `aria-valuemin/max` y `aria-valuenow` actualizado durante la lectura;
+  e2e de accesibilidad verifica atributos, manifest (HTTP 200 y JSON) y `<noscript>`
+  en el HTML servido.
+- **Pruebas:** +4 unitarias (`tests/static-assets.test.ts`: HTML, manifest, icono,
+  privacidad estática) → **214/214** unitarias y **20/20** e2e; cobertura motor sin
+  cambios (98.72% stmts / 92.86% ramas / 99.18% funcs / 99.37% líneas).
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 35 (2026-12-30, umbrales de cobertura y pruebas de ramas)
 
 - **Umbrales de cobertura en `vitest.config.ts`:** `npm run test:coverage` ahora falla

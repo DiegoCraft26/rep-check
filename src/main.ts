@@ -85,7 +85,7 @@ app.innerHTML = `
         <div id="status-bar" class="status-bar" role="status" aria-live="polite" data-testid="status-bar">
           <span id="status-text" data-testid="status">Listo para procesar. Arrastra XML o usa la demo.</span>
           <span id="process-time" class="muted" data-testid="process-time"></span>
-          <div id="progress" class="progress" hidden aria-hidden="true" data-testid="progress"><span id="progress-fill"></span></div>
+          <div id="progress" class="progress" role="progressbar" aria-label="Progreso de lectura y procesamiento de XML" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden data-testid="progress"><span id="progress-fill"></span></div>
         </div>
       </section>
 
@@ -395,6 +395,7 @@ function setBusy(value: boolean, text?: string) {
     setStatus('busy', text ?? 'Procesando…');
     processTime.textContent = '';
     progressFill.style.width = '0%';
+    progress.setAttribute('aria-valuenow', '0');
   }
 }
 
@@ -552,6 +553,7 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
   if (msg.type === 'progress') {
     const pct = msg.total > 0 ? Math.round((msg.processed / msg.total) * 100) : 0;
     progressFill.style.width = `${pct}%`;
+    progress.setAttribute('aria-valuenow', String(pct));
     statusText.textContent = `Leyendo XML: ${msg.processed} / ${msg.total} (${pct}%)`;
     return;
   }

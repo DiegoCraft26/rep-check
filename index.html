@@ -10,6 +10,8 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1e3a5f" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c141f" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <title>rep-check — Conciliador CFDI 4.0 PPD vs Complementos de Pago</title>
     <link
       rel="icon"
@@ -17,6 +19,14 @@
     />
   </head>
   <body>
+    <noscript>
+      <p style="margin: 24px auto; max-width: 720px; padding: 16px 20px; font-family: system-ui, sans-serif; background: #fff4d6; color: #5a3d00; border: 1px solid #d9b95c; border-radius: 10px">
+        <strong>rep-check requiere JavaScript.</strong> El conciliador procesa los XML
+        localmente en tu navegador (sin enviar archivos a ningún servidor); activa
+        JavaScript para usar la aplicación o consulta <code>PRIVACY.md</code> en el
+        repositorio.
+      </p>
+    </noscript>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
