@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 86). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 87). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -93,8 +93,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - **GitHub Actions CI:** runs `52821637363` (`426a77f`), `52822912464` (`9a8415e`),
   `52823470691` (`775dec6`), `52824074192` (`f994e4a`), `52824557910` (`c958345`) y
   `52825100363` (`98d2093`), `52826332069` (`030e59d`), `52826669441` (`843f793`),
-  `52827251346` (`4fe38be`), `52828015363` (`317f171`), `52829202700` (`51a2540`) y `52830231487` (`0bbd3f2`) →
-  **success**; jobs con fixtures `--check`,
+  `52827251346` (`4fe38be`), `52828015363` (`317f171`), `52829202700` (`51a2540`) y `52830231487` (`0bbd3f2`), `52832024978` (`bc536c9`) → **success**; jobs con fixtures `--check`,
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 84, commit `0bbd3f2`):** `generate.py --check` → `FIXTURES OK`;

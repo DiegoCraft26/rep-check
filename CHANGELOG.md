@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 87 (2026-12-30, fix de reflow 200% detectado por CI)
+
+- **Fix real de accesibilidad (WCAG 1.4.4/1.4.10):** la nueva prueba de zoom de
+  texto 200% falló en CI (overflow 25 px con fuentes de Ubuntu); se corrigió CSS:
+  `.summary-grid` usa `minmax(min(165px, 100%), 1fr)`, y `.stat`, `.status-bar` y
+  `.pill` añaden `min-width: 0` / `overflow-wrap: anywhere` / `max-width: 100%`.
+  Verificado local e en CI → **38/38** e2e; **239/239** unitarias.
+- **CI:** run `52832024978` del commit `bc536c9` → **success**.
+- **Deploy:** CSS 15.14 kB / JS 314.02 kB en GitHub Pages; smoke live del fix de zoom
+  y suite 35/35 OK.
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS.
+
 ## Ronda 86 (2026-12-30, zoom de texto 200% sin desbordamiento)
 
 - **Nuevo e2e:** con `html { font-size: 200% }` a 1280 px verifica que no hay
