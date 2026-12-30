@@ -100,11 +100,7 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     200; GitHub Pages puede tardar algunos segundos/minutos en propagar un despliegue
     nuevo (se reintenta durante el despliegue).
 
-## Entrada ZIP
-
-27. **Sin service worker:** el manifest y el ícono son metadatos locales; la app no
-    registra service worker ni caché offline persistente. Una vez cargada la página, el
-    procesamiento y las exportaciones funcionan sin red.
+## Entrada ZIP y capacidad offline
 
 26. **Archivos `.zip`:** solo se procesan entradas con extensión `.xml` (sin distinguir
     mayúsculas); los demás archivos del ZIP se ignoran. No hay ZIP recursivo ni ZIP
@@ -113,3 +109,30 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     se omite con aviso `R01:ZIP_LIMITE`. Solo se soportan métodos de compresión
     estándar de `fflate` (almacenar/deflate). Los nombres internos (incluidos `../`)
     se conservan solo como etiqueta de texto en memoria; nunca se escriben en disco.
+27. **Sin service worker:** el manifest y el ícono son metadatos locales; la app no
+    registra service worker ni caché offline persistente. Una vez cargada la página, el
+    procesamiento y las exportaciones funcionan sin red; para abrir la app de nuevo se
+    necesita el sitio o servir `dist/` localmente.
+
+## CI, cobertura y auditoría
+
+28. **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta en push/PR a `main`:
+    fixtures `--check`, `npm ci`, `test:coverage` (umbrales 95/90/95/95), `stress`,
+    `build`, Chromium y `test:e2e` (Node 22). Usa `actions/checkout@v4` y
+    `actions/setup-node@v4`, que muestran un aviso de deprecación de Node 20 en los
+    runners; el job termina en verde igualmente y se actualizará cuando convenga.
+    La publicación en GitHub Pages se hace con `scripts/deploy.sh` (rama `gh-pages`) y
+    no depende de la CI.
+29. **Cobertura y estrés:** la suite normal son 233 pruebas unitarias (cobertura motor
+    98.82% stmts / 93.47% ramas / 100% funcs / 99.50% líneas, con umbrales) y 31 e2e.
+    `npm run stress` (separado) añade 4,000 XML mutados, 200 lotes aleatorios, 8,000
+    facturas válidas (~0.6 s) y 300 mutaciones de REP; no sustituye una validación con
+    CFDIs reales timbrados.
+30. **Verificación documental:** `npm run docs:check` (60 comprobaciones) y
+    `scripts/verify.sh` validan enlaces, artefactos, `STATUS.json`/`metrics.jsonl`,
+    fixtures sintéticos, cifras clave y ausencia de secretos evidentes; no es un
+    escáner de seguridad completo (ver `SECURITY.md` y `docs/DEPENDENCIAS.md`).
+31. **Accesibilidad automatizada:** axe-core WCAG 2 A/AA se ejecuta en escritorio
+    (claro/oscuro), móvil 390×844, 320×640 con estados filtrados, página de privacidad y
+    con `prefers-reduced-motion` y espaciado de texto WCAG 1.4.12; no sustituye una
+    auditoría manual con lectores de pantalla reales.

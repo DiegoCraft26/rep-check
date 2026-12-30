@@ -1,5 +1,8 @@
 # rep-check
 
+[![CI](https://github.com/DiegoCraft26/rep-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoCraft26/rep-check/actions/workflows/ci.yml)
+[![GitHub Pages](https://img.shields.io/badge/Pages-online-0f7a52)](https://diegocraft26.github.io/rep-check/)
+
 **Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.

@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 61). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 62). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -87,8 +87,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;
   incluye `npm run docs:check` (60 comprobaciones documentales) y salidas en
   `agente/evidencia/verify-ronda*.log`.
-- **GitHub Actions CI:** runs `52821637363` (commit `426a77f`, 1m28s) y `52822912464`
-  (commit `9a8415e`, 1m20s) → **success**; run más reciente:
+- **GitHub Actions CI:** runs `52821637363` (commit `426a77f`, 1m28s), `52822912464`
+  (commit `9a8415e`, 1m20s) y el run del commit final de documentación → **success**; jobs con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y e2e:
   con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y `test:e2e`
   (`github-ci-ronda59.log`).
 - **Clon limpio (ronda 50, commit `3c1aabd`):** `generate.py --check` → `FIXTURES OK`;
@@ -164,7 +164,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 
 `README.md`, `RULES.md`, `PRIVACY.md`, `SECURITY.md`, `KNOWN_ISSUES.md`,
 `CHANGELOG.md`, `docs/ARQUITECTURA.md`, `docs/TRAZABILIDAD.md`,
-`docs/OPERACION.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (5 capturas reproducibles con
+`docs/OPERACION.md`, `docs/GUIA-RAPIDA.md`, `docs/DEPENDENCIAS.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (5 capturas reproducibles con
 `npm run screenshots`), `METRICS.md`, `metrics.jsonl`, `STATUS.json`,
 `deploy-url.txt` e `INFORME-FINAL.md`.
 
