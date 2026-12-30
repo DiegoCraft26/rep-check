@@ -103,3 +103,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 16:18 | 83 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Filtro por RFC emisor/receptor en Facturas + unit/e2e; 37/37 e2e; cobertura 98.83%/94.12% |
 | 2026-12-30 16:22 | 84 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | Clon limpio commit 0bbd3f2 (239/239, 37/37 e2e), smoke live 35/35, CI 52830231487 success |
 | 2026-12-30 16:26 | 85 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | SECURITY.md actualizado (reglas 1.1.0, privacidad storage/inline, CI v7); 37/37 e2e |
+| 2026-12-30 16:30 | 86 | 9-segunda-pasada | 239/239 | 8/8 | sí | sí | E2E zoom texto 200% a 1280 sin overflow; 38/38 e2e |

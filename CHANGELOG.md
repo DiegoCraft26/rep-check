@@ -1,5 +1,13 @@
 # Changelog — rep-check
 
+## Ronda 86 (2026-12-30, zoom de texto 200% sin desbordamiento)
+
+- **Nuevo e2e:** con `html { font-size: 200% }` a 1280 px verifica que no hay
+  desbordamiento horizontal en inicio, demo, Facturas, Pagos y Alertas, y que la UI
+  sigue usable → **38/38** e2e; **239/239** unitarias.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS,
+  KNOWN_ISSUES, PLAN, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 85 (2026-12-30, actualización de SECURITY.md)
 
 - **`SECURITY.md` al día:** versión de reglas `1.1.0`; descripción de la e2e de

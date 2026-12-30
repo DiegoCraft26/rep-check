@@ -45,7 +45,7 @@ de conexión.
 | `vite` | 8.4.6 | MIT | Build/bundling y servidor de preview local. |
 | `vitest` | 5.1.2 | MIT | 239 pruebas unitarias (29 archivos). |
 | `@vitest/coverage-v8` | 5.1.2 | MIT | Cobertura V8 con umbrales 95/90/95/95. |
-| `@playwright/test` | 1.66.1 | Apache-2.0 | 37 pruebas e2e en Chromium (incluye axe-core y rendimiento). |
+| `@playwright/test` | 1.66.1 | Apache-2.0 | 38 pruebas e2e en Chromium (incluye axe-core y rendimiento). |
 | `@axe-core/playwright` | 4.14.1 | MPL-2.0 | Auditoría WCAG 2 A/AA automatizada. |
 | `exceljs` | 4.4.0 | MIT | Lector independiente para verificar el XLSX generado; **no** entra en el bundle. |
 | `ajv` | 8.21.0 | MIT | Validación contra el JSON Schema `docs/schema-conciliacion-v1.json`. |

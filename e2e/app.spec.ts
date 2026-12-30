@@ -1338,6 +1338,27 @@ test('filtro por RFC de emisor o receptor y limpieza de filtros', async ({ page 
   await expect(page.getByTestId('invoice-row')).toHaveCount(30);
 });
 
+test('zoom de texto 200% a 1280 px: sin desbordamiento horizontal y UI usable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('dropzone')).toBeVisible();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('summary')).toBeVisible();
+  await expect(page.getByTestId('invoice-row').first()).toBeVisible();
+  await page.getByTestId('tab-payments').click();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await page.getByTestId('tab-alerts').click();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('rule-summary')).toBeVisible();
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {
