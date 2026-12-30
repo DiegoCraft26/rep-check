@@ -1012,10 +1012,12 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
     overflowX: getComputedStyle(el).overflowX,
     scrollable: el.scrollWidth > el.clientWidth,
     tabIndex: (el as HTMLElement).tabIndex,
+    stickyHeader: getComputedStyle(el.querySelector('thead th')!).position,
   }));
   expect(scrollInfo.overflowX).toBe('auto');
   expect(scrollInfo.scrollable).toBe(true);
   expect(scrollInfo.tabIndex).toBe(0);
+  expect(scrollInfo.stickyHeader).toBe('sticky');
 
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
   if (results.violations.length) throw new Error('AXE mobile results:\n' + format(results.violations));
@@ -1231,6 +1233,38 @@ test('desde Pagos se abre el detalle de la factura relacionada y las huérfanas 
   await expect(page.getByTestId('payment-row')).toContainText(
     '10011000-0000-4000-8000-000000000001',
   );
+});
+
+test('seguridad de renderizado: nombres y datos maliciosos se muestran como texto sin XSS', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const factura = fs.readFileSync('fixtures/xml/01-pagada-total/factura.xml', 'utf8');
+  const conHtml = factura.replace(
+    'Folio="1001"',
+    'Folio="&lt;img src=x onerror=&quot;window.__xss2=1&quot;&gt;"',
+  );
+  await page.getByTestId('file-input').setInputFiles({
+    name: '<img src=x onerror="window.__xss=1">.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(conHtml, 'utf8'),
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  const row = page.getByTestId('invoice-row').first();
+  await expect(row).toContainText('<img src=x onerror="window.__xss=1">.xml');
+  await expect(row).toContainText('<img src=x onerror="window.__xss2=1">');
+  expect(await page.locator('[data-testid="invoice-row"] img').count()).toBe(0);
+  const xss = await page.evaluate(() => ({
+    one: (window as any).__xss ?? null,
+    two: (window as any).__xss2 ?? null,
+  }));
+  expect(xss).toEqual({ one: null, two: null });
+  const inlineScripts = await page.evaluate(
+    () => document.querySelectorAll('script:not([src])').length,
+  );
+  expect(inlineScripts).toBe(0);
 });
 
 test('paginación incremental en Alertas: 305 alertas muestran 300 y luego 305', async ({

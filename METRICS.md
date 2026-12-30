@@ -64,3 +64,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 13:36 | 43 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Resumen 8 tarjetas (moneda extranjera, notas de crédito) + capturas regeneradas; 23/23 e2e |
 | 2026-12-30 13:40 | 44 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Auditoría documental: cifras actuales (223/23, cobertura 98.82/93.47/100/99.50, bundle 313 kB) |
 | 2026-12-30 13:44 | 45 | 9-segunda-pasada | 223/223 | 8/8 | sí | sí | Metadatos sociales/canonical + privacidad oscuro/móvil axe (fix overflow 52px); 23/23 e2e |
+| 2026-12-30 13:48 | 46 | 9-segunda-pasada | 224/224 | 8/8 | sí | sí | E2E XSS renderizado + límite >5MB + sticky header; 24/24 e2e; 25 archivos unitarios |

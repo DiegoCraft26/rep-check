@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseXmlFile } from '../src/engine/parser';
+import { processXmlFiles } from '../src/engine/reconcile';
 import { readFixtureFile } from './helpers';
 
 const invoiceXml = () => readFixtureFile('01-pagada-total', 'factura.xml');
@@ -339,5 +340,20 @@ describe('robustez del parser: codificación, espacios de nombres y validaciones
       '10001000-0000-4000-8000-000000000001',
     );
     expect(res.payment.pagos[0].monto).toBe('11600.00');
+  });
+
+  it('rechaza archivos mayores al límite de 5 MB con R01:ARCHIVO_GRANDE', () => {
+    const big = 'x'.repeat(5_000_001);
+    const res = parseXmlFile('grande.xml', big);
+    expect(res.kind).toBe('error');
+    if (res.kind === 'error') {
+      expect(res.error.code).toBe('R01:ARCHIVO_GRANDE');
+      expect(res.error.ruleId).toBe('R01');
+    }
+    const r = processXmlFiles([{ name: 'grande.xml', text: big }]);
+    expect(r.invoices).toHaveLength(0);
+    expect(r.fileErrors).toHaveLength(1);
+    expect(r.fileErrors[0].code).toBe('R01:ARCHIVO_GRANDE');
+    expect(r.summary.errores).toBe(1);
   });
 });

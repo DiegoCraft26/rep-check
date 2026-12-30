@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 45). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 46). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -29,8 +29,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 |---|---:|---:|
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
-| Pruebas unitarias | ≥ 40 | **223 / 223** en verde (Vitest, 26 archivos) |
-| Pruebas e2e | — | **23 / 23** en verde (Playwright) |
+| Pruebas unitarias | ≥ 40 | **224 / 224** en verde (Vitest, 25 archivos) |
+| Pruebas e2e | — | **24 / 24** en verde (Playwright) |
 | Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.47% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **223/223** (26 archivos) |
+| ≥ 40 pruebas unitarias | **224/224** (25 archivos) |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros, orden, fechas, reglas y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -68,18 +68,19 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 ## Evidencia de verificación
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
-- `npm test` → **26 archivos, 223 pruebas aprobadas** (Vitest).
+- `npm test` → **25 archivos, 224 pruebas aprobadas** (Vitest).
 - `npm run test:coverage` → 98.82% stmts / 93.47% ramas / 100% funcs / 99.50%
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
-- `npm run test:e2e` → **23 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
+- `npm run test:e2e` → **24 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
   factura, privacidad sin red, carpeta `webkitdirectory`, rango de fechas, limpiar
   filtros por pestaña, enlaces Alerta/Pago→Factura, accesibilidad/alcance,
   axe-core WCAG 2 A/AA escritorio/móvil/modo oscuro, página de privacidad,
-  paginación incremental 305 alertas y rendimiento 5,000 XML).
+  paginación incremental 305 alertas, seguridad de renderizado/XSS y rendimiento
+  5,000 XML).
 - `npm audit` → **0 vulnerabilidades** (`npm-audit-ronda7.log`, `npm-audit-ronda8.log`,
   `npm-audit-ronda11.log`).
 - `bash scripts/verify.sh` / `npm run verify` → **`VERIFY OK`** (exit 0) en cada ronda;

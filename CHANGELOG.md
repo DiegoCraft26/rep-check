@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 46 (2026-12-30, pruebas de seguridad de renderizado y límites)
+
+- **E2E de seguridad de renderizado:** carga un XML con nombre de archivo
+  `<img src=x onerror="window.__xss=1">.xml` y `Folio` con HTML escapado; verifica que
+  ambos se muestran como texto literal, que no se crean elementos `<img>`, que no hay
+  scripts inline y que no se ejecuta ningún handler (`__xss`/`__xss2` nulos).
+- **Límite de archivo:** prueba unitaria de XML >5,000,000 caracteres →
+  `R01:ARCHIVO_GRANDE` en parser y motor; **+1 e2e** y **+1 unitaria** →
+  **224/224** unitarias (25 archivos) y **24/24** e2e.
+- **Sticky header:** el e2e móvil verifica `position: sticky` en el encabezado de la
+  tabla de facturas (ya implementado en CSS).
+- **Docs:** README, INFORME, SECURITY, TRAZABILIDAD, OPERACION, METRICS y STATUS.
+
 ## Ronda 45 (2026-12-30, metadatos sociales y privacidad en oscuro/móvil)
 
 - **Metadatos:** `index.html` y `privacidad.html` añaden `canonical`, Open Graph
