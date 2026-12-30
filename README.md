@@ -132,6 +132,10 @@ Playwright sobre el build de producción.
 |---|---|
 | ![Alertas y reglas](docs/screenshots/alerts.jpg) | ![Vista móvil](docs/screenshots/mobile.jpg) |
 
+| Pagos con filtro de alertas REP | |
+|---|---|
+| ![Pagos con alertas REP](docs/screenshots/payments.jpg) | |
+
 | Detalle por factura (pagos y nota de crédito) |
 |---|
 | ![Detalle por factura](docs/screenshots/invoice-detail-nc.jpg) |

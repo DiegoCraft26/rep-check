@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 69 (2026-12-30, captura de Pagos y capturas regeneradas)
+
+- **Script de capturas:** `scripts/screenshots.mjs` genera ahora **6 capturas**,
+  añadiendo `payments.jpg` (pestaña Pagos con filtro “Con alertas REP” mostrando la
+  columna de alertas); README incluye la nueva captura y OPERACION actualiza el
+  recuento.
+- **Capturas regeneradas** con `npm run screenshots` sobre el build actual
+  (light, dark, payments, alerts, mobile, invoice-detail-nc). Sin cambios de `src`.
+- **Docs:** README, OPERACION, CHANGELOG, INFORME, METRICS y STATUS. **236/236**
+  unitarias y **33/33** e2e.
+
 ## Ronda 68 (2026-12-30, acciones de CI actualizadas a v7)
 
 - **CI:** `.github/workflows/ci.yml` actualiza `actions/checkout@v4` →

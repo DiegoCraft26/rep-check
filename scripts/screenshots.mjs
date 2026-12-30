@@ -79,6 +79,12 @@ async function main() {
     await save(page, 'dark.jpg');
 
     page = await loadPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+    await page.getByTestId('tab-payments').click();
+    await page.getByTestId('payment-alerts').selectOption('__CON__');
+    await page.locator('#results').scrollIntoViewIfNeeded();
+    await save(page, 'payments.jpg');
+
+    page = await loadPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
     await page.getByTestId('tab-alerts').click();
     await page.locator('#results').scrollIntoViewIfNeeded();
     await save(page, 'alerts.jpg');

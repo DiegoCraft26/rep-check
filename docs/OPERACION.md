@@ -37,7 +37,7 @@ el sitio publicado.
 | `npm run stress` | Suite de estrés/fuzz separada: 4,000 XML mutados, 200 lotes aleatorios, 8,000 facturas válidas (~2 s). |
 | `npm run fixtures` | Regenera `fixtures/xml/` (30 casos, 65 XML) y `fixtures/manifest.json` desde `fixtures/generate.py`. |
 | `python3 fixtures/generate.py --check` | Verifica que fixtures y manifest están sincronizados (`FIXTURES OK`). |
-| `npm run screenshots` | Build + preview local + 5 capturas en `docs/screenshots/` con Playwright. |
+| `npm run screenshots` | Build + preview local + 6 capturas en `docs/screenshots/` con Playwright. |
 | `npm run verify` | Ejecuta `bash scripts/verify.sh` (tests, build, e2e, STATUS/métricas/docs y HTTP 200 de la URL publicada). |
 | `npm run smoke:live` | Suite de 35 comprobaciones funcionales contra el sitio publicado (o `REP_CHECK_URL`): demo, filtros, detalle, enlaces, portapapeles, Excel/JSON/ZIP, privacidad, `privacidad.html` y móvil. |
 | `npm run deploy` | Build y publicación de `dist/` en la rama `gh-pages` (push forzado). |
