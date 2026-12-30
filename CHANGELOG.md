@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 80 (2026-12-30, lote mixto ZIP+XML+no-XML en una carga)
+
+- **Nuevo e2e:** una sola selección con `parcial.zip` (factura + REP dentro), un XML
+  suelto (`sin-rep.xml`) y `nota.txt`; verifica `2 factura(s), 1 REP`, “1 archivo(s) no
+  XML ignorados”, 2 filas y estados `PARCIAL`+`SIN_REP` → **36/36** e2e;
+  **237/237** unitarias.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS,
+  KNOWN_ISSUES, PLAN, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 79 (2026-12-30, clon limpio 237/35 y CI 52828015363)
 
 - **Clon limpio del repo público (commit `317f171`):** `FIXTURES OK`; `npm ci`;

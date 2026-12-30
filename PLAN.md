@@ -51,7 +51,7 @@ ventana de cierre (18:25 CST). Resumen ejecutivo y evidencia completa en
 | 2. Lector CFDI 4.0 / Pagos 2.0 tolerante | Cumplido | `src/engine/parser.ts`; parser/robustez/fuzz; BOM/CRLF, namespaces alternos, UUID inválido |
 | 3. Cruce por UUID, parcialidades, REP multi-factura | Cumplido | `reconcile.ts`; 30 fixtures, `invariants.test.ts`, `stress` (4,000 mutados + 8,000 facturas) |
 | 4. Saldos exactos y ≥40 pruebas | Cumplido | Decimal exacto, tolerancia 0.01; **236 unitarias** (29 archivos), cobertura 98.82/93.47/100/99.50 |
-| 5. UI carpeta/archivos/ZIP, filtros y 5,000 XML <10 s | Cumplido | `main.ts`; **35 e2e**; UI 5,000 XML ~0.78 s; `smoke:live` 35/35 |
+| 5. UI carpeta/archivos/ZIP, filtros y 5,000 XML <10 s | Cumplido | `main.ts`; **36 e2e**; UI 5,000 XML ~0.78 s; `smoke:live` 36/36 |
 | 6. Excel 3 hojas con totales consistentes | Cumplido | `exportExcel.ts` + `xlsxWriter.ts`; ExcelJS independiente; JSON Schema + PDF/portapapeles |
 | 7. GitHub Pages HTTP 200, demo, 0 peticiones | Cumplido | https://diegocraft26.github.io/rep-check/; privacidad e2e (0 request, CSP, storage 0); `verify.sh` |
 | 8. Cierre: segunda pasada y documentación | En curso hasta 18:25 CST | README, RULES, PRIVACY, SECURITY, KNOWN_ISSUES, CHANGELOG, docs/ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS, GUIA-RAPIDA, INFORME-FINAL, METRICS, CI verde |

@@ -1287,6 +1287,33 @@ test('recuperación tras selección sin XML: error claro y la demo siguiente fun
   await expect(page.getByTestId('invoice-row')).toHaveCount(30);
 });
 
+test('lote mixto en una sola carga: ZIP con XML + XML suelto + archivo no XML', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const f02 = fs.readFileSync('fixtures/xml/02-parcialidad-1de2/factura.xml', 'utf8');
+  const r02 = fs.readFileSync('fixtures/xml/02-parcialidad-1de2/rep.xml', 'utf8');
+  const f05 = fs.readFileSync('fixtures/xml/05-sin-rep/factura.xml', 'utf8');
+  const zip = zipSync({
+    'parcial/factura.xml': strToU8(f02),
+    'parcial/rep.xml': strToU8(r02),
+  });
+  await page.getByTestId('file-input').setInputFiles([
+    { name: 'parcial.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) },
+    { name: 'sin-rep.xml', mimeType: 'application/xml', buffer: Buffer.from(f05, 'utf8') },
+    { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('no xml', 'utf8') },
+  ]);
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('2 factura(s), 1 REP');
+  await expect(page.getByTestId('process-time')).toContainText('1 archivo(s) no XML ignorados');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(2);
+  const statuses = await page.$$eval('[data-testid="invoice-row"]', (rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.status).sort(),
+  );
+  expect(statuses).toEqual(['PARCIAL', 'SIN_REP']);
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 79). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 80). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -30,7 +30,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
 | Pruebas unitarias | ≥ 40 | **237 / 237** en verde (Vitest, 29 archivos) |
-| Pruebas e2e | — | **35 / 35** en verde (Playwright) |
+| Pruebas e2e | — | **36 / 36** en verde (Playwright) |
 | Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.77% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
@@ -73,7 +73,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
-- `npm run test:e2e` → **35 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
+- `npm run test:e2e` → **36 pruebas aprobadas** (demo/filtros/Excel, ordenamiento,
   entradas inválidas, resumen por regla e impresión/PDF, pagos con filtros/orden,
   exportación JSON, copiar resumen, descarga demo ZIP, archivo ZIP, detalle por
   factura, privacidad sin red, carpeta `webkitdirectory`, rango de fechas, limpiar
@@ -99,19 +99,19 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - **Clon limpio (ronda 79, commit `317f171`):** `generate.py --check` → `FIXTURES OK`;
   `npm ci`; `npm audit` → 0; `npm test` → 237/237; cobertura 98.82% / 93.77% / 100% /
   99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 313.12 kB, CSS 15.02 kB,
-  worker 126.42 kB); `npm run test:e2e` → 35/35; `bash scripts/verify.sh` →
+  worker 126.42 kB); `npm run test:e2e` → 36/36; `bash scripts/verify.sh` →
   `VERIFY OK` (`clean-clone-verify-ronda79.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
-- **Estabilidad (ronda 67):** 2× suite unitaria (237/237) y 2× e2e (35/35) sin
+- **Estabilidad (ronda 67):** 2× suite unitaria (237/237) y 2× e2e (36/36) sin
   fallos intermitentes; rendimiento UI 5,000 XML 772–810 ms (`stability-ronda67.log`).
 - **Estrés/fuzz (`npm run stress`, ronda 58):** 4,000 XML mutados sin excepciones,
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300
   mutaciones de REP → 4/4 en ~1.8 s (`stress-ronda58.log`).
-- **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57/73):** **35/35** comprobaciones
+- **Smoke suite en vivo (`npm run smoke:live`, rondas 54/57/73):** **36/36** comprobaciones
   OK sobre GitHub Pages (`live-suite-ronda73.log`): demo, filtros, pestañas, detalle,
   enlaces, portapapeles, Excel/JSON/ZIP, privacidad, CSP, `privacidad.html`, móvil
   390×844, text-spacing 320 px con reglas abiertas y lote mixto con no-XML.

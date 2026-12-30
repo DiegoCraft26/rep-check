@@ -30,7 +30,7 @@ el sitio publicado.
 |---|---|
 | `npm test` | 237 pruebas unitarias Vitest (motor, parser, Excel/JSON/texto, ZIP, fuzz, tolerancia, invariantes, estáticos, rendimiento, vistas). |
 | `npm run test:coverage` | Cobertura V8 de `src/engine/` (98.82% sentencias / 93.77% ramas / 100% funciones / 99.50% líneas; umbrales 95/90/95/95); genera `coverage/` (ignorado por git). |
-| `npm run test:e2e` | 35 pruebas Playwright contra `dist/` (requiere build previo; `verify.sh` lo hace). Incluye privacidad/CSP, axe-core WCAG 2 A/AA (claro/oscuro/móvil), ZIP, exportaciones, impresión/PDF, paginación, enlaces Alerta/Pago→Factura y rendimiento 5,000 XML. |
+| `npm run test:e2e` | 36 pruebas Playwright contra `dist/` (requiere build previo; `verify.sh` lo hace). Incluye privacidad/CSP, axe-core WCAG 2 A/AA (claro/oscuro/móvil), ZIP, exportaciones, impresión/PDF, paginación, enlaces Alerta/Pago→Factura y rendimiento 5,000 XML. |
 | `npm run build` | `tsc --noEmit && vite build` → `dist/` con CSP, worker y página de privacidad. |
 | `npm run audit` | `npm audit` (debe reportar 0 vulnerabilidades). |
 | `npm run docs:check` | Consistencia documental: archivos requeridos, enlaces locales, referencias HTML, fixtures sintéticos, STATUS/metrics/METRICS, sin secretos evidentes y cifras clave (también corre dentro de `verify.sh`). |
@@ -134,7 +134,7 @@ npm run deploy   # build + rama huérfana gh-pages con .nojekyll + push forzado
 - [ ] `npm test` → 237/237
 - [ ] `npm run test:coverage` → 98.82% sentencias / 93.77% ramas / 100% funciones / 99.50% líneas en `src/engine/` (umbrales 95/90/95/95)
 - [ ] `npm run build` → `dist/index.html`, `dist/privacidad.html`, `manifest.webmanifest`, `icon.svg`, worker y CSP
-- [ ] `npm run test:e2e` → 35/35 (incluye axe-core y 5,000 XML < 10 s)
+- [ ] `npm run test:e2e` → 36/36 (incluye axe-core y 5,000 XML < 10 s)
 - [ ] `npm run audit` → 0 vulnerabilidades
 - [ ] `npm run screenshots` (si cambió la UI)
 - [ ] `CHANGELOG.md`, `STATUS.json`, `metrics.jsonl`, `METRICS.md` actualizados
