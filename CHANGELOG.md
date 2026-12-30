@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 74 (2026-12-30, clon limpio final y CI 52826669441)
+
+- **Clon limpio del repo público (commit `843f793`):** `FIXTURES OK`; `npm ci`
+  (162 paquetes); `npm audit` 0; `npm test` → 236/236; cobertura → 98.82% / 93.47% /
+  100% / 99.50%; `npm run stress` → 4/4; `npm run build` → JS 313.12 kB
+  (68.29 kB gzip), CSS 15.02 kB, worker 126.42 kB; `npm run test:e2e` → 33/33;
+  `bash scripts/verify.sh` → `VERIFY OK` (`clean-clone-verify-ronda74.log`).
+  Temporal eliminado.
+- **CI:** run `52826669441` del commit `843f793` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **236/236** unitarias y **33/33** e2e.
+
 ## Ronda 73 (2026-12-30, auditoría completa y CI 52826332069)
 
 - **Auditoría completa repetida:** `fixtures --check` → `FIXTURES OK`; `npm audit` →
