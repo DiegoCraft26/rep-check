@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import ExcelJS from 'exceljs';
+import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -481,6 +482,54 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await page.keyboard.press('Home');
   await expect(page.getByTestId('tab-invoices')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('results')).toHaveAttribute('aria-busy', 'false');
+});
+
+test('accesibilidad WCAG 2 A/AA automatizada con axe-core (inicio, demo, detalle y alertas)', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const format = (violations: any[]) =>
+    violations
+      .map(
+        (v) =>
+          `${v.id} [${v.impact}] ${v.help}: ${v.nodes
+            .map((n: any) => n.target.join(' '))
+            .join(' | ')}`,
+      )
+      .join('\n');
+
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const initial = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (initial.violations.length) throw new Error('AXE initial:\n' + format(initial.violations));
+  expect(initial.violations).toEqual([]);
+
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (results.violations.length) throw new Error('AXE results:\n' + format(results.violations));
+  expect(results.violations).toEqual([]);
+
+  // Detalle de factura abierto
+  await page.getByTestId('invoice-toggle').first().click();
+  await expect(page.getByTestId('invoice-detail')).toBeVisible();
+  const detail = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (detail.violations.length) throw new Error('AXE detail:\n' + format(detail.violations));
+  expect(detail.violations).toEqual([]);
+
+  // Pestaña de pagos y de alertas con filtros
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('panel-payments')).toBeVisible();
+  const payments = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (payments.violations.length) throw new Error('AXE payments:\n' + format(payments.violations));
+  expect(payments.violations).toEqual([]);
+
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('rule-summary')).toBeVisible();
+  const alerts = await new AxeBuilder({ page }).withTags(tags).analyze();
+  if (alerts.violations.length) throw new Error('AXE alerts:\n' + format(alerts.violations));
+  expect(alerts.violations).toEqual([]);
 });
 
 test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos', async ({

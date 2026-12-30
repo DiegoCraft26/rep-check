@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 11 (2026-12-30, auditoría automatizada de accesibilidad axe-core)
+
+- **Nueva prueba e2e con `@axe-core/playwright`** (WCAG 2 A/AA: wcag2a, wcag2aa,
+  wcag21a, wcag21aa) sobre pantalla inicial, resultados demo, detalle de factura
+  abierto, pestaña Pagos y pestaña Alertas → **10/10 e2e**; 0 violaciones.
+- **Correcciones de accesibilidad encontradas por axe:**
+  - Contraste del botón “Cargar demo” (`--accent` de `#0f8f78` a `#0a6b5a`).
+  - Zona de drop: nombre accesible derivado de su contenido visible + texto `sr-only`
+    con la instrucción de teclado (antes `aria-label` no contenía el texto visible).
+  - Regiones desplazables de tablas con `tabindex="0"`, `role="region"` y
+    `aria-label` (Facturas, Pagos, Alertas).
+  - Chips de regla: nombre accesible a partir del texto visible “R01 6” más
+    descripción `sr-only` (título, errores, avisos y acción).
+- **Dependencias:** `@axe-core/playwright` 4.14.1 en devDependencies; `npm audit` = 0.
+- **Docs:** README, SECURITY, ARQUITECTURA, INFORME, METRICS y STATUS actualizados.
+
 ## Ronda 10 (2026-12-30, ejemplo oficial SAT y foco accesible)
 
 - **Prueba con el ejemplo oficial SAT EUR/USD** (`tests/engine.test.ts`):

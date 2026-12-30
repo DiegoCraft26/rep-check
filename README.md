@@ -101,7 +101,8 @@ fixtures/
   xml/<caso>/*.xml  65 XML sintéticos
 tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
                     ordenamiento, detalles, propiedades aleatorias y rendimiento
-e2e/                Pruebas end-to-end (Playwright): demo, filtros, carpeta, privacidad, rendimiento
+e2e/                Pruebas Playwright: demo, filtros, Excel, privacidad/CSP,
+                    rendimiento y accesibilidad WCAG 2 A/AA con axe-core
 scripts/verify.sh   Verificador independiente del proyecto
 scripts/deploy.sh   Build + publicación de dist/ en gh-pages
 RULES.md            Las 12 reglas SAT con fundamento, códigos y comportamiento
@@ -174,7 +175,8 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es ~90% de sentencias y ~96% de líneas. `bash scripts/verify.sh` ejecuta, en orden:
+es ~90% de sentencias y ~96% de líneas. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)
 2. `npm run build` y comprueba `dist/index.html`

@@ -56,11 +56,10 @@ app.innerHTML = `
   <div class="wrap">
     <main id="main-content" tabindex="-1">
       <section class="card" aria-labelledby="drop-title">
-        <div id="dropzone" class="dropzone" role="button" tabindex="0"
-             aria-label="Zona para arrastrar una carpeta o archivos XML CFDI 4.0 y complementos de pago. Presiona Enter o Espacio para seleccionar archivos."
-             data-testid="dropzone">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
           <p>Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes seleccionarlos manualmente.</p>
+          <span class="sr-only">Presiona Enter o Espacio para seleccionar archivos.</span>
         </div>
         <div class="actions" role="group" aria-label="Acciones de carga de archivos">
           <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
@@ -132,7 +131,7 @@ app.innerHTML = `
               </label>
               <span class="table-meta" id="invoice-count" data-testid="invoice-count">0 facturas</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de facturas (desplazable)">
               <table class="data" id="invoices-table" data-testid="invoices-table">
                 <caption class="sr-only">Facturas del lote con estado de conciliación, pagos y saldo</caption>
                 <thead>
@@ -165,7 +164,7 @@ app.innerHTML = `
               </label>
               <span class="table-meta" id="payment-count" data-testid="payment-count">0 pagos</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de pagos (desplazable)">
               <table class="data" id="payments-table" data-testid="payments-table">
                 <caption class="sr-only">Documentos relacionados en los complementos de pago</caption>
                 <thead>
@@ -210,7 +209,7 @@ app.innerHTML = `
               </label>
               <span class="table-meta" id="alert-count" data-testid="alert-count">0 alertas</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de alertas (desplazable)">
               <table class="data" id="alerts-table" data-testid="alerts-table">
                 <caption class="sr-only">Alertas de conciliación por regla SAT</caption>
                 <thead>
@@ -1106,19 +1105,18 @@ function renderRuleSummary() {
     btn.dataset.testid = 'rule-chip';
     btn.dataset.rule = r.ruleId;
     btn.setAttribute('aria-pressed', String(currentRule === r.ruleId));
-    btn.setAttribute(
-      'aria-label',
-      `${r.ruleId} ${r.title}: ${r.total} alerta(s), ${r.errors} error(es), ${r.warns} aviso(s). ${
-        currentRule === r.ruleId ? 'Quitar filtro' : 'Filtrar alertas'
-      }`,
-    );
     btn.title = `${r.ruleId} — ${r.title}`;
     const id = document.createElement('strong');
     id.textContent = r.ruleId;
     const count = document.createElement('span');
     count.className = 'rule-count';
     count.textContent = String(r.total);
-    btn.append(id, count);
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = ` — ${r.title}: ${r.errors} error(es), ${r.warns} aviso(s). ${
+      currentRule === r.ruleId ? 'Quitar filtro' : 'Filtrar alertas'
+    }`;
+    btn.append(id, count, sr);
     btn.addEventListener('click', () => {
       const select = $('alert-rule') as HTMLSelectElement;
       select.value = select.value === r.ruleId ? '' : r.ruleId;

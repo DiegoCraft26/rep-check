@@ -160,11 +160,15 @@ lector independiente en las pruebas.
 - **Unitarias (Vitest, 131):** decimales, parser, fixtures (30), reglas/agregados,
   casos límite, propiedades con PRNG semilla, detalles, ordenamiento, resumen de
   alertas, Excel/XLSX y rendimiento del motor (5,000 XML < 10 s).
-- **E2E (Playwright, 9):** demo+filtros+Excel, ordenamiento, entradas inválidas,
+- **E2E (Playwright, 10):** demo+filtros+Excel, ordenamiento, entradas inválidas,
   resumen por regla/impresión, detalle por factura, privacidad/CSP, carpeta
-  `webkitdirectory`, accesibilidad y rendimiento UI (5,000 XML < 10 s).
+  `webkitdirectory`, accesibilidad (axe-core WCAG 2 A/AA) y rendimiento UI
+  (5,000 XML < 10 s).
 - **Cobertura (V8):** ~91% sentencias y ~97% líneas en `src/engine/` (el código de UI y
   worker se ejerce vía e2e).
+- **Accesibilidad:** axe-core sin violaciones WCAG 2 A/AA en inicio, resultados, detalle,
+  pagos y alertas; regiones desplazables enfocables, contraste >= 4.5:1, foco visible y
+  nombres accesibles.
 - **Verificador:** `scripts/verify.sh` ejecuta tests, build, e2e, valida `STATUS.json`,
   `metrics.jsonl` y documentos, y comprueba HTTP 200 del sitio publicado.
 - **CI:** `.github/workflows/ci.yml` ejecuta `npm ci`, `npm test` y `npm run build`.

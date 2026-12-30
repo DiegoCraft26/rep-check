@@ -29,3 +29,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:37 | 8 | 9-segunda-pasada | 127/127 | 8/8 | sí | sí | Escritor XLSX propio (fflate); bundle 1.21 MB→294 kB (64 kB gzip); +7 tests; cobertura 91.1%/97.0%; audit 0 |
 | 2026-12-30 11:42 | 9 | 9-segunda-pasada | 131/131 | 8/8 | sí | sí | SAT verificado: corrección R10 (división ImpPagado/EquivalenciaDR), R09 equivalencia, reglas v1.1.0; resumen por regla en Excel; 131/131 |
 | 2026-12-30 11:44 | 10 | 9-segunda-pasada | 132/132 | 8/8 | sí | sí | Ejemplo oficial SAT EUR/USD y e2e fixture 25; foco accesible en chips/reset; 132/132 y 9/9 e2e |
+| 2026-12-30 11:48 | 11 | 9-segunda-pasada | 132/132 | 8/8 | sí | sí | Auditoría axe-core WCAG 2 A/AA sin violaciones; fixes contraste/dropzone/tablas desplazables/chips; 10/10 e2e |
