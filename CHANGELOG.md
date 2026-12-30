@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 75 (2026-12-30, axe en reglas abiertas/Pagos oscuro y captura Pagos)
+
+- **E2E de accesibilidad ampliado:** nuevo test axe-core (WCAG 2 A/AA) en modo oscuro
+  con el detalle de reglas abierto y con Pagos filtrados por “Con alertas REP” →
+  **34/34** e2e; **236/236** unitarias.
+- **Captura `payments.jpg` mejorada:** generada a 1600×1000 con la barra de pestañas y
+  la tabla completa (incluida la columna Alertas REP) visibles; 6 capturas
+  regeneradas.
+- **Docs:** README, CHANGELOG, ARQUITECTURA, TRAZABILIDAD, OPERACION, INFORME,
+  SECURITY, METRICS y STATUS.
+
 ## Ronda 74 (2026-12-30, clon limpio final y CI 52826669441)
 
 - **Clon limpio del repo público (commit `843f793`):** `FIXTURES OK`; `npm ci`

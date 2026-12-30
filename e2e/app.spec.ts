@@ -1240,6 +1240,32 @@ test('teclado: skip link, orden, filtros, detalle y enlaces se operan sin ratón
   await expect(page.getByTestId('invoice-toggle')).toBeFocused();
 });
 
+test('axe-core con reglas abiertas y Pagos filtrados en modo oscuro', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.locator('details.rules summary').click();
+  await expect(page.locator('.rules-list')).toBeVisible();
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const checkAxe = async (label: string) => {
+    const res = await new AxeBuilder({ page }).withTags(tags).analyze();
+    if (res.violations.length) {
+      throw new Error(
+        `AXE ${label}:\n` +
+          res.violations.map((v) => `${v.id} [${v.impact}] ${v.help}`).join('\n'),
+      );
+    }
+    expect(res.violations).toEqual([]);
+  };
+  await checkAxe('reglas abiertas en oscuro');
+  await page.getByTestId('tab-payments').click();
+  await page.getByTestId('payment-alerts').selectOption('__CON__');
+  await expect(page.getByTestId('payment-row').first()).toBeVisible();
+  await checkAxe('pagos filtrados en oscuro');
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

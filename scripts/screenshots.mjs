@@ -78,10 +78,10 @@ async function main() {
     page = await loadPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark' });
     await save(page, 'dark.jpg');
 
-    page = await loadPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
+    page = await loadPage({ viewport: { width: 1600, height: 1000 }, colorScheme: 'light' });
     await page.getByTestId('tab-payments').click();
     await page.getByTestId('payment-alerts').selectOption('__CON__');
-    await page.locator('#results').scrollIntoViewIfNeeded();
+    await page.getByTestId('tab-payments').scrollIntoViewIfNeeded();
     await save(page, 'payments.jpg');
 
     page = await loadPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'light' });
