@@ -627,6 +627,63 @@ test('copiar resumen: texto plano con totales, estados y reglas en el portapapel
   await expect(page.getByTestId('results')).toBeHidden();
 });
 
+test('limpiar filtros por pestaña conserva resultados y los filtros de las otras vistas', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await page.getByTestId('tab-payments').click();
+  const totalPagoRows = await page.getByTestId('payment-row').count();
+  await page.getByTestId('tab-invoices').click();
+
+  // Sin filtros, el botón está deshabilitado en cada pestaña
+  await expect(page.getByTestId('invoice-clear-filters')).toBeDisabled();
+  await page.getByTestId('invoice-search').fill('zzz-sin-coincidencias');
+  await page.getByTestId('invoice-status').selectOption('PAGADA');
+  await page.getByTestId('invoice-alerts').selectOption('R08');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  await expect(page.getByTestId('invoice-clear-filters')).toBeEnabled();
+
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-clear-filters')).toBeDisabled();
+  await page.getByTestId('payment-search').fill('13-rep-totales-mal');
+  await page.getByTestId('payment-alerts').selectOption('__CON__');
+  await expect(page.getByTestId('payment-row')).toHaveCount(1);
+  await expect(page.getByTestId('payment-clear-filters')).toBeEnabled();
+
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-clear-filters')).toBeDisabled();
+  await page.getByTestId('alert-rule').selectOption('R08');
+  await expect(page.getByTestId('alert-row')).toHaveCount(3);
+  await expect(page.getByTestId('alert-clear-filters')).toBeEnabled();
+
+  // Limpiar solo Alertas: conserva filtros de Facturas y Pagos
+  await page.getByTestId('alert-clear-filters').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(24);
+  await expect(page.getByTestId('alert-clear-filters')).toBeDisabled();
+  await expect(page.getByTestId('alert-rule')).toHaveValue('');
+  await expect(page.getByTestId('alert-search')).toBeFocused();
+
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-row')).toHaveCount(1);
+  await page.getByTestId('payment-clear-filters').click();
+  await expect(page.getByTestId('payment-row')).toHaveCount(totalPagoRows);
+  await expect(page.getByTestId('payment-search')).toHaveValue('');
+  await expect(page.getByTestId('payment-clear-filters')).toBeDisabled();
+  await expect(page.getByTestId('payment-search')).toBeFocused();
+
+  await page.getByTestId('tab-invoices').click();
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  await page.getByTestId('invoice-clear-filters').click();
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await expect(page.getByTestId('invoice-search')).toHaveValue('');
+  await expect(page.getByTestId('invoice-status')).toHaveValue('');
+  await expect(page.getByTestId('invoice-alerts')).toHaveValue('');
+  await expect(page.getByTestId('invoice-clear-filters')).toBeDisabled();
+  await expect(page.getByTestId('invoice-search')).toBeFocused();
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({

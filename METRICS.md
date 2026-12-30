@@ -55,3 +55,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 13:00 | 34 | 9-segunda-pasada | 203/203 | 8/8 | sí | sí | Botón Copiar resumen (exportText.ts) + e2e portapapeles; 20/20 e2e; cobertura 98.40%/99.13% |
 | 2026-12-30 13:04 | 35 | 9-segunda-pasada | 210/210 | 8/8 | sí | sí | Umbrales cobertura 95/90/95/95 + 11 tests de ramas; cobertura 98.72%/92.86%/99.37%; 20/20 e2e |
 | 2026-12-30 13:08 | 36 | 9-segunda-pasada | 214/214 | 8/8 | sí | sí | Manifest web + icono SVG, fallback noscript y progressbar accesible; 20/20 e2e |
+| 2026-12-30 13:12 | 37 | 9-segunda-pasada | 214/214 | 8/8 | sí | sí | Botón Limpiar filtros por pestaña (disabled/foco) + e2e; 21/21 e2e |

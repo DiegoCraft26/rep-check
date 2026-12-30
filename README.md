@@ -25,7 +25,8 @@
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
      moneda, alertas (con/sin o por regla específica R01–R12) y rango de fechas
-     Desde/Hasta. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
+     Desde/Hasta, con botón **Limpiar filtros** propio de la vista. El botón
+     **Ver/Ocultar** de cada fila despliega el detalle de la
      factura: pagos aplicados en orden, alertas que la afectan y la tabla de notas de
      crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
@@ -35,8 +36,8 @@
      rango de fechas Desde/Hasta, y ordenamiento por fecha, monto, importe pagado o
      archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
-     regla, severidad y texto; columnas Regla, Código, Severidad y Archivo ordenables
-     con un clic (`aria-sort`). Arriba se muestra un resumen clicable por regla (R01–R12)
+     regla, severidad y texto, con **Limpiar filtros** propio; columnas Regla, Código,
+     Severidad y Archivo ordenables con un clic (`aria-sort`). Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
      la impresión del navegador con estilos `@media print` que ocultan los controles e
      imprimen las tres vistas (Facturas, Pagos y Alertas) con encabezados de sección.

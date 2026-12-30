@@ -153,6 +153,7 @@ app.innerHTML = `
               <label class="field">Hasta
                 <input id="invoice-to" type="date" data-testid="invoice-to" />
               </label>
+              <button type="button" class="btn btn-mini" id="invoice-clear-filters" data-testid="invoice-clear-filters">Limpiar filtros</button>
               <span class="table-meta" id="invoice-count" data-testid="invoice-count" aria-live="polite" aria-atomic="true">0 facturas</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de facturas (desplazable)">
@@ -220,6 +221,7 @@ app.innerHTML = `
               <label class="field">Hasta
                 <input id="payment-to" type="date" data-testid="payment-to" />
               </label>
+              <button type="button" class="btn btn-mini" id="payment-clear-filters" data-testid="payment-clear-filters">Limpiar filtros</button>
               <span class="table-meta" id="payment-count" data-testid="payment-count" aria-live="polite" aria-atomic="true">0 pagos</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de pagos (desplazable)">
@@ -267,6 +269,7 @@ app.innerHTML = `
                   <option value="info">info</option>
                 </select>
               </label>
+              <button type="button" class="btn btn-mini" id="alert-clear-filters" data-testid="alert-clear-filters">Limpiar filtros</button>
               <span class="table-meta" id="alert-count" data-testid="alert-count" aria-live="polite" aria-atomic="true">0 alertas</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de alertas (desplazable)">
@@ -344,6 +347,9 @@ const foreignNotice = $('foreign-notice');
 const exportBtn = $('export-btn') as HTMLButtonElement;
 const exportJsonBtn = $('export-json-btn') as HTMLButtonElement;
 const copySummaryBtn = $('copy-summary-btn') as HTMLButtonElement;
+const invoiceClearBtn = $('invoice-clear-filters') as HTMLButtonElement;
+const paymentClearBtn = $('payment-clear-filters') as HTMLButtonElement;
+const alertClearBtn = $('alert-clear-filters') as HTMLButtonElement;
 const resetBtn = $('reset-btn') as HTMLButtonElement;
 
 const worker = new Worker(new URL('./worker/rep.worker.ts', import.meta.url), {
@@ -1069,6 +1075,15 @@ function renderInvoices(focusUuid?: string) {
       }
     }
   }
+  invoiceClearBtn.disabled = !(
+    ($('invoice-search') as HTMLInputElement).value ||
+    ($('invoice-status') as HTMLSelectElement).value ||
+    ($('invoice-currency') as HTMLSelectElement).value ||
+    ($('invoice-alerts') as HTMLSelectElement).value ||
+    ($('invoice-from') as HTMLInputElement).value ||
+    ($('invoice-to') as HTMLInputElement).value ||
+    invoiceSortKey !== null
+  );
   updateSortHeaders();
 }
 
@@ -1176,6 +1191,15 @@ function renderPayments() {
       ? `${rows.length} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`
       : `${rows.length} de ${totalRows} documento(s) relacionado(s) en ${result.summary.pagosNodos} pago(s)`;
   if (shown.length < rows.length) countEl.textContent += ` · mostrando ${shown.length}`;
+  paymentClearBtn.disabled = !(
+    ($('payment-search') as HTMLInputElement).value ||
+    ($('payment-currency') as HTMLSelectElement).value ||
+    ($('payment-alerts') as HTMLSelectElement).value ||
+    ($('payment-from') as HTMLInputElement).value ||
+    ($('payment-to') as HTMLInputElement).value ||
+    sortKey !== null ||
+    ($('payment-sort') as HTMLSelectElement).value !== ''
+  );
 }
 
 ($('payment-search') as HTMLInputElement).addEventListener('input', () => renderPayments());
@@ -1319,6 +1343,12 @@ function renderAlerts() {
       ? `${filtered.length} alerta(s)`
       : `${filtered.length} de ${result.alerts.length} alerta(s)`;
   if (shown.length < filtered.length) countEl.textContent += ` · mostrando ${shown.length}`;
+  alertClearBtn.disabled = !(
+    ($('alert-search') as HTMLInputElement).value ||
+    ($('alert-rule') as HTMLSelectElement).value ||
+    ($('alert-severity') as HTMLSelectElement).value ||
+    alertSortKey !== null
+  );
   renderRuleSummary();
   updateAlertSortHeaders();
 }
@@ -1404,6 +1434,43 @@ exportJsonBtn.addEventListener('click', () => {
     exportingJson = false;
     exportJsonBtn.disabled = !currentResult || busy;
   }
+});
+
+invoiceClearBtn.addEventListener('click', () => {
+  ($('invoice-search') as HTMLInputElement).value = '';
+  ($('invoice-status') as HTMLSelectElement).value = '';
+  ($('invoice-currency') as HTMLSelectElement).value = '';
+  ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-from') as HTMLInputElement).value = '';
+  ($('invoice-to') as HTMLInputElement).value = '';
+  invoiceSortKey = null;
+  invoiceSortDir = 'asc';
+  invoiceRenderLimit = MAX_RENDER_ROWS;
+  renderInvoices();
+  ($('invoice-search') as HTMLInputElement).focus();
+});
+
+paymentClearBtn.addEventListener('click', () => {
+  ($('payment-search') as HTMLInputElement).value = '';
+  ($('payment-currency') as HTMLSelectElement).value = '';
+  ($('payment-alerts') as HTMLSelectElement).value = '';
+  ($('payment-from') as HTMLInputElement).value = '';
+  ($('payment-to') as HTMLInputElement).value = '';
+  ($('payment-sort') as HTMLSelectElement).value = '';
+  paymentRenderLimit = MAX_RENDER_ROWS;
+  renderPayments();
+  ($('payment-search') as HTMLInputElement).focus();
+});
+
+alertClearBtn.addEventListener('click', () => {
+  ($('alert-search') as HTMLInputElement).value = '';
+  ($('alert-rule') as HTMLSelectElement).value = '';
+  ($('alert-severity') as HTMLSelectElement).value = '';
+  alertSortKey = null;
+  alertSortDir = 'asc';
+  alertRenderLimit = MAX_RENDER_ROWS;
+  renderAlerts();
+  ($('alert-search') as HTMLInputElement).focus();
 });
 
 let copyingSummary = false;

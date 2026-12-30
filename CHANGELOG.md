@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 37 (2026-12-30, “Limpiar filtros” por pestaña)
+
+- **Botón “Limpiar filtros” en Facturas, Pagos y Alertas:** restablece solo los filtros,
+  orden y límite de filas de esa vista (conserva resultados y los filtros de las otras
+  pestañas); queda deshabilitado cuando no hay filtros activos y, al limpiar, el foco
+  pasa al campo de búsqueda de la vista.
+- **E2E:** nueva prueba de limpieza por pestaña verificando estado deshabilitado/habilitado,
+  conservación de filtros en las otras vistas, conteos restaurados y foco en búsqueda →
+  **21/21** e2e; **214/214** unitarias.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 36 (2026-12-30, manifest web, noscript y progreso accesible)
 
 - **Manifest web e ícono:** `public/manifest.webmanifest` + `public/icon.svg`
