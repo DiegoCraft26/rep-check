@@ -48,10 +48,13 @@ consulta de estatus en el SAT ni constituye asesoría fiscal.
 
 ## Privacidad
 
-El procesamiento es local y **cero peticiones de red al procesar o exportar**. Consulta
-[PRIVACY.md](PRIVACY.md). La prueba e2e `privacidad: cero peticiones de red...` lo
-verifica escuchando todos los eventos `request` de Playwright durante la carga de XML y
-la exportación.
+El procesamiento es local y **cero peticiones de red al procesar o exportar**. El build de
+producción incluye una **Content-Security-Policy** estricta con `connect-src 'none'`,
+`script-src 'self'` y `worker-src 'self'` (inyectada por un plugin de Vite solo en build;
+no afecta al servidor de desarrollo). Consulta [PRIVACY.md](PRIVACY.md). La prueba e2e
+`privacidad: cero peticiones de red...` lo verifica escuchando todos los eventos
+`request` de Playwright durante la carga de XML y la exportación, comprobando la meta
+CSP y que un `fetch()` externo queda bloqueado.
 
 ## Desarrollo
 
@@ -89,7 +92,8 @@ fixtures/
   generate.py       Generador determinista de 30 casos sintéticos
   manifest.json     Resultado esperado por caso
   xml/<caso>/*.xml  65 XML sintéticos
-tests/              Pruebas unitarias (Vitest) de decimales, parser, reglas, fixtures, Excel y rendimiento
+tests/              Pruebas unitarias (Vitest): decimales, parser, reglas, fixtures, Excel,
+                    ordenamiento, detalles, propiedades aleatorias y rendimiento
 e2e/                Pruebas end-to-end (Playwright): demo, filtros, carpeta, privacidad, rendimiento
 scripts/verify.sh   Verificador independiente del proyecto
 scripts/deploy.sh   Build + publicación de dist/ en gh-pages

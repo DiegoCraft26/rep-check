@@ -17,6 +17,11 @@ o generar el Excel **no se realiza ninguna petición de red**.
 
 - **Ninguno.** La aplicación no incluye analítica, fuentes externas, CDN, publicidad ni
   llamadas `fetch`/`XMLHttpRequest`/`WebSocket`/`sendBeacon` hacia servidores.
+- Además, el build de producción publica una **Content-Security-Policy** que impone
+  `connect-src 'none'`, `script-src 'self'`, `worker-src 'self'`, `object-src 'none'` y
+  `form-action 'none'`: el propio navegador bloquea cualquier intento de conexión de
+  red o script externo. La prueba e2e de privacidad verifica la meta CSP y que un
+  `fetch()` a un dominio externo es rechazado.
 - Todos los recursos de la aplicación (HTML, CSS, JavaScript, Web Worker, ícono y los
   30 fixtures sintéticos de la demo) están empaquetados en el propio sitio estático.
 - La demo “Cargar demo (30 casos ficticios)” usa datos **sintéticos** incluidos en el
@@ -46,6 +51,8 @@ XML y exportar Excel”):
 4. Espera el resultado y exporta el Excel.
 5. Exige que la lista de peticiones de red registradas durante todo el procesamiento y
    la exportación sea **vacía**.
+6. Comprueba que la meta `Content-Security-Policy` contiene `connect-src 'none'` y
+   `worker-src 'self'`, y que un `fetch()` externo es bloqueado por el navegador.
 
 También la prueba “accesibilidad y alcance...” verifica que los recursos solicitados al
 cargar la página son únicamente los del propio sitio local, sin dominios externos.

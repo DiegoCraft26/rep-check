@@ -23,3 +23,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 11:18 | 2 | 9-segunda-pasada | 96/96 | 8/8 | sí | sí | +16 pruebas de casos límite; accesibilidad (skip link, sin botones anidados, teclado); fix truncado Excel; 5/5 e2e |
 | 2026-12-30 11:24 | 3 | 9-segunda-pasada | 102/102 | 8/8 | sí | sí | Detalle expandible por factura (pagos aplicados, alertas, NC) con pruebas unitarias y e2e; 6/6 e2e |
 | 2026-12-30 11:26 | 4 | 9-segunda-pasada | 110/110 | 8/8 | sí | sí | Ordenamiento de facturas con aria-sort y pruebas de entradas inválidas; 8/8 e2e; deploy actualizado |
+| 2026-12-30 11:29 | 5 | 9-segunda-pasada | 115/115 | 8/8 | sí | sí | Pruebas de propiedades con PRNG + CSP estricta en producción (connect-src none) verificada en e2e |

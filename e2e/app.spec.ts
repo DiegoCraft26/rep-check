@@ -323,6 +323,24 @@ test('privacidad: cero peticiones de red al procesar XML y exportar Excel', asyn
   await page.waitForTimeout(400);
 
   expect(requestsDuringProcessing).toEqual([]);
+
+  // CSP estricta del build de producción: bloquea conexiones de red y evalúa
+  const csp = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute('content');
+  expect(csp).toBeTruthy();
+  expect(csp).toContain("connect-src 'none'");
+  expect(csp).toContain("worker-src 'self'");
+  expect(csp).toContain("script-src 'self'");
+  const fetchResult = await page.evaluate(async () => {
+    try {
+      await fetch('https://example.com/rep-check-csp-test');
+      return 'allowed';
+    } catch {
+      return 'blocked';
+    }
+  });
+  expect(fetchResult).toBe('blocked');
 });
 
 test('carpeta: seleccionar carpeta con webkitdirectory procesa los 65 XML y muestra resultados', async ({

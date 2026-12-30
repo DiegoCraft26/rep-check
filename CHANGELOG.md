@@ -1,5 +1,21 @@
 # Changelog — rep-check
 
+## Ronda 5 (2026-12-30, propiedades aleatorias y CSP estricta)
+
+- **Pruebas de propiedades deterministas:** `tests/properties.test.ts` con PRNG
+  mulberry32 (semillas fijas) y builders `tests/xmlBuilders.ts`: lotes aleatorios de
+  parcialidades válidas verifican `total = pagado + saldo`, estados, parcialidades y
+  totales exactos; lotes con sobrepago verifican `EXCEDIDA` y saldo negativo exacto;
+  un REP pagando N facturas aleatorias; determinismo con archivos invertidos; y lotes
+  mixtos con PUE verifican `facturado = pagado + saldo + total NO_PPD`. **115/115**
+  pruebas unitarias.
+- **CSP estricta en producción:** plugin de Vite `apply: 'build'` inyecta
+  `Content-Security-Policy` con `default-src 'self'`, `script-src 'self'`,
+  `connect-src 'none'`, `worker-src 'self'`, `object-src 'none'`, `base-uri 'self'`,
+  `form-action 'none'`. No afecta a `vite dev`. La prueba e2e de privacidad verifica
+  la meta CSP y que `fetch()` a un dominio externo queda bloqueado por el navegador.
+- **Docs:** README, PRIVACY, INFORME-FINAL, METRICS y STATUS actualizados.
+
 ## Ronda 4 (2026-12-30, ordenamiento y entradas inválidas)
 
 - **Ordenamiento de facturas:** encabezados clicables con `aria-sort` e indicador
