@@ -808,6 +808,30 @@ main:focus {
   border-radius: 4px;
 }
 
+.link-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--brand-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.link-btn:hover {
+  color: var(--brand);
+}
+
+.link-btn:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+}
+
 .sort-icon {
   font-size: 0.78rem;
   opacity: 0.65;
