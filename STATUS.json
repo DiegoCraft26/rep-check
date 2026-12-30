@@ -11,8 +11,8 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T17:58:00-06:00",
-  "notes": "Ronda 104 (supervisor): INFORME/CHANGELOG con clon limpio 5d8bd9f (240/240, cobertura 98.84/94.73/100/99.51, stress 4/4, build 315.23/68.87, 39/39 e2e, verify OK), smoke 35/35 y CI 52846543159 success. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T18:06:00-06:00",
+  "notes": "Ronda 105 (supervisor): clon limpio commit c01b10c OK (240/240, cobertura 98.84/94.73/100/99.51, stress 4/4, build 315.23 kB/68.87 gzip, 39/39 e2e, verify OK), e2e repeat-each=12 468/468 y smoke live 35/35. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -23,6 +23,6 @@
   "bundle_main_gzip_kb": 68.87,
   "rules_version": "1.1.0",
   "coverage_branches_pct": 94.73,
-  "clean_clone_verified_commit": "5d8bd9f",
+  "clean_clone_verified_commit": "c01b10c",
   "coverage_thresholds": "95/90/95/95"
 }

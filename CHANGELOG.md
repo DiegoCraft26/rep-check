@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 105 (2026-12-30, clon limpio c01b10c y e2e 12× 468/468)
+
+- **Clon limpio del repo público (commit `c01b10c`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.73% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB / 68.87 kB gzip, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda105.log`). Temporal eliminado.
+- **Estabilidad:** `--repeat-each=12` → **468/468** en 6.0 min
+  (`e2e-repeat12-ronda105.log`). **Smoke live:** 35/35 (`live-suite-ronda105.log`).
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 104 (2026-12-30, clon limpio 5d8bd9f y CI 52846543159)
 
 - **Clon limpio del repo público (commit `5d8bd9f`):** `FIXTURES OK`; `npm ci`;
