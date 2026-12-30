@@ -1,5 +1,15 @@
 # Changelog — rep-check
 
+## Ronda 50 (2026-12-30, clon limpio del estado actual)
+
+- **Clon limpio del repo público** (commit `3c1aabd`): `generate.py --check` →
+  `FIXTURES OK`; `npm ci` (162 paquetes); `npm audit` → 0 vulnerabilidades;
+  `npm test` → 224/224; `npm run test:coverage` → 98.82% stmts / 93.47% ramas /
+  100% funcs / 99.50% líneas; `npm run build` → JS 313.10 kB (68.29 kB gzip), CSS
+  14.95 kB, worker 126.42 kB; `npm run test:e2e` → 26/26; `bash scripts/verify.sh` →
+  `VERIFY OK`. Evidencia `clean-clone-verify-ronda50.log`; temporal eliminado.
+- **Docs:** INFORME-FINAL (reproducibilidad actualizada), CHANGELOG, METRICS y STATUS.
+
 ## Ronda 49 (2026-12-30, sanitización CR/LF y teclado Space)
 
 - **Neutralización de fórmulas ampliada:** `sanitizeCellText` antepone apóstrofo

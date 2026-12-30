@@ -11,8 +11,8 @@
   "build_ok": true,
   "e2e_ok": true,
   "deploy_url": "https://diegocraft26.github.io/rep-check/",
-  "last_checkpoint": "2026-12-30T14:00:00-06:00",
-  "notes": "Ronda 49 (supervisor): sanitizeCellText amplía neutralización a CR/LF + e2e tecla Space en dropzone; 224/224 unitarias y 26/26 e2e; deploy y verify OK. Continúa en_curso hasta 18:25 CST.",
+  "last_checkpoint": "2026-12-30T14:04:00-06:00",
+  "notes": "Ronda 50 (supervisor): clon limpio del commit 3c1aabd verificado de punta a punta (npm ci 162 paquetes, audit 0, 224/224 unitarias, cobertura 98.82/93.47/100/99.50, build, 26/26 e2e, verify OK); temporal eliminado; INFORME actualizado. Continúa en_curso hasta 18:25 CST.",
   "blockers": [],
   "deploy_ok": true,
   "audit_vulnerabilities": 0,
@@ -23,6 +23,6 @@
   "bundle_main_gzip_kb": 63.51,
   "rules_version": "1.1.0",
   "coverage_branches_pct": 93.47,
-  "clean_clone_verified_commit": "f2dc1f8",
+  "clean_clone_verified_commit": "3c1aabd",
   "coverage_thresholds": "95/90/95/95"
 }
