@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 92). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 93). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -98,8 +98,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 91, commit `dfd6ff0`):** `generate.py --check` → `FIXTURES OK`;
   `npm ci`; `npm audit` → 0; `npm test` → 240/240; cobertura 98.84% / 94.29% / 100% /
-  99.51%; `npm run stress` → 4/4; `npm run build` OK (JS 315.20 kB, CSS 15.14 kB,
-  worker 126.91 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  99.51%; `npm run stress` → 4/4; `npm run build` OK (JS 315.23 kB, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
   `VERIFY OK` (`clean-clone-verify-ronda91.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento

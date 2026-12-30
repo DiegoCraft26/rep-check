@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 93 (2026-12-30, determinismo real del XLSX: mtime fijo en el ZIP)
+
+- **Bug real detectado por el test de determinismo durante `verify.sh`:** `buildXlsx`
+  usaba la hora actual como `mtime` del ZIP; dos exportaciones en segundos distintos
+  diferían en 1 byte (cabecera MS-DOS). Se fija `mtime: new Date(2000, 0, 1)` en
+  `fflate.zipSync`; el test ahora verifica también la cabecera (fecha 0x2821, hora 0)
+  además de comparar bytes. **Exportación XLSX byte-a-byte determinista.**
+- **Pruebas/cobertura:** **240/240** unitarias y **39/39** e2e; cobertura 98.84% stmts /
+  94.29% ramas / 100% funcs / 99.51% líneas.
+- **Build:** JS 315.23 kB (68.87 kB gzip), worker 126.90 kB, CSS 15.14 kB.
+- **Docs:** CHANGELOG, INFORME, METRICS y STATUS.
+
 ## Ronda 92 (2026-12-30, validación de fechas CFDI/Pagos)
 
 - **Endurecimiento del parser:** `Fecha` (factura y comprobante P) y `FechaPago`

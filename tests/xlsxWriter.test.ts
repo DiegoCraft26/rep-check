@@ -115,6 +115,9 @@ describe('escritor XLSX propio (fflate)', () => {
     const a = buildXlsx(basicSpec());
     const b = buildXlsx(basicSpec());
     expect(Array.from(a)).toEqual(Array.from(b));
+    // Cabecera ZIP: fecha MS-DOS fija (2000-01-01 => 0x2821) y hora 0.
+    expect(a[10] | (a[11] << 8)).toBe(0);
+    expect(a[12] | (a[13] << 8)).toBe(0x2821);
   });
 
   it('todas las partes XML son bien formadas y las relaciones apuntan a partes existentes', () => {

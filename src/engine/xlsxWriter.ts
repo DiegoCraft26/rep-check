@@ -224,5 +224,6 @@ export function buildXlsx(spec: XlsxWorkbookSpec): Uint8Array {
   sheets.forEach((sheet, i) => {
     files[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(sheetXml(sheet));
   });
-  return zipSync(files, { level: 6 });
+  // mtime fijo: el ZIP debe ser byte-a-byte determinista entre ejecuciones/segundos.
+  return zipSync(files, { level: 6, mtime: new Date(2000, 0, 1, 0, 0, 0) });
 }
