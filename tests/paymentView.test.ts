@@ -33,6 +33,9 @@ describe('vista de pagos (paymentView)', () => {
 
   it('filtra por texto, moneda DR y alertas del REP', () => {
     expect(filterAndSortPagos(allRows, {})).toHaveLength(allRows.length);
+    const sinDir = filterAndSortPagos(allRows, { sortKey: 'fecha' });
+    const fechas = sinDir.map((r) => r.fechaPago);
+    expect(fechas).toEqual([...fechas].sort((a, b) => a.localeCompare(b)));
     const q = filterAndSortPagos(allRows, { query: '10014000-0000-4000-8000-000000000001' });
     expect(q).toHaveLength(1);
     expect(q[0].file).toContain('14-fecha-pago-anterior');

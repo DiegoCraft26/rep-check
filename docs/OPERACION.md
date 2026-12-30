@@ -29,7 +29,7 @@ el sitio publicado.
 | Comando | Qué hace |
 |---|---|
 | `npm test` | 240 pruebas unitarias Vitest (motor, parser, Excel/JSON/texto, ZIP, fuzz, tolerancia, invariantes, estáticos, rendimiento, vistas). |
-| `npm run test:coverage` | Cobertura V8 de `src/engine/` (98.84% sentencias / 94.29% ramas / 100% funciones / 99.51% líneas; umbrales 95/90/95/95); genera `coverage/` (ignorado por git). |
+| `npm run test:coverage` | Cobertura V8 de `src/engine/` (98.84% sentencias / 94.73% ramas / 100% funciones / 99.51% líneas; umbrales 95/90/95/95); genera `coverage/` (ignorado por git). |
 | `npm run test:e2e` | 39 pruebas Playwright contra `dist/` (requiere build previo; `verify.sh` lo hace). Incluye privacidad/CSP, axe-core WCAG 2 A/AA (claro/oscuro/móvil), ZIP, exportaciones, impresión/PDF, paginación, enlaces Alerta/Pago→Factura y rendimiento 5,000 XML. |
 | `npm run build` | `tsc --noEmit && vite build` → `dist/` con CSP, worker y página de privacidad. |
 | `npm run audit` | `npm audit` (debe reportar 0 vulnerabilidades). |
@@ -132,7 +132,7 @@ npm run deploy   # build + rama huérfana gh-pages con .nojekyll + push forzado
 
 - [ ] `python3 fixtures/generate.py --check` → `FIXTURES OK`
 - [ ] `npm test` → 240/240
-- [ ] `npm run test:coverage` → 98.84% sentencias / 94.29% ramas / 100% funciones / 99.51% líneas en `src/engine/` (umbrales 95/90/95/95)
+- [ ] `npm run test:coverage` → 98.84% sentencias / 94.73% ramas / 100% funciones / 99.51% líneas en `src/engine/` (umbrales 95/90/95/95)
 - [ ] `npm run build` → `dist/index.html`, `dist/privacidad.html`, `manifest.webmanifest`, `icon.svg`, worker y CSP
 - [ ] `npm run test:e2e` → 39/39 (incluye axe-core y 5,000 XML < 10 s)
 - [ ] `npm run audit` → 0 vulnerabilidades

@@ -207,7 +207,7 @@ ExcelJS queda en `devDependencies` como lector independiente en las pruebas.
   Facturas/Pagos, resumen/orden de alertas, Excel/XLSX, JSON/texto, ZIP/demo ZIP,
   estáticos, cadena de suministro, configuración CI, reglas vs documentación y
   rendimiento (5,000 XML < 10 s; XLSX ~216 ms).
-- **Cobertura (V8):** 98.84% sentencias / 94.29% ramas / 100% funciones / 99.51%
+- **Cobertura (V8):** 98.84% sentencias / 94.73% ramas / 100% funciones / 99.51%
   líneas en `src/engine/`, con umbrales 95/90/95/95 en `vitest.config.ts`.
 - **Estrés (`npm run stress`, separado):** 4,000 XML mutados, 200 lotes aleatorios,
   8,000 facturas válidas (~0.6 s) y 300 mutaciones de REP.

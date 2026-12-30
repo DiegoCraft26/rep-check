@@ -119,3 +119,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 17:22 | 99 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | E2E 8× repetido 312/312, smoke 35/35 y clon limpio 93d0174 (240/240, verify OK) |
 | 2026-12-30 17:26 | 100 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | E2E 10× repetido 390/390, smoke 35/35 y clon limpio c550b54 (240/240, verify OK) |
 | 2026-12-30 17:34 | 101 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | E2E 12× repetido 468/468, smoke 35/35 y clon limpio 92d57b2 (240/240, verify OK) |
+| 2026-12-30 17:38 | 102 | 9-segunda-pasada | 240/240 | 8/8 | sí | sí | Ramas extra cubiertas (94.73% ramas); e2e 12× 468/468; 240/240 y 39/39 e2e |

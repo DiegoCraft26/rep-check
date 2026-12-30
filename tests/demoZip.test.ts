@@ -44,6 +44,7 @@ describe('ZIP de la demo sintética (demoZip)', () => {
     );
     expect(cleanFixtureName('carpeta/suelto.xml')).toBe('suelto.xml');
     expect(cleanFixtureName('sin-extension')).toBe('sin-extension');
+    expect(cleanFixtureName('')).toBe('');
     expect(DEMO_ZIP_FILENAME).toBe('rep-check-demo-sintetica.zip');
   });
 

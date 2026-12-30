@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 102 (2026-12-30, ramas extra cubiertas y e2e 12× 468/468)
+
+- **Cobertura de ramas ampliada:** aserciones añadidas a pruebas existentes para
+  severidad desconocida (`alertSort`), orden por fecha sin `sortDir` (`paymentView`),
+  nombre vacío (`demoZip`) y hoja sin columnas (`xlsxWriter`); cobertura motor
+  **98.84% stmts / 94.73% ramas / 100% funcs / 99.51% líneas**; **240/240**
+  unitarias y **39/39** e2e.
+- **Estabilidad:** `npx playwright test --repeat-each=12` → **468/468** en 5.9 min
+  (`e2e-repeat12-ronda102.log`).
+- **Docs:** README, INFORME, KNOWN_ISSUES, ARQUITECTURA, TRAZABILIDAD, OPERACION,
+  DEPENDENCIAS, SECURITY, PLAN, CHANGELOG, METRICS y STATUS.
+
 ## Ronda 101 (2026-12-30, e2e 12× repetido 468/468, smoke 35/35 y clon limpio 92d57b2)
 
 - **Estabilidad e2e:** `npx playwright test --repeat-each=12` → **468/468** (39×12)

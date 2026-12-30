@@ -300,7 +300,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.84% de sentencias, 94.29% de ramas, 100% de funciones y 99.51% de líneas**
+es **98.84% de sentencias, 94.73% de ramas, 100% de funciones y 99.51% de líneas**
 (con umbrales mínimos en `vitest.config.ts`: 95% stmts/funcs/lines, 90% ramas).
 La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:

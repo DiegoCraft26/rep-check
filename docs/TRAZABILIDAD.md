@@ -42,7 +42,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1. Reglas y datos (12 reglas + 30 fixtures + generador) | Cumplido | `RULES.md` v1.1.0; `fixtures/generate.py`; `fixtures/manifest.json`; `tests/fixtures.test.ts` |
 | 2. Lector (CFDI 4.0 y Pagos 2.0; XML roto no truena) | Cumplido | `src/engine/parser.ts`; `tests/parser.test.ts`; `tests/edge-cases.test.ts` |
 | 3. Cruce por UUID (parcialidades, REP multi-factura) | Cumplido | `src/engine/reconcile.ts`; fixtures 02, 03, 07, 08, 11, 20, 21, 27; `tests/engine.test.ts` |
-| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **240** pruebas unitarias; cobertura motor 98.84% sentencias / 94.29% ramas / 100% funciones / 99.51% líneas |
+| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **240** pruebas unitarias; cobertura motor 98.84% sentencias / 94.73% ramas / 100% funciones / 99.51% líneas |
 | 5. Interfaz drag & drop, filtros, 5,000 XML <10 s | Cumplido | `src/main.ts`; `tests/performance.test.ts`; e2e rendimiento UI (~0.8 s) y viewport móvil 390×844 sin desbordamiento |
 | 6. Excel 3 hojas con totales consistentes | Cumplido | `src/engine/exportExcel.ts`, `src/engine/xlsxWriter.ts`; `tests/excel.test.ts`; e2e demo/Excel |
 | 7. Publicar URL HTTP 200 + demo + e2e cero red | Cumplido | https://diegocraft26.github.io/rep-check/; `scripts/verify.sh`; e2e privacidad/CSP; `deploy-url.txt` |

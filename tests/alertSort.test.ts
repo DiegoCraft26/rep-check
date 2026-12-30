@@ -56,6 +56,8 @@ describe('ordenamiento de alertas (alertSort)', () => {
     sortAlerts(alerts, 'file', 'desc');
     expect(alerts).toEqual(copy);
     expect(sortAlerts([], 'ruleId', 'asc')).toEqual([]);
+    const conRara = { ...alerts[0], severity: 'rara' as any };
+    expect(sortAlerts([conRara, ...alerts], 'severity', 'asc').at(-1)).toBe(conRara);
     expect(isAlertSortKey('ruleId')).toBe(true);
     expect(isAlertSortKey('severity')).toBe(true);
     expect(isAlertSortKey('mensaje')).toBe(false);

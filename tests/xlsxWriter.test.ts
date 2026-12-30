@@ -109,6 +109,12 @@ describe('escritor XLSX propio (fflate)', () => {
     expect(xml).toContain('<dimension ref="A1:C1"/>');
     expect(xml).not.toContain('<c r="A1"');
     expect(xml).toContain('<c r="C1"');
+    const vacio = unzipSync(
+      buildXlsx({ sheets: [{ name: 'SinColumnas', columns: [], rows: [['x']] }] }),
+    );
+    const xmlVacio = strFromU8(vacio['xl/worksheets/sheet1.xml']);
+    expect(xmlVacio).not.toContain('<cols>');
+    expect(xmlVacio).toContain('inlineStr');
   });
 
   it('genera bytes deterministas para la misma especificación', () => {

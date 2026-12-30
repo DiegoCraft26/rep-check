@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 101). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 102). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -31,7 +31,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
 | Pruebas unitarias | ≥ 40 | **238 / 238** en verde (Vitest, 29 archivos) |
 | Pruebas e2e | — | **36 / 36** en verde (Playwright) |
-| Cobertura motor (`src/engine`) | — | **98.84%** sentencias / 94.29% ramas / 100% funciones / **99.51%** líneas (V8; umbrales 95/90/95/95) |
+| Cobertura motor (`src/engine`) | — | **98.84%** sentencias / 94.73% ramas / 100% funciones / **99.51%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.6–0.8 s (`tests/performance.test.ts`) |
@@ -69,7 +69,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
 - `npm test` → **29 archivos, 240 pruebas aprobadas** (Vitest).
-- `npm run test:coverage` → 98.84% stmts / 94.29% ramas / 100% funcs / 99.51%
+- `npm run test:coverage` → 98.84% stmts / 94.73% ramas / 100% funcs / 99.51%
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal ~315 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~127 kB.
@@ -97,7 +97,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 101, commit `92d57b2`):** `generate.py --check` → `FIXTURES OK`;
-  `npm ci`; `npm audit` → 0; `npm test` → 240/240; cobertura 98.84% / 94.29% / 100% /
+  `npm ci`; `npm audit` → 0; `npm test` → 240/240; cobertura 98.84% / 94.73% / 100% /
   99.51%; `npm run stress` → 4/4; `npm run build` OK (JS 315.23 kB, CSS 15.14 kB,
   worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
   `VERIFY OK` (`clean-clone-verify-ronda101.log`).
