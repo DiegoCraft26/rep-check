@@ -54,7 +54,7 @@ describe('consistencia de reglas y RULES.md', () => {
   });
 
   it('todos los códigos documentados usan una regla existente y formato válido', () => {
-    const ids = new Set(RULES.map((r) => r.id));
+    const ids = new Set<string>(RULES.map((r) => r.id));
     for (const code of docCodes) {
       expect(code, code).toMatch(/^R\d{2}:[A-Z0-9_]+$/);
       expect(ids.has(code.slice(0, 3)), code).toBe(true);
