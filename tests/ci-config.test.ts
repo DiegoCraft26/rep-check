@@ -21,8 +21,8 @@ describe('configuración de integración continua', () => {
     expect(ci).toContain('npm run build');
     expect(ci).toContain('npx playwright install --with-deps chromium');
     expect(ci).toContain('npm run test:e2e');
-    expect(ci).toContain('actions/checkout@v4');
-    expect(ci).toContain('actions/setup-node@v4');
+    expect(ci).toContain('actions/checkout@v7');
+    expect(ci).toContain('actions/setup-node@v7');
   });
 
   it('los scripts locales referenciados por CI y la documentación existen', () => {

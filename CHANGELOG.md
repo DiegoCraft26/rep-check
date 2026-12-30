@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 68 (2026-12-30, acciones de CI actualizadas a v7)
+
+- **CI:** `.github/workflows/ci.yml` actualiza `actions/checkout@v4` →
+  `actions/checkout@v7` y `actions/setup-node@v4` → `actions/setup-node@v7` para
+  eliminar el aviso de deprecación de Node 20 en los runners; se mantiene Node 22 para
+  el proyecto. `tests/ci-config.test.ts` y `KNOWN_ISSUES.md` actualizados.
+- **Docs:** CHANGELOG, KNOWN_ISSUES, METRICS y STATUS. **236/236** unitarias y
+  **33/33** e2e.
+
 ## Ronda 67 (2026-12-30, auditoría de estabilidad y CI 52824557910)
 
 - **Estabilidad:** dos ejecuciones consecutivas de la suite unitaria (236/236 cada

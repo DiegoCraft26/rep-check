@@ -118,11 +118,9 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 
 28. **CI (GitHub Actions):** `.github/workflows/ci.yml` ejecuta en push/PR a `main`:
     fixtures `--check`, `npm ci`, `test:coverage` (umbrales 95/90/95/95), `stress`,
-    `build`, Chromium y `test:e2e` (Node 22). Usa `actions/checkout@v4` y
-    `actions/setup-node@v4`, que muestran un aviso de deprecación de Node 20 en los
-    runners; el job termina en verde igualmente y se actualizará cuando convenga.
-    La publicación en GitHub Pages se hace con `scripts/deploy.sh` (rama `gh-pages`) y
-    no depende de la CI.
+    `build`, Chromium y `test:e2e` (Node 22). Usa `actions/checkout@v7` y
+    `actions/setup-node@v7` (sin aviso de deprecación de Node 20). La publicación en
+    GitHub Pages se hace con `scripts/deploy.sh` (rama `gh-pages`) y no depende de la CI.
 29. **Cobertura y estrés:** la suite normal son 236 pruebas unitarias (cobertura motor
     98.82% stmts / 93.47% ramas / 100% funcs / 99.50% líneas, con umbrales) y 31 e2e.
     `npm run stress` (separado) añade 4,000 XML mutados, 200 lotes aleatorios, 8,000
