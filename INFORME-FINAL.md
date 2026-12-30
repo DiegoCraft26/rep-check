@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 70). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 71). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **236/236** (25 archivos) |
+| ≥ 40 pruebas unitarias | **236/236** (29 archivos) |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros, orden, fechas, reglas y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -93,15 +93,14 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 - **GitHub Actions CI:** runs `52821637363` (`426a77f`), `52822912464` (`9a8415e`),
   `52823470691` (`775dec6`), `52824074192` (`f994e4a`), `52824557910` (`c958345`) y
   `52825100363` (`98d2093`) → **success**; jobs con fixtures `--check`,
-  `test:coverage`, `stress`, `build`, Playwright y e2e (`github-ci-ronda59.log`,
-  `github-ci-ronda62.log`):
-  con fixtures `--check`, `test:coverage`, `stress`, `build`, Playwright y `test:e2e`
-  (`github-ci-ronda59.log`).
-- **Clon limpio (ronda 50, commit `3c1aabd`):** `generate.py --check` → `FIXTURES OK`;
-  `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 236/236; cobertura 98.82% /
-  93.47% / 100% / 99.50%; `npm run build` OK; `npm run test:e2e` → 26/26;
-  `bash scripts/verify.sh` → `VERIFY OK` → `clean-clone-verify-ronda50.log`. Se repetirá
-  al cierre sobre el commit final.
+  `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
+  `github-ci-ronda62.log`, `github-ci-ronda68.log`).
+- **Clon limpio (ronda 63, commit `775dec6`):** `generate.py --check` → `FIXTURES OK`;
+  `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 233/233 (en ese commit);
+  cobertura 98.82% / 93.47% / 100% / 99.50%; `npm run stress` → 4/4; `npm run build`
+  OK; `npm run test:e2e` → 31/31; `bash scripts/verify.sh` → `VERIFY OK`
+  (`clean-clone-verify-ronda62.log`). Se repite al cierre sobre el commit final con
+  236 unitarias y 33 e2e.
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
   PDFs oficiales HTTP 200: Anexo 20 Guía CFDI 4.0 (123 pp.) y Guía del complemento
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
@@ -172,7 +171,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 
 `README.md`, `RULES.md`, `PRIVACY.md`, `SECURITY.md`, `KNOWN_ISSUES.md`,
 `CHANGELOG.md`, `docs/ARQUITECTURA.md`, `docs/TRAZABILIDAD.md`,
-`docs/OPERACION.md`, `docs/GUIA-RAPIDA.md`, `docs/DEPENDENCIAS.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (5 capturas reproducibles con
+`docs/OPERACION.md`, `docs/GUIA-RAPIDA.md`, `docs/DEPENDENCIAS.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (6 capturas reproducibles con
 `npm run screenshots`), `METRICS.md`, `metrics.jsonl`, `STATUS.json`,
 `deploy-url.txt` e `INFORME-FINAL.md`.
 

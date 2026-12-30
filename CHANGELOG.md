@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 71 (2026-12-30, auditoría de consistencia de TRAZABILIDAD y cifras)
+
+- **`docs/TRAZABILIDAD.md` actualizada:** cabecera al estado de la ronda 71, fila de
+  filtros con `invoiceView`/`paymentView`/`alertSort`, parser con
+  `parser-robustness`/`rules-doc`, render 300+“Mostrar más”, 236 pruebas, fila R01 con
+  `ZIP_*`, CSP/privacidad con storage 0 y script inline bloqueado, neutralización
+  CR/LF y XSS, bundle 313 kB/68 kB gzip + CSS 15 kB + worker 126 kB, accesibilidad
+  WCAG 1.4.12/reduced-motion, CI actions v7 y comandos de verificación actuales.
+- **Otras correcciones:** `KNOWN_ISSUES` (#29: 33 e2e), `docs/DEPENDENCIAS.md`
+  (236 unitarias / 33 e2e), `INFORME-FINAL.md` (bloque CI sin duplicado, clon limpio
+  histórico aclarado, 6 capturas, docs listados).
+- **Docs:** TRAZABILIDAD, KNOWN_ISSUES, DEPENDENCIAS, INFORME, CHANGELOG, METRICS y
+  STATUS. **236/236** unitarias y **33/33** e2e.
+
 ## Ronda 70 (2026-12-30, arquitectura actualizada y metadatos de GitHub verificados)
 
 - **`docs/ARQUITECTURA.md` actualizada por completo:** diagrama y flujo actuales,
