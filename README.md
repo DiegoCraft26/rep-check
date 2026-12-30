@@ -24,14 +24,15 @@
 3. Revisa el resumen y las tres pestañas:
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
-     moneda y alertas (incluido filtro por regla específica R01–R12). El botón **Ver/Ocultar** de cada fila despliega el detalle de la
+     moneda, alertas (con/sin o por regla específica R01–R12) y rango de fechas
+     Desde/Hasta. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
      factura: pagos aplicados en orden, alertas que la afectan y la tabla de notas de
      crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
      saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda, filtros por
-     moneda DR y alertas del REP, y ordenamiento por fecha, monto, importe pagado o
-     archivo.
+     moneda DR, alertas del REP y rango de fechas Desde/Hasta, y ordenamiento por fecha,
+     monto, importe pagado o archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
      regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre
@@ -116,6 +117,7 @@ src/engine/
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
   paymentView.ts    Aplanado, filtros y orden de los documentos de Pagos
+  invoiceView.ts    Filtros puros de Facturas (texto, estado, moneda, alertas, fechas)
   alertSummary.ts   Resumen determinista de alertas por regla (R01–R12)
   exportExcel.ts    Libro Excel de 3 hojas (datos, estilos y neutralización de fórmulas)
   exportJson.ts     Exportación JSON determinista del resultado (schema v1)
@@ -210,7 +212,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.27% de sentencias y 99.07% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.33% de sentencias y 99.09% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

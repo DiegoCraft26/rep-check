@@ -504,6 +504,60 @@ test('descargar demo ZIP: genera localmente los 65 XML sintéticos sin peticione
   expect(requests).toEqual([]);
 });
 
+test('filtros por rango de fechas en Facturas y Pagos, con reinicio de controles', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+
+  // Facturas: todas las del demo tienen fecha 2026-01-10
+  await page.getByTestId('invoice-from').fill('2026-01-10');
+  await page.getByTestId('invoice-to').fill('2026-01-10');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+  await page.getByTestId('invoice-from').fill('2026-02-01');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  await expect(page.locator('#invoices-body')).toContainText('No hay facturas que coincidan');
+  await expect(page.getByTestId('invoice-count')).toContainText('0 de 30');
+  await page.getByTestId('invoice-from').fill('');
+  await page.getByTestId('invoice-to').fill('');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+
+  // Pagos: filtrar febrero 2026 y verificar que todas las filas estén en el rango
+  await page.getByTestId('tab-payments').click();
+  const fechasAntes = await page.$$eval('[data-testid="payment-row"]', (rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.fecha ?? ''),
+  );
+  const esperadasFeb = fechasAntes.filter((f) => f.startsWith('2026-02')).length;
+  expect(esperadasFeb).toBeGreaterThan(0);
+  await page.getByTestId('payment-from').fill('2026-02-01');
+  await page.getByTestId('payment-to').fill('2026-02-28');
+  await expect(page.getByTestId('payment-row')).toHaveCount(esperadasFeb);
+  const fechasFeb = await page.$$eval('[data-testid="payment-row"]', (rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.fecha ?? ''),
+  );
+  expect(fechasFeb.every((f) => f.startsWith('2026-02'))).toBe(true);
+  await expect(page.getByTestId('payment-count')).toContainText(
+    `${esperadasFeb} de ${fechasAntes.length} documento(s)`,
+  );
+  // Rango sin pagos
+  await page.getByTestId('payment-from').fill('2027-01-01');
+  await expect(page.getByTestId('payment-row')).toHaveCount(0);
+  await expect(page.locator('#payments-body')).toContainText('No hay pagos que coincidan');
+
+  // Limpiar reinicia los campos de fecha
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('results')).toBeHidden();
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('invoice-from')).toHaveValue('');
+  await expect(page.getByTestId('invoice-to')).toHaveValue('');
+  await page.getByTestId('tab-payments').click();
+  await expect(page.getByTestId('payment-from')).toHaveValue('');
+  await expect(page.getByTestId('payment-to')).toHaveValue('');
+  await expect(page.getByTestId('payment-row')).toHaveCount(fechasAntes.length);
+});
+
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
   await page.goto('/');
   const zip = zipSync({

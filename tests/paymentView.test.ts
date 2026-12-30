@@ -97,4 +97,19 @@ describe('vista de pagos (paymentView)', () => {
     expect(isPagosSortKey('monto')).toBe(true);
     expect(isPagosSortKey('otro')).toBe(false);
   });
+
+  it('filtra por rango de fechas de pago inclusivo y combinado con moneda', () => {
+    const sample = allRows[0];
+    const day = sample.fechaPago.slice(0, 10);
+    expect(pagoMatchesFilters(sample, { from: day, to: day })).toBe(true);
+    expect(pagoMatchesFilters(sample, { from: '2099-01-01' })).toBe(false);
+    expect(pagoMatchesFilters(sample, { to: '2000-01-01' })).toBe(false);
+    const esperadoFeb = allRows.filter((r) => r.fechaPago.slice(0, 7) === '2026-02');
+    const feb = filterAndSortPagos(allRows, { from: '2026-02-01', to: '2026-02-28' });
+    expect(feb.map((r) => r.facturaUuid).sort()).toEqual(esperadoFeb.map((r) => r.facturaUuid).sort());
+    expect(feb.length).toBeGreaterThan(0);
+    expect(feb.every((r) => r.fechaPago.slice(0, 7) === '2026-02')).toBe(true);
+    const usdFeb = filterAndSortPagos(allRows, { from: '2026-02-01', to: '2026-02-28', moneda: 'USD' });
+    expect(usdFeb.every((r) => r.monedaDR === 'USD')).toBe(true);
+  });
 });

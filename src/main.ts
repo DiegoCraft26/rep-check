@@ -4,6 +4,7 @@ import { buildJsonExport } from './engine/exportJson';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { summarizeAlertsByRule } from './engine/alertSummary';
 import { getInvoiceDetails } from './engine/details';
+import { invoiceMatches } from './engine/invoiceView';
 import { isInvoiceSortKey, sortInvoices, type InvoiceSortKey, type SortDir } from './engine/sort';
 import {
   filterAndSortPagos,
@@ -143,6 +144,12 @@ app.innerHTML = `
                   </optgroup>
                 </select>
               </label>
+              <label class="field">Desde
+                <input id="invoice-from" type="date" data-testid="invoice-from" />
+              </label>
+              <label class="field">Hasta
+                <input id="invoice-to" type="date" data-testid="invoice-to" />
+              </label>
               <span class="table-meta" id="invoice-count" data-testid="invoice-count">0 facturas</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de facturas (desplazable)">
@@ -203,6 +210,12 @@ app.innerHTML = `
                   <option value="pagado:desc">Imp. pagado ↓</option>
                   <option value="archivo:asc">Archivo A-Z</option>
                 </select>
+              </label>
+              <label class="field">Desde
+                <input id="payment-from" type="date" data-testid="payment-from" />
+              </label>
+              <label class="field">Hasta
+                <input id="payment-to" type="date" data-testid="payment-to" />
               </label>
               <span class="table-meta" id="payment-count" data-testid="payment-count">0 pagos</span>
             </div>
@@ -773,35 +786,6 @@ tabsEl.addEventListener('keydown', (ev) => {
   $(`tab-${next}`).focus();
 });
 
-function invoiceMatches(inv: InvoiceResult, q: string, status: string, currency: string, alerts: string): boolean {
-  if (status && inv.status !== status) return false;
-  if (currency === '__OTRAS__') {
-    if (inv.moneda === 'MXN') return false;
-  } else if (currency && inv.moneda !== currency) return false;
-  if (alerts === '__CON__' && inv.alertCodes.length === 0) return false;
-  if (alerts === '__SIN__' && inv.alertCodes.length > 0) return false;
-  if (alerts && alerts.startsWith('R') && !inv.alertCodes.some((c) => c.startsWith(`${alerts}:`))) return false;
-  if (q) {
-    const hay = [
-      inv.uuid,
-      inv.serie,
-      inv.folio,
-      inv.emisorRfc,
-      inv.emisorNombre,
-      inv.receptorRfc,
-      inv.receptorNombre,
-      inv.file,
-      inv.status,
-      inv.moneda,
-      ...inv.alertCodes,
-    ]
-      .join(' ')
-      .toLowerCase();
-    if (!hay.includes(q)) return false;
-  }
-  return true;
-}
-
 function toggleInvoiceDetail(uuid: string) {
   if (expandedInvoices.has(uuid)) expandedInvoices.delete(uuid);
   else expandedInvoices.add(uuid);
@@ -953,12 +937,14 @@ function renderInvoices(focusUuid?: string) {
   const tbody = $('invoices-body');
   const result = currentResult;
   if (!result) return;
-  const q = ($('invoice-search') as HTMLInputElement).value.trim().toLowerCase();
+  const q = ($('invoice-search') as HTMLInputElement).value;
   const status = ($('invoice-status') as HTMLSelectElement).value;
   const currency = ($('invoice-currency') as HTMLSelectElement).value;
   const alerts = ($('invoice-alerts') as HTMLSelectElement).value;
+  const from = ($('invoice-from') as HTMLInputElement).value;
+  const to = ($('invoice-to') as HTMLInputElement).value;
   const filtered = result.invoices.filter((inv) =>
-    invoiceMatches(inv, q, status, currency, alerts),
+    invoiceMatches(inv, { query: q, status, currency, alerts, from, to }),
   );
   const sorted = sortInvoices(filtered, invoiceSortKey, invoiceSortDir);
   const shown = sorted.slice(0, MAX_RENDER_ROWS);
@@ -1061,6 +1047,8 @@ document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) 
 ($('invoice-status') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-currency') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-alerts') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
+($('invoice-from') as HTMLInputElement).addEventListener('change', () => renderInvoices());
+($('invoice-to') as HTMLInputElement).addEventListener('change', () => renderInvoices());
 
 function renderPayments() {
   const result = currentResult;
@@ -1080,6 +1068,8 @@ function renderPayments() {
     query: ($('payment-search') as HTMLInputElement).value,
     moneda: ($('payment-currency') as HTMLSelectElement).value,
     alertas: ($('payment-alerts') as HTMLSelectElement).value,
+    from: ($('payment-from') as HTMLInputElement).value,
+    to: ($('payment-to') as HTMLInputElement).value,
     sortKey,
     sortDir,
   });
@@ -1141,6 +1131,8 @@ function renderPayments() {
 ($('payment-currency') as HTMLSelectElement).addEventListener('change', () => renderPayments());
 ($('payment-alerts') as HTMLSelectElement).addEventListener('change', () => renderPayments());
 ($('payment-sort') as HTMLSelectElement).addEventListener('change', () => renderPayments());
+($('payment-from') as HTMLInputElement).addEventListener('change', () => renderPayments());
+($('payment-to') as HTMLInputElement).addEventListener('change', () => renderPayments());
 
 function alertMatches(a: Alert, q: string, rule: string, severity: string): boolean {
   if (rule && a.ruleId !== rule) return false;
@@ -1355,7 +1347,11 @@ resetBtn.addEventListener('click', (ev) => {
   ($('invoice-status') as HTMLSelectElement).value = '';
   ($('invoice-currency') as HTMLSelectElement).value = '';
   ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-from') as HTMLInputElement).value = '';
+  ($('invoice-to') as HTMLInputElement).value = '';
   ($('payment-search') as HTMLInputElement).value = '';
+  ($('payment-from') as HTMLInputElement).value = '';
+  ($('payment-to') as HTMLInputElement).value = '';
   ($('payment-currency') as HTMLSelectElement).value = '';
   ($('payment-alerts') as HTMLSelectElement).value = '';
   ($('payment-sort') as HTMLSelectElement).value = '';

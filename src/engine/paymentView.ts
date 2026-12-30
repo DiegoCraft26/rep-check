@@ -27,6 +27,10 @@ export interface PagosFilters {
   query?: string;
   moneda?: string;
   alertas?: string;
+  /** Fecha mínima inclusive YYYY-MM-DD (parte de fecha de pago). */
+  from?: string;
+  /** Fecha máxima inclusive YYYY-MM-DD. */
+  to?: string;
   sortKey?: PagosSortKey | null;
   sortDir?: SortDir;
 }
@@ -100,6 +104,9 @@ export function pagoMatchesFilters(row: PagosRow, filters: PagosFilters): boolea
   const alertas = filters.alertas ?? '';
   if (alertas === '__CON__' && row.alertCodes.length === 0) return false;
   if (alertas === '__SIN__' && row.alertCodes.length > 0) return false;
+  const fecha = (row.fechaPago || '').slice(0, 10);
+  if (filters.from && fecha && fecha < filters.from) return false;
+  if (filters.to && fecha && fecha > filters.to) return false;
   return true;
 }
 

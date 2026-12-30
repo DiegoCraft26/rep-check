@@ -120,7 +120,8 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `reconcile.ts` | Cruce, reglas, estados y resumen | `fixtures.test.ts`, `engine.test.ts`, `properties.test.ts`, `performance.test.ts` |
 | `details.ts` | Detalle puro por factura (pagos, alertas, NC con importes) | `details.test.ts` |
 | `sort.ts` | Ordenamiento estable con Decimal | `sort.test.ts` |
-| `paymentView.ts` | Aplanado, filtros (texto/moneda/alertas REP) y orden de Pagos | `paymentView.test.ts` |
+| `paymentView.ts` | Aplanado, filtros (texto/moneda/alertas REP/fechas) y orden de Pagos | `paymentView.test.ts` |
+| `invoiceView.ts` | Filtros puros de Facturas (texto/estado/moneda/alertas/regla/fechas) | `invoiceView.test.ts` |
 | `alertSummary.ts` | Conteo de alertas por regla R01–R12 | `alertSummary.test.ts` |
 | `exportExcel.ts` | Libro XLSX de 3 hojas y saneo de celdas | `excel.test.ts` |
 | `exportJson.ts` | Serialización JSON determinista (schema v1) | `exportJson.test.ts` |

@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 27 (2026-12-30, filtros por rango de fechas en Facturas y Pagos)
+
+- **Nuevo módulo puro `src/engine/invoiceView.ts`:** `invoiceMatches` con filtros de
+  texto, estado, moneda, alertas/regla y rango de fechas inclusivo `from`/`to`
+  (YYYY-MM-DD sobre la parte de fecha); la UI de Facturas lo usa y se elimina lógica
+  duplicada de `main.ts`.
+- **Rango de fechas en ambas tablas:** inputs `Desde`/`Hasta` (`type="date"`) en
+  Facturas y Pagos; `PagosFilters` añade `from`/`to`; “Limpiar” restablece los campos.
+- **Pruebas:** +4 unitarias (`tests/invoiceView.test.ts`) y +1 en `paymentView.test.ts`;
+  e2e de rango de fechas en Facturas (30/0/30) y Pagos (febrero 2026, rango vacío y
+  reinicio) → **193/193** unitarias y **18/18** e2e; cobertura motor **98.33% stmts /
+  90.99% ramas / 99.13% funcs / 99.09% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 26 (2026-12-30, frontera de tolerancia, PDF real y privacidad local)
 
 - **Pruebas de frontera de tolerancia 0.01** (`tests/tolerance.test.ts`): R06
