@@ -1,5 +1,6 @@
 import './style.css';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
+import { getInvoiceDetails } from './engine/details';
 import { processXmlFiles } from './engine/reconcile';
 import { RULES, RULES_VERSION } from './engine/rules';
 import type { Alert, InvoiceResult, ReconcileResult, StatusCounts } from './engine/types';
@@ -146,6 +147,7 @@ app.innerHTML = `
                     <th scope="col" class="num">Parc.</th>
                     <th scope="col">Alertas</th>
                     <th scope="col">Archivo</th>
+                    <th scope="col">Detalle</th>
                   </tr>
                 </thead>
                 <tbody id="invoices-body"></tbody>
@@ -290,6 +292,7 @@ let busy = false;
 
 type TabId = 'invoices' | 'payments' | 'alerts';
 let activeTab: TabId = 'invoices';
+const expandedInvoices = new Set<string>();
 
 const nf = new Intl.NumberFormat('es-MX', {
   minimumFractionDigits: 2,
@@ -724,7 +727,107 @@ function invoiceMatches(inv: InvoiceResult, q: string, status: string, currency:
   return true;
 }
 
-function renderInvoices() {
+function toggleInvoiceDetail(uuid: string) {
+  if (expandedInvoices.has(uuid)) expandedInvoices.delete(uuid);
+  else expandedInvoices.add(uuid);
+  renderInvoices(uuid);
+}
+
+function buildInvoiceDetailRow(result: ReconcileResult, inv: InvoiceResult): HTMLTableRowElement {
+  const details = getInvoiceDetails(result, inv.uuid);
+  const tr = document.createElement('tr');
+  tr.className = 'detail-row';
+  tr.dataset.testid = 'invoice-detail';
+  tr.dataset.uuid = inv.uuid;
+  const td = document.createElement('td');
+  td.colSpan = 14;
+  const wrap = document.createElement('div');
+  wrap.className = 'invoice-detail';
+
+  const pagosTitle = document.createElement('h4');
+  pagosTitle.textContent = `Pagos aplicados (${details.pagos.length})`;
+  wrap.append(pagosTitle);
+  if (details.pagos.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'Sin pagos aplicados en estos archivos.';
+    wrap.append(p);
+  } else {
+    const table = document.createElement('table');
+    table.className = 'data detail-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    for (const label of [
+      'Archivo REP',
+      'Fecha pago',
+      'Parc.',
+      'Moneda',
+      'Saldo ant.',
+      'Imp. pagado',
+      'Insoluto',
+      'Monto pago',
+    ]) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      if (['Parc.', 'Saldo ant.', 'Imp. pagado', 'Insoluto', 'Monto pago'].includes(label)) {
+        th.className = 'num';
+      }
+      th.textContent = label;
+      hr.append(th);
+    }
+    thead.append(hr);
+    const tbody = document.createElement('tbody');
+    for (const p of details.pagos) {
+      const row = document.createElement('tr');
+      row.append(
+        makeCell(p.file, 'mono'),
+        makeCell(p.fechaPago.slice(0, 10)),
+        makeCell(String(p.numParcialidad), 'num'),
+        makeCell(p.monedaDR),
+        makeCell(`$${nf.format(Number(p.saldoAnt))}`, 'num'),
+        makeCell(`$${nf.format(Number(p.pagado))}`, 'num'),
+        makeCell(`$${nf.format(Number(p.insoluto))}`, 'num'),
+        makeCell(`$${nf.format(Number(p.montoPago))}`, 'num'),
+      );
+      tbody.append(row);
+    }
+    table.append(thead, tbody);
+    wrap.append(table);
+  }
+
+  const alertTitle = document.createElement('h4');
+  alertTitle.textContent = `Alertas de la factura (${details.alerts.length})`;
+  wrap.append(alertTitle);
+  if (details.alerts.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'Sin alertas para esta factura.';
+    wrap.append(p);
+  } else {
+    const ul = document.createElement('ul');
+    ul.className = 'detail-alerts';
+    for (const a of details.alerts) {
+      const li = document.createElement('li');
+      const code = document.createElement('span');
+      code.className = `badge sev-${a.severity}`;
+      code.textContent = a.code;
+      li.append(code, document.createTextNode(` ${a.message} (archivo: ${a.file})`));
+      ul.append(li);
+    }
+    wrap.append(ul);
+  }
+  if (details.ncUuids.length > 0) {
+    const nc = document.createElement('p');
+    nc.className = 'notice';
+    nc.textContent = `Notas de crédito relacionadas: ${details.ncUuids.join(', ')}`;
+    wrap.append(nc);
+  }
+  td.append(wrap);
+  tr.append(td);
+  return tr;
+}
+
+function renderInvoices(focusUuid?: string) {
   const tbody = $('invoices-body');
   const result = currentResult;
   if (!result) return;
@@ -763,13 +866,27 @@ function renderInvoices() {
     if (inv.alertCodes.length > 0) tdAlerts.className = 'mono';
     tr.append(tdAlerts);
     tr.append(makeCell(inv.file, 'mono'));
+    const expanded = expandedInvoices.has(inv.uuid);
+    const tdToggle = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-mini';
+    btn.textContent = expanded ? 'Ocultar' : 'Ver';
+    btn.dataset.testid = 'invoice-toggle';
+    btn.dataset.uuid = inv.uuid;
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.setAttribute('aria-label', `${expanded ? 'Ocultar' : 'Ver'} detalle de la factura ${inv.uuid}`);
+    btn.addEventListener('click', () => toggleInvoiceDetail(inv.uuid));
+    tdToggle.append(btn);
+    tr.append(tdToggle);
     frag.append(tr);
+    if (expanded) frag.append(buildInvoiceDetailRow(result, inv));
   }
   tbody.replaceChildren(frag);
   if (filtered.length === 0) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 13;
+    td.colSpan = 14;
     td.className = 'empty';
     td.textContent = 'No hay facturas que coincidan con los filtros.';
     tr.append(td);
@@ -777,7 +894,7 @@ function renderInvoices() {
   } else if (filtered.length > MAX_RENDER_ROWS) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 13;
+    td.colSpan = 14;
     td.className = 'empty';
     td.textContent = `Mostrando las primeras ${MAX_RENDER_ROWS} de ${filtered.length} facturas. Usa los filtros para acotar la búsqueda.`;
     tr.append(td);
@@ -791,12 +908,21 @@ function renderInvoices() {
   if (filtered.length > MAX_RENDER_ROWS) {
     countEl.textContent += ` · mostrando ${MAX_RENDER_ROWS}`;
   }
+  if (focusUuid) {
+    const buttons = tbody.querySelectorAll<HTMLButtonElement>('[data-testid="invoice-toggle"]');
+    for (const b of buttons) {
+      if (b.dataset.uuid === focusUuid) {
+        b.focus();
+        break;
+      }
+    }
+  }
 }
 
-($('invoice-search') as HTMLInputElement).addEventListener('input', renderInvoices);
-($('invoice-status') as HTMLSelectElement).addEventListener('change', renderInvoices);
-($('invoice-currency') as HTMLSelectElement).addEventListener('change', renderInvoices);
-($('invoice-alerts') as HTMLSelectElement).addEventListener('change', renderInvoices);
+($('invoice-search') as HTMLInputElement).addEventListener('input', () => renderInvoices());
+($('invoice-status') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
+($('invoice-currency') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
+($('invoice-alerts') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 
 interface FlatPagoRow {
   file: string;
@@ -1026,6 +1152,7 @@ resetBtn.addEventListener('click', (ev) => {
   if (busy) return;
   currentResult = null;
   activeRun = -1;
+  expandedInvoices.clear();
   resultsSection.hidden = true;
   resultsSection.setAttribute('aria-busy', 'false');
   exportBtn.disabled = true;

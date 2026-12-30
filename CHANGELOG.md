@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 3 (2026-12-30, detalle por factura)
+
+- **Detalle expandible por factura:** botón “Ver/Ocultar” con `aria-expanded` y
+  conservación de foco; muestra tabla de pagos aplicados (archivo REP, fecha, parcialidad,
+  moneda, saldo anterior, importe pagado, insoluto, monto del pago) en orden, alertas que
+  afectan a la factura y notas de crédito relacionadas. El filtrado conserva el detalle
+  de las facturas visibles y “Limpiar” restablece el estado.
+- **Módulo puro:** `src/engine/details.ts` (`getInvoiceDetails`) con 6 pruebas unitarias
+  nuevas → **102/102 pruebas unitarias**.
+- **E2E:** nueva prueba de detalle por factura (parcialidades, alerta R11, SIN_REP y
+  limpieza) → **6/6 pruebas e2e**.
+- **Docs:** README, INFORME-FINAL, METRICS y STATUS actualizados.
+
 ## Ronda 2 (2026-12-30, segunda pasada de calidad)
 
 - **Pruebas:** 16 pruebas nuevas de casos límite (`tests/edge-cases.test.ts`):

@@ -724,3 +724,49 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+.btn-mini {
+  padding: 3px 9px;
+  font-size: 0.76rem;
+  border-radius: 7px;
+}
+
+.detail-row td {
+  background: #f7fafd;
+  padding: 12px 16px;
+}
+
+.invoice-detail {
+  display: grid;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.invoice-detail h4 {
+  margin: 4px 0 2px;
+  color: var(--brand);
+  font-size: 0.86rem;
+}
+
+.invoice-detail p {
+  margin: 0;
+}
+
+.detail-table {
+  max-width: 900px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.detail-table th {
+  position: static;
+  background: #edf3f9;
+}
+
+.detail-alerts {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}

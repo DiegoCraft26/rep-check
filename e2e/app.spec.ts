@@ -141,6 +141,48 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
   expect(alertRows).toBe(Number(alertasUi));
 });
 
+test('detalle por factura: muestra parcialidades y alertas, conserva foco y se limpia al reiniciar', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+
+  // Factura con dos parcialidades válidas
+  await page.getByTestId('invoice-search').fill('10003000-0000-4000-8000-000000000001');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  const toggle = page.getByTestId('invoice-toggle').first();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeFocused();
+  const detail = page.getByTestId('invoice-detail');
+  await expect(detail).toBeVisible();
+  await expect(detail).toContainText('Pagos aplicados (2)');
+  await expect(detail).toContainText('Sin alertas para esta factura.');
+  await expect(detail.locator('tbody tr')).toHaveCount(2);
+  await toggle.click();
+  await expect(page.getByTestId('invoice-detail')).toHaveCount(0);
+
+  // Factura con alerta R11 y un pago
+  await page.getByTestId('invoice-search').fill('10014000-0000-4000-8000-000000000001');
+  await page.getByTestId('invoice-toggle').first().click();
+  const detail2 = page.getByTestId('invoice-detail');
+  await expect(detail2).toContainText('Pagos aplicados (1)');
+  await expect(detail2).toContainText('R11:FECHA_PAGO_ANTERIOR');
+  await expect(detail2).toContainText('$11,600.00');
+
+  // Factura SIN_REP muestra aviso R02 y sin pagos
+  await page.getByTestId('invoice-search').fill('10005000-0000-4000-8000-000000000001');
+  await page.getByTestId('invoice-toggle').first().click();
+  const detail3 = page.getByTestId('invoice-detail');
+  await expect(detail3).toContainText('Sin pagos aplicados en estos archivos.');
+  await expect(detail3).toContainText('R02:SIN_REP');
+
+  await page.getByTestId('reset-btn').click();
+  await expect(page.getByTestId('results')).toBeHidden();
+});
+
 test('privacidad: cero peticiones de red al procesar XML y exportar Excel', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');

@@ -20,7 +20,9 @@
 3. Revisa el resumen y las tres pestañas:
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
-     moneda y alertas.
+     moneda y alertas. El botón **Ver/Ocultar** de cada fila despliega el detalle de la
+     factura: pagos aplicados en orden, alertas que la afectan y notas de crédito
+     relacionadas.
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
      saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
@@ -74,6 +76,7 @@ src/engine/
   rules.ts          Metadatos de las 12 reglas (R01–R12)
   parser.ts         Parser CFDI 4.0 y Pagos 2.0 con fast-xml-parser; nunca lanza por XML roto
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
+  details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   exportExcel.ts    Libro Excel de 3 hojas con ExcelJS y neutralización de fórmulas
 src/worker/
   rep.worker.ts     Web Worker: lee archivos, reporta progreso y ejecuta el motor
