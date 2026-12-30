@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 76 (2026-12-30, estado de cumplimiento en PLAN y CI 52827251346)
+
+- **`PLAN.md`:** añadida sección “Estado de cumplimiento — 2026-12-30 (ronda 76)” con
+  los 8 hitos cumplidos y su evidencia principal actualizada (236 unitarias, 34 e2e,
+  smoke 35/35, cobertura, Pages y CI).
+- **CI:** run `52827251346` del commit `4fe38be` → **success**.
+- **Docs:** PLAN, CHANGELOG, INFORME, METRICS y STATUS. **236/236** unitarias y
+  **34/34** e2e.
+
 ## Ronda 75 (2026-12-30, axe en reglas abiertas/Pagos oscuro y captura Pagos)
 
 - **E2E de accesibilidad ampliado:** nuevo test axe-core (WCAG 2 A/AA) en modo oscuro
