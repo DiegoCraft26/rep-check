@@ -1118,6 +1118,28 @@ test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móv
 
 test('página de privacidad estática: navegación local, CSP, axe-core y sin red', async ({ page }) => {
   await page.goto('/');
+  // Sin almacenamiento persistente ni cookies
+  const storage = await page.evaluate(() => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    cookie: document.cookie,
+  }));
+  expect(storage).toEqual({ local: 0, session: 0, cookie: '' });
+  // La CSP bloquea scripts inline insertados dinámicamente
+  const inlineBlocked = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const s = document.createElement('script');
+        s.textContent = 'window.__inlineRan = true;';
+        document.head.appendChild(s);
+        setTimeout(() => {
+          const ran = Boolean((window as any).__inlineRan);
+          s.remove();
+          resolve(!ran);
+        }, 50);
+      }),
+  );
+  expect(inlineBlocked).toBe(true);
   const privacyLink = page.locator('footer.foot a', { hasText: 'Privacidad del sitio' });
   await expect(privacyLink).toHaveAttribute('href', './privacidad.html');
   const privacyRequests: string[] = [];
@@ -1233,6 +1255,25 @@ test('desde Pagos se abre el detalle de la factura relacionada y las huérfanas 
   await expect(page.getByTestId('payment-row')).toContainText(
     '10011000-0000-4000-8000-000000000001',
   );
+});
+
+test('límite de archivo en UI: un XML mayor a 5 MB se reporta como R01:ARCHIVO_GRANDE', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  await page.getByTestId('file-input').setInputFiles({
+    name: 'enorme.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.alloc(5_000_001, 'x'),
+  });
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  await expect(page.getByTestId('status')).toContainText('0 factura(s)');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(0);
+  await page.getByTestId('tab-alerts').click();
+  await expect(page.getByTestId('alert-row')).toHaveCount(1);
+  await expect(page.getByTestId('alert-row')).toContainText('R01:ARCHIVO_GRANDE');
+  await expect(page.getByTestId('alert-row')).toContainText('enorme.xml');
 });
 
 test('seguridad de renderizado: nombres y datos maliciosos se muestran como texto sin XSS', async ({

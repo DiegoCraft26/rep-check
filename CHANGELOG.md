@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 47 (2026-12-30, privacidad/CSP endurecida y límite de archivo en UI)
+
+- **E2E de privacidad ampliado:** verifica ausencia de `localStorage`, `sessionStorage`
+  y cookies, y que la CSP bloquea un `<script>` inline insertado dinámicamente
+  (`script-src 'self'`), además de las comprobaciones existentes de 0 peticiones de red
+  y `fetch` externo bloqueado.
+- **E2E de límite de archivo en UI:** sube un XML de 5,000,001 bytes y comprueba que
+  se reporta como `R01:ARCHIVO_GRANDE`, 0 facturas y alerta con el nombre del archivo.
+- **Docs:** README, INFORME, SECURITY, TRAZABILIDAD, OPERACION, METRICS y STATUS.
+  **224/224** unitarias y **25/25** e2e.
+
 ## Ronda 46 (2026-12-30, pruebas de seguridad de renderizado y límites)
 
 - **E2E de seguridad de renderizado:** carga un XML con nombre de archivo
