@@ -137,7 +137,7 @@ Inventario de dependencias, licencias y cadena de suministro en
 
 ```bash
 npm audit                  # 0 vulnerabilidades
-npm test                   # 236 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
+npm test                   # 237 pruebas unitarias, incluidas XXE, fórmula maliciosa, XLSX, JSON Schema, ZIP, fuzz, tolerancia, invariantes, parser y propiedades
 npm run build && npm run test:e2e   # incluye privacidad (0 red), CSP y fetch bloqueado
 bash scripts/verify.sh     # verificación completa del proyecto
 ```

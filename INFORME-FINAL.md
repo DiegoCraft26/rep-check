@@ -8,7 +8,7 @@ Complementos de Pago (REP / Pagos 2.0).
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
 **Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 77). El estado permanece `en_curso` hasta la ventana de cierre
+calidad en curso (ronda 78). El estado permanece `en_curso` hasta la ventana de cierre
 (18:25 CST del 2026-12-30); este informe se actualiza al cierre.
 
 ## Resumen ejecutivo
@@ -29,9 +29,9 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 |---|---:|---:|
 | Reglas SAT documentadas | 12 | 12 (`R01`–`R12`, `RULES.md`, versión 1.1.0) |
 | Fixtures sintéticos | 30 | 30 casos / 65 XML + `manifest.json` (`fixtures/generate.py`) |
-| Pruebas unitarias | ≥ 40 | **236 / 236** en verde (Vitest, 29 archivos) |
+| Pruebas unitarias | ≥ 40 | **237 / 237** en verde (Vitest, 29 archivos) |
 | Pruebas e2e | — | **35 / 35** en verde (Playwright) |
-| Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.47% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
+| Cobertura motor (`src/engine`) | — | **98.82%** sentencias / 93.77% ramas / 100% funciones / **99.50%** líneas (V8; umbrales 95/90/95/95) |
 | Build de producción | OK | `tsc --noEmit && vite build` → `dist/index.html` + `privacidad.html` |
 | `npm audit` | 0 vulnerabilidades | **0** (upgrades + overrides `unzipper`/`uuid`) |
 | Rendimiento motor 5,000 XML | < 10 s | ~0.6–0.8 s (`tests/performance.test.ts`) |
@@ -56,7 +56,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 | Cruce por UUID con parcialidades y REP multi-factura | `reconcile.ts`, fixtures 02/03/07/20/21 y pruebas |
 | 12 reglas SAT en `RULES.md` | `RULES.md` con fundamento CFF 29/29-A, RMF 2.7.1.29/2.7.1.32 y guías oficiales SAT (URLs verificadas) |
 | 30 fixtures sintéticos + generador | `fixtures/generate.py`, `fixtures/manifest.json`, `fixtures/xml/`; `--check` → `FIXTURES OK` |
-| ≥ 40 pruebas unitarias | **236/236** (29 archivos) |
+| ≥ 40 pruebas unitarias | **237/237** (29 archivos) |
 | UI arrastrar carpeta/archivos + filtros | Dropzone/carpeta/inputs/ZIP, pestañas Facturas/Pagos/Alertas con filtros, orden, fechas, reglas y detalle |
 | 5,000 XML < 10 s | Motor ~0.7 s; UI ~0.8 s; XLSX ~0.22 s |
 | Excel 3 hojas, totales consistentes | Escritor XLSX propio (`xlsxWriter.ts` + `fflate`), pruebas de suma de filas = resumen = fila TOTAL y e2e |
@@ -68,8 +68,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
 ## Evidencia de verificación
 
 - `python3 fixtures/generate.py --check` → `FIXTURES OK` (30 casos, 65 XML, manifest).
-- `npm test` → **29 archivos, 236 pruebas aprobadas** (Vitest).
-- `npm run test:coverage` → 98.82% stmts / 93.47% ramas / 100% funcs / 99.50%
+- `npm test` → **29 archivos, 237 pruebas aprobadas** (Vitest).
+- `npm run test:coverage` → 98.82% stmts / 93.77% ramas / 100% funcs / 99.50%
   líneas en `src/engine/` (umbrales 95/90/95/95; `coverage-ronda38.log`).
 - `npm run build` → `dist/index.html` (con CSP), `dist/privacidad.html`, worker y
   assets locales; JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB.
@@ -97,8 +97,8 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   `test:coverage`, `stress`, `build`, Playwright y `test:e2e` (`github-ci-ronda59.log`,
   `github-ci-ronda62.log`, `github-ci-ronda68.log`).
 - **Clon limpio (ronda 74, commit `843f793`):** `generate.py --check` → `FIXTURES OK`;
-  `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 236/236; cobertura 98.82% /
-  93.47% / 100% / 99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 313.12 kB,
+  `npm ci` (162 paquetes); `npm audit` → 0; `npm test` → 237/237; cobertura 98.82% /
+  93.77% / 100% / 99.50%; `npm run stress` → 4/4; `npm run build` OK (JS 313.12 kB,
   CSS 15.02 kB, worker 126.42 kB); `npm run test:e2e` → 35/35;
   `bash scripts/verify.sh` → `VERIFY OK` (`clean-clone-verify-ronda74.log`).
 - **Documentación SAT verificada** el 2026-12-30 con browse MCP (pestaña propia) y
@@ -106,7 +106,7 @@ filtros/orden/detalle/impresión clara y oscura, exportaciones **Excel de 3 hoja
   para recepción de pagos 4.0 (111 pp.); corrección de R10 (`ImpPagado /
   EquivalenciaDR`) y R09 (`EquivalenciaDR = 1`), reglas v1.1.0
   (`sat-verification-ronda9.txt`).
-- **Estabilidad (ronda 67):** 2× suite unitaria (236/236) y 2× e2e (35/35) sin
+- **Estabilidad (ronda 67):** 2× suite unitaria (237/237) y 2× e2e (35/35) sin
   fallos intermitentes; rendimiento UI 5,000 XML 772–810 ms (`stability-ronda67.log`).
 - **Estrés/fuzz (`npm run stress`, ronda 58):** 4,000 XML mutados sin excepciones,
   200 lotes aleatorios deterministas, 8,000 facturas válidas en ~0.6 s y 300

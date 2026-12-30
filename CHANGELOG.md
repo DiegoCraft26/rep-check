@@ -1,5 +1,14 @@
 # Changelog — rep-check
 
+## Ronda 78 (2026-12-30, ramas de xlsxWriter y cobertura 93.77% ramas)
+
+- **Nueva prueba `tests/xlsxWriter.test.ts`:** cubre estilos desconocidos, celdas con
+  `NaN`/`Infinity` omitidas, valores 0/negativos, celdas nulas y anchos de columna
+  inválidos (0, negativos, NaN) con validación XML posterior → **237/237** unitarias;
+  cobertura motor **98.82% stmts / 93.77% ramas / 100% funcs / 99.50% líneas**.
+- **Docs:** README, INFORME, KNOWN_ISSUES, ARQUITECTURA, TRAZABILIDAD, OPERACION,
+  DEPENDENCIAS, SECURITY, CHANGELOG, METRICS y STATUS. **35/35** e2e.
+
 ## Ronda 77 (2026-12-30, recuperación tras selección sin XML)
 
 - **Nuevo e2e:** seleccionar solo un `.txt` muestra estado de error “No se encontraron

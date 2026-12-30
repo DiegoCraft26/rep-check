@@ -145,4 +145,35 @@ describe('escritor XLSX propio (fflate)', () => {
     expect(() => buildXlsx(mk(['Hoja', 'hoja']))).toThrow(/duplicado/);
     expect(buildXlsx(mk(['a'.repeat(31), 'Hoja 2']))).toBeInstanceOf(Uint8Array);
   });
+
+  it('tolera estilos desconocidos, números no finitos y anchos de columna inválidos', () => {
+    const spec: XlsxWorkbookSpec = {
+      sheets: [
+        {
+          name: 'Edge',
+          columns: [0, -5, Number.NaN as any, 2],
+          rows: [
+            [
+              { value: 42, style: 'noExiste' as any },
+              Number.NaN as any,
+              Number.POSITIVE_INFINITY as any,
+              '',
+            ],
+            [null, undefined, 0, -7.5],
+          ],
+        },
+      ],
+    };
+    const files = unzipSync(buildXlsx(spec));
+    const xml = strFromU8(files['xl/worksheets/sheet1.xml']);
+    expect(XMLValidator.validate(xml)).toBe(true);
+    expect(xml).toContain('<v>42</v>');
+    expect(xml).not.toContain('NaN');
+    expect(xml).not.toContain('Infinity');
+    expect(xml).toContain('<v>0</v>');
+    expect(xml).toContain('<v>-7.5</v>');
+    expect(xml).toContain('width="10"');
+    expect(xml).toContain('width="1"');
+    expect(xml).toContain('width="2"');
+  });
 });
