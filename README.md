@@ -30,9 +30,10 @@
      crédito relacionadas (serie-folio, fecha, total, moneda y UUID). Las columnas Estado, UUID, Fecha, Total, Pagado, Saldo y Parc. se
      pueden ordenar con un clic (indicador `aria-sort`).
    - **Pagos**: documentos relacionados de cada REP (UUID factura, moneda, parcialidad,
-     saldo anterior, importe pagado, insoluto, monto del pago) con búsqueda, filtros por
-     moneda DR, alertas del REP y rango de fechas Desde/Hasta, y ordenamiento por fecha,
-     monto, importe pagado o archivo.
+     saldo anterior, importe pagado, insoluto, monto del pago y columna **Alertas REP**
+     con los códigos del archivo) con búsqueda, filtros por moneda DR, alertas del REP y
+     rango de fechas Desde/Hasta, y ordenamiento por fecha, monto, importe pagado o
+     archivo.
    - **Alertas**: regla, código, severidad, archivo, UUID/facturas y mensaje; filtros por
      regla, severidad y texto. Arriba se muestra un resumen clicable por regla (R01–R12)
      con el conteo de alertas para filtrar con un clic. El botón **Imprimir / PDF** abre

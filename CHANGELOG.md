@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 29 (2026-12-30, columna Alertas REP en Pagos y contadores aria-live)
+
+- **Tabla de Pagos:** nueva columna visible **Alertas REP** con los códigos de alerta
+  del archivo REP por documento relacionado (o “—”); `data-testid="payment-alerts-cell"`
+  y título con el detalle. E2E verifica que al filtrar “Con alertas” todas las celdas
+  muestran códigos y que el REP del fixture 13 muestra `R10:TOTALES_INCONSISTENTES`.
+- **Accesibilidad:** contadores `invoice-count`, `payment-count` y `alert-count` con
+  `aria-live="polite"` y `aria-atomic="true"` para anunciar cambios de filtros;
+  e2e de accesibilidad verifica los atributos.
+- **Docs:** README, CHANGELOG, INFORME, METRICS y STATUS. 193/193 unitarias y 18/18
+  e2e; sin cambios en cobertura.
+
 ## Ronda 28 (2026-12-30, capturas reproducibles y runbook de operación)
 
 - **Script reproducible `npm run screenshots`** (`scripts/screenshots.mjs`): ejecuta el

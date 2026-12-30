@@ -150,7 +150,7 @@ app.innerHTML = `
               <label class="field">Hasta
                 <input id="invoice-to" type="date" data-testid="invoice-to" />
               </label>
-              <span class="table-meta" id="invoice-count" data-testid="invoice-count">0 facturas</span>
+              <span class="table-meta" id="invoice-count" data-testid="invoice-count" aria-live="polite" aria-atomic="true">0 facturas</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de facturas (desplazable)">
               <table class="data" id="invoices-table" data-testid="invoices-table">
@@ -217,7 +217,7 @@ app.innerHTML = `
               <label class="field">Hasta
                 <input id="payment-to" type="date" data-testid="payment-to" />
               </label>
-              <span class="table-meta" id="payment-count" data-testid="payment-count">0 pagos</span>
+              <span class="table-meta" id="payment-count" data-testid="payment-count" aria-live="polite" aria-atomic="true">0 pagos</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de pagos (desplazable)">
               <table class="data" id="payments-table" data-testid="payments-table">
@@ -235,6 +235,7 @@ app.innerHTML = `
                     <th scope="col" class="num">Imp. pagado</th>
                     <th scope="col" class="num">Insoluto</th>
                     <th scope="col" class="num">Monto pago</th>
+                    <th scope="col">Alertas REP</th>
                   </tr>
                 </thead>
                 <tbody id="payments-body"></tbody>
@@ -263,7 +264,7 @@ app.innerHTML = `
                   <option value="info">info</option>
                 </select>
               </label>
-              <span class="table-meta" id="alert-count" data-testid="alert-count">0 alertas</span>
+              <span class="table-meta" id="alert-count" data-testid="alert-count" aria-live="polite" aria-atomic="true">0 alertas</span>
             </div>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de alertas (desplazable)">
               <table class="data" id="alerts-table" data-testid="alerts-table">
@@ -1102,6 +1103,9 @@ function renderPayments() {
     const monto = makeCell(`$${nf.format(Number(r.montoPago))}`, 'num');
     monto.dataset.raw = r.montoPago;
     tr.append(saldoAnt, pagado, insoluto, monto);
+    const tdAlertas = makeCell(r.alertCodes.join(', ') || '—', r.alertCodes.length ? 'mono' : 'muted');
+    tdAlertas.dataset.testid = 'payment-alerts-cell';
+    tr.append(tdAlertas);
     frag.append(tr);
   }
   const tbody = $('payments-body');
@@ -1109,7 +1113,7 @@ function renderPayments() {
   if (rows.length === 0) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 11;
+    td.colSpan = 12;
     td.className = 'empty';
     td.textContent =
       result.payments.length === 0

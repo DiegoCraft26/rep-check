@@ -402,6 +402,17 @@ test('pagos: filtros por moneda y alertas REP, orden por fecha/monto/archivo y r
     rows.map((r) => (r as HTMLElement).dataset.repAlerts),
   );
   expect(flagsCon.every((f) => f === '1')).toBe(true);
+  // La columna visible Alertas REP muestra los códigos del archivo REP
+  const alertTexts = await page.$$eval('[data-testid="payment-alerts-cell"]', (cells) =>
+    cells.map((c) => c.textContent ?? ''),
+  );
+  expect(alertTexts.every((t) => t.includes('R'))).toBe(true);
+  await page.getByTestId('payment-search').fill('13-rep-totales-mal');
+  await expect(rowsLoc).toHaveCount(1);
+  await expect(rowsLoc.first().getByTestId('payment-alerts-cell')).toContainText(
+    'R10:TOTALES_INCONSISTENTES',
+  );
+  await page.getByTestId('payment-search').fill('');
   await page.getByTestId('payment-alerts').selectOption('__SIN__');
   const sinAlertas = await rowsLoc.count();
   expect(sinAlertas).toBeGreaterThan(0);
@@ -735,6 +746,11 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  for (const id of ['invoice-count', 'payment-count', 'alert-count']) {
+    await expect(page.getByTestId(id)).toHaveAttribute('aria-live', 'polite');
+  }
   // Sin controles interactivos anidados dentro de la zona de drop
   await expect(page.getByTestId('dropzone').locator('button, input, a')).toHaveCount(0);
   // Enlace de salto al contenido principal
