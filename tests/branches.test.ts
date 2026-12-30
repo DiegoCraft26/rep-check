@@ -51,9 +51,13 @@ describe('ramas defensivas de exportExcel y motor', () => {
     } as any;
     const sheets = buildSheets(weird);
     expect(sheets).toHaveLength(3);
+    const cellValue = (c: unknown) =>
+      c && typeof c === 'object' && 'value' in (c as Record<string, unknown>)
+        ? (c as { value: unknown }).value
+        : c;
     const pagosRows = sheets[1].rows;
-    expect(pagosRows.some((r) => String(r[0]?.value ?? '') === 'nuevo-pago.xml')).toBe(true);
+    expect(pagosRows.some((r) => String(cellValue(r[0]) ?? '') === 'nuevo-pago.xml')).toBe(true);
     const alertasRows = sheets[2].rows;
-    expect(alertasRows.some((r) => String(r[0]?.value ?? '') === 'R99')).toBe(true);
+    expect(alertasRows.some((r) => String(cellValue(r[0]) ?? '') === 'R99')).toBe(true);
   });
 });
