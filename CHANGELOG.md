@@ -1,5 +1,16 @@
 # Changelog — rep-check
 
+## Ronda 103 (2026-12-30, clon limpio 2cdab0a con cobertura 94.73% y CI 52846141662)
+
+- **Clon limpio del repo público (commit `2cdab0a`):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` → 240/240; cobertura → 98.84% / 94.73% / 100% / 99.51%;
+  `npm run stress` → 4/4; build OK (JS 315.23 kB / 68.87 kB gzip, CSS 15.14 kB,
+  worker 126.90 kB); `npm run test:e2e` → 39/39; `bash scripts/verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-ronda102.log`). Temporal eliminado.
+- **Smoke live:** 35/35 (`live-suite-ronda102.log`).
+- **CI:** run `52846141662` del commit `2cdab0a` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 102 (2026-12-30, ramas extra cubiertas y e2e 12× 468/468)
 
 - **Cobertura de ramas ampliada:** aserciones añadidas a pruebas existentes para
