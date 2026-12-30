@@ -200,17 +200,17 @@ ExcelJS queda en `devDependencies` como lector independiente en las pruebas.
 
 ## Pruebas y verificación
 
-- **Unitarias (Vitest, 238 en 29 archivos):** decimales, parser/robustez/fuzz,
+- **Unitarias (Vitest, 239 en 29 archivos):** decimales, parser/robustez/fuzz,
   fixtures (30), cobertura de reglas, reglas/agregados, casos límite, propiedades con
   PRNG semilla, invariantes, tolerancia, detalles, ordenamiento, filtros de
   Facturas/Pagos, resumen/orden de alertas, Excel/XLSX, JSON/texto, ZIP/demo ZIP,
   estáticos, cadena de suministro, configuración CI, reglas vs documentación y
   rendimiento (5,000 XML < 10 s; XLSX ~216 ms).
-- **Cobertura (V8):** 98.82% sentencias / 94.08% ramas / 100% funciones / 99.50%
+- **Cobertura (V8):** 98.83% sentencias / 94.12% ramas / 100% funciones / 99.50%
   líneas en `src/engine/`, con umbrales 95/90/95/95 en `vitest.config.ts`.
 - **Estrés (`npm run stress`, separado):** 4,000 XML mutados, 200 lotes aleatorios,
   8,000 facturas válidas (~0.6 s) y 300 mutaciones de REP.
-- **E2E (Playwright, 36):** demo/filtros/fechas/limpiar, Excel/JSON/ZIP y roundtrip
+- **E2E (Playwright, 37):** demo/filtros/fechas/limpiar, Excel/JSON/ZIP y roundtrip
   demo ZIP, ordenamiento, entradas inválidas, resumen por regla e impresión/PDF,
   detalle/NC, privacidad (0 peticiones, CSP, storage 0), carpeta `webkitdirectory`,
   enlaces Alertas/Pagos→Factura, límite >5 MB, XSS de renderizado, paginación

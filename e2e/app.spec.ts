@@ -1314,6 +1314,30 @@ test('lote mixto en una sola carga: ZIP con XML + XML suelto + archivo no XML', 
   expect(statuses).toEqual(['PARCIAL', 'SIN_REP']);
 });
 
+test('filtro por RFC de emisor o receptor y limpieza de filtros', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('demo-btn').click();
+  await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
+  const rfcSel = page.getByTestId('invoice-rfc');
+  const options = await rfcSel.locator('option').allTextContents();
+  expect(options).toContain('AAA010101AAA');
+  expect(options).toContain('BBB010101BBB');
+  await rfcSel.selectOption('AAA010101AAA');
+  const rowsAaa = page.getByTestId('invoice-row');
+  const countAaa = await rowsAaa.count();
+  expect(countAaa).toBeGreaterThan(0);
+  expect((await rowsAaa.allInnerTexts()).every((t) => t.includes('AAA010101AAA'))).toBe(true);
+  await rfcSel.selectOption('BBB010101BBB');
+  const textsBbb = await page.getByTestId('invoice-row').allInnerTexts();
+  expect(textsBbb.length).toBeGreaterThan(0);
+  expect(textsBbb.every((t) => t.includes('BBB010101BBB'))).toBe(true);
+  await page.getByTestId('invoice-search').fill('10001000');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(1);
+  await page.getByTestId('invoice-clear-filters').click();
+  await expect(page.getByTestId('invoice-rfc')).toHaveValue('');
+  await expect(page.getByTestId('invoice-row')).toHaveCount(30);
+});
+
 test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll automático', async ({
   page,
 }) => {

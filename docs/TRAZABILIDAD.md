@@ -10,8 +10,8 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 |---|---|---|---|
 | 1 | TypeScript + Vite | `tsconfig.json` (strict), `vite.config.ts` (Vite 8.4.6, `base: './'`, plugin CSP) | `npm run build` (`tsc --noEmit && vite build`) en `scripts/verify.sh` |
 | 2 | Web Worker | `src/worker/rep.worker.ts`, `src/worker/protocol.ts`; uso en `src/main.ts` | `e2e/app.spec.ts` (demo, carpeta, rendimiento); `dist/assets/rep.worker-*.js` |
-| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **238/238** pruebas (29 archivos) |
-| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **36/36** pruebas |
+| 3 | Vitest | `vitest.config.ts`, `tests/**` | `npm test` → **239/239** pruebas (29 archivos) |
+| 4 | Playwright | `playwright.config.ts`, `e2e/app.spec.ts` | `npm run test:e2e` → **37/37** pruebas |
 | 5 | Motor determinista sin IA en runtime | `src/engine/reconcile.ts` (sin red, reloj ni aleatoriedad; orden por nombre) | `tests/engine.test.ts` (determinismo, orden invertido); `tests/properties.test.ts` (PRNG semilla) |
 | 6 | Decimales exactos | `src/engine/decimal.ts` (`decimal.js`, precisión 28, `ROUND_HALF_UP`, tolerancia 0.01) | `tests/decimal.test.ts` (6); `tests/engine.test.ts`; `tests/properties.test.ts` |
 | 7 | Parser CFDI 4.0 y Pagos 2.0 | `src/engine/parser.ts` (fast-xml-parser 5.12.2, XMLValidator, límite 5 MB, errores sin excepción) | `tests/parser*.test.ts`; `tests/edge-cases.test.ts`; `tests/fixtures.test.ts` (30 casos); `tests/rules-doc.test.ts` |
@@ -20,9 +20,9 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 10 | Un REP pagando varias facturas | `parser.ts` (`DoctoRelacionado[]`), `reconcile.ts` | Fixtures 07, 20; `tests/engine.test.ts`; `tests/details.test.ts` |
 | 11 | 12 reglas SAT documentadas | `RULES.md`, `src/engine/rules.ts` (`RULES_VERSION = 1.1.0`), alertas en `reconcile.ts`/`parser.ts` | `tests/engine.test.ts` (RULES.md contiene R01–R12, fuentes y URLs); `tests/fixtures.test.ts`; `tests/alertSummary.test.ts` |
 | 12 | 30 fixtures sintéticos con resultado esperado | `fixtures/generate.py` → `fixtures/xml/<30 casos>` (65 XML) + `fixtures/manifest.json` | `tests/fixtures.test.ts` (30 casos + `generate.py --check`); `python3 fixtures/generate.py --check` → `FIXTURES OK` |
-| 13 | ≥ 40 pruebas unitarias | `tests/` | **238/238** en verde (29 archivos) |
+| 13 | ≥ 40 pruebas unitarias | `tests/` | **239/239** en verde (29 archivos) |
 | 14 | UI arrastrar carpeta/archivos XML | `src/main.ts` (dropzone, drop, inputs archivo/carpeta `webkitdirectory`, demo local) | `e2e/app.spec.ts` (carpeta 65 XML, entradas inválidas, rendimiento con drop de 5,000) |
-| 15 | Tabla con filtros | `src/main.ts` (búsqueda, estado, moneda, alertas con/sin o por regla R01–R12 y fechas Desde/Hasta en Facturas; búsqueda, moneda DR, alertas REP, fechas y orden en Pagos; regla/severidad/texto y orden en Alertas; “Limpiar filtros”, “Mostrar más”) + `invoiceView.ts` / `paymentView.ts` / `alertSort.ts` | `e2e/app.spec.ts` (demo, filtros, pagos, resumen por regla); `tests/paymentView.test.ts` |
+| 15 | Tabla con filtros | `src/main.ts` (búsqueda, estado, moneda, alertas con/sin o por regla R01–R12, RFC y fechas Desde/Hasta en Facturas; búsqueda, moneda DR, alertas REP, fechas y orden en Pagos; regla/severidad/texto y orden en Alertas; “Limpiar filtros”, “Mostrar más”) + `invoiceView.ts` / `paymentView.ts` / `alertSort.ts` | `e2e/app.spec.ts` (demo, filtros, pagos, resumen por regla); `tests/paymentView.test.ts` |
 | 16 | Rendimiento 5,000 XML < 10 s | Worker + parser + motor; render inicial de 300 filas + “Mostrar más” (+300) | `tests/performance.test.ts` (motor ~0.7 s); e2e rendimiento UI ~0.8 s |
 | 27 | Copiar resumen (extra) | `src/engine/exportText.ts`, botón Copiar resumen con `navigator.clipboard` | `tests/exportText.test.ts` (4); e2e copiar resumen |
 | 25 | Descarga de demo ZIP sintética (extra) | `src/engine/demoZip.ts`, botón Descargar demo ZIP; 65 XML locales sin red | `tests/demoZip.test.ts` (3); e2e descargar demo ZIP |
@@ -42,7 +42,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 1. Reglas y datos (12 reglas + 30 fixtures + generador) | Cumplido | `RULES.md` v1.1.0; `fixtures/generate.py`; `fixtures/manifest.json`; `tests/fixtures.test.ts` |
 | 2. Lector (CFDI 4.0 y Pagos 2.0; XML roto no truena) | Cumplido | `src/engine/parser.ts`; `tests/parser.test.ts`; `tests/edge-cases.test.ts` |
 | 3. Cruce por UUID (parcialidades, REP multi-factura) | Cumplido | `src/engine/reconcile.ts`; fixtures 02, 03, 07, 08, 11, 20, 21, 27; `tests/engine.test.ts` |
-| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **238** pruebas unitarias; cobertura motor 98.82% sentencias / 94.08% ramas / 100% funciones / 99.50% líneas |
+| 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **239** pruebas unitarias; cobertura motor 98.83% sentencias / 94.12% ramas / 100% funciones / 99.50% líneas |
 | 5. Interfaz drag & drop, filtros, 5,000 XML <10 s | Cumplido | `src/main.ts`; `tests/performance.test.ts`; e2e rendimiento UI (~0.8 s) y viewport móvil 390×844 sin desbordamiento |
 | 6. Excel 3 hojas con totales consistentes | Cumplido | `src/engine/exportExcel.ts`, `src/engine/xlsxWriter.ts`; `tests/excel.test.ts`; e2e demo/Excel |
 | 7. Publicar URL HTTP 200 + demo + e2e cero red | Cumplido | https://diegocraft26.github.io/rep-check/; `scripts/verify.sh`; e2e privacidad/CSP; `deploy-url.txt` |
@@ -75,7 +75,7 @@ reglas tienen al menos un caso en los fixtures.
 | Privacidad: CSP en producción | `vite.config.ts` inyecta `default-src 'self'; script-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`; e2e verifica meta, `fetch` bloqueado, script inline bloqueado, 0 peticiones, 0 storage/cookies al procesar |
 | Seguridad de entrada | XML validado, límite 5 MB/archivo, sin resolución de entidades externas (prueba XXE), DOM con `textContent`, Excel con neutralización de fórmulas (`= + - @ tab CR LF`) y prueba XSS de renderizado sin ejecución |
 | Dependencias | `npm audit` = **0 vulnerabilidades**; runtime: `decimal.js`, `fast-xml-parser` 5.12.2, `fflate`; `exceljs` solo devDependency (lector independiente); overrides `unzipper` 0.12.5 / `uuid` 11.1.1 |
-| Bundle | JS principal ~313 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB; escritor XLSX propio con fflate |
+| Bundle | JS principal ~314 kB (~68 kB gzip), CSS ~15 kB (~4 kB gzip), worker ~126 kB; escritor XLSX propio con fflate |
 | Accesibilidad | axe-core WCAG 2 A/AA sin violaciones en inicio, resultados, detalle, Pagos, Alertas, 320/390 px, oscuro y privacidad; teclado completo; `prefers-reduced-motion`; WCAG 1.4.12; `aria-sort`, `aria-expanded`, `aria-busy`, `aria-pressed`; estilos `@media print` |
 | Documentación | `README.md`, `RULES.md`, `PRIVACY.md`, `SECURITY.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `docs/ARQUITECTURA.md`, `docs/TRAZABILIDAD.md`, `docs/OPERACION.md`, `docs/GUIA-RAPIDA.md`, `docs/DEPENDENCIAS.md`, `docs/schema-conciliacion-v1.json`, `docs/screenshots/` (6), `INFORME-FINAL.md`, `METRICS.md`, `metrics.jsonl`, `STATUS.json` |
 | Documentación SAT | Verificada el 2026-12-30 con browse MCP (pestaña propia) y PDFs oficiales HTTP 200 (Anexo 20 CFDI 4.0, Guía de pagos 4.0); URLs y extractos en `RULES.md` |
@@ -86,13 +86,13 @@ reglas tienen al menos un caso en los fixtures.
 
 ```bash
 python3 fixtures/generate.py --check   # FIXTURES OK (30 casos, 65 XML, manifest)
-npm test                               # 236/238 unitarias (Vitest)
-npm run test:coverage                  # cobertura V8 motor: 98.82% stmts / 99.50% lines
+npm test                               # 236/239 unitarias (Vitest)
+npm run test:coverage                  # cobertura V8 motor: 98.83% stmts / 99.50% lines
 npm run build                          # tsc --noEmit + vite build (CSP en dist/index.html)
-npm run test:e2e                       # 36/36 e2e (Playwright, incl. axe-core y privacidad)
+npm run test:e2e                       # 37/37 e2e (Playwright, incl. axe-core y privacidad)
 npm run stress                         # 4/4 estrés/fuzz separado
 npm run docs:check                     # DOCS OK (70 comprobaciones)
-npm run smoke:live                     # 36/36 comprobaciones contra GitHub Pages
+npm run smoke:live                     # 37/37 comprobaciones contra GitHub Pages
 npm audit                              # 0 vulnerabilidades
 bash scripts/verify.sh                 # VERIFY OK (incluye HTTP 200 del sitio publicado)
 ```

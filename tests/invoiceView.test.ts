@@ -61,4 +61,19 @@ describe('vista de facturas (invoiceView)', () => {
     expect(invoiceMatches({ ...base, fecha: '' }, { from: '2026-01-01', to: '2026-12-31' })).toBe(true);
     expect(invoiceMatches(base, { alerts: 'ZZ' })).toBe(true);
   });
+
+  it('filtra por RFC exacto de emisor o receptor', () => {
+    const inv = invoices[0];
+    expect(invoiceMatches(inv, { rfc: inv.emisorRfc })).toBe(true);
+    expect(invoiceMatches(inv, { rfc: inv.receptorRfc })).toBe(true);
+    expect(invoiceMatches(inv, { rfc: 'XAXX010101000' })).toBe(false);
+    expect(invoiceMatches(inv, { rfc: 'AAA010101AAA', status: 'PAGADA' })).toBe(
+      inv.status === 'PAGADA',
+    );
+    const byAaa = invoices.filter((i) => invoiceMatches(i, { rfc: 'AAA010101AAA' }));
+    expect(byAaa.length).toBeGreaterThan(0);
+    expect(
+      byAaa.every((i) => i.emisorRfc === 'AAA010101AAA' || i.receptorRfc === 'AAA010101AAA'),
+    ).toBe(true);
+  });
 });

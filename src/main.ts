@@ -147,6 +147,11 @@ app.innerHTML = `
                   </optgroup>
                 </select>
               </label>
+              <label class="field">RFC
+                <select id="invoice-rfc" data-testid="invoice-rfc">
+                  <option value="">Todos</option>
+                </select>
+              </label>
               <label class="field">Desde
                 <input id="invoice-from" type="date" data-testid="invoice-from" />
               </label>
@@ -798,6 +803,8 @@ function renderResult(result: ReconcileResult, elapsedSec: number) {
     ),
   );
 
+  populateInvoiceRfcOptions(result);
+
   statusPills.replaceChildren(
     ...STATUS_ORDER.map((status) => {
       const pill = document.createElement('span');
@@ -879,6 +886,7 @@ function openInvoiceDetail(uuid: string) {
   ($('invoice-status') as HTMLSelectElement).value = '';
   ($('invoice-currency') as HTMLSelectElement).value = '';
   ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-rfc') as HTMLSelectElement).value = '';
   ($('invoice-from') as HTMLInputElement).value = '';
   ($('invoice-to') as HTMLInputElement).value = '';
   invoiceSortKey = null;
@@ -1036,6 +1044,30 @@ function updateSortHeaders() {
   });
 }
 
+function populateInvoiceRfcOptions(result: ReconcileResult) {
+  const sel = $('invoice-rfc') as HTMLSelectElement;
+  const current = sel.value;
+  const rfcs = new Set<string>();
+  for (const inv of result.invoices) {
+    if (inv.emisorRfc) rfcs.add(inv.emisorRfc);
+    if (inv.receptorRfc) rfcs.add(inv.receptorRfc);
+  }
+  const sorted = [...rfcs].sort((a, b) => a.localeCompare(b, 'es'));
+  const frag = document.createDocumentFragment();
+  const all = document.createElement('option');
+  all.value = '';
+  all.textContent = 'Todos';
+  frag.append(all);
+  for (const rfc of sorted) {
+    const opt = document.createElement('option');
+    opt.value = rfc;
+    opt.textContent = rfc;
+    frag.append(opt);
+  }
+  sel.replaceChildren(frag);
+  sel.value = sorted.includes(current) ? current : '';
+}
+
 function renderInvoices(focusUuid?: string) {
   const tbody = $('invoices-body');
   const result = currentResult;
@@ -1044,10 +1076,11 @@ function renderInvoices(focusUuid?: string) {
   const status = ($('invoice-status') as HTMLSelectElement).value;
   const currency = ($('invoice-currency') as HTMLSelectElement).value;
   const alerts = ($('invoice-alerts') as HTMLSelectElement).value;
+  const rfc = ($('invoice-rfc') as HTMLSelectElement).value;
   const from = ($('invoice-from') as HTMLInputElement).value;
   const to = ($('invoice-to') as HTMLInputElement).value;
   const filtered = result.invoices.filter((inv) =>
-    invoiceMatches(inv, { query: q, status, currency, alerts, from, to }),
+    invoiceMatches(inv, { query: q, status, currency, alerts, rfc, from, to }),
   );
   const sorted = sortInvoices(filtered, invoiceSortKey, invoiceSortDir);
   const shown = sorted.slice(0, invoiceRenderLimit);
@@ -1133,6 +1166,7 @@ function renderInvoices(focusUuid?: string) {
     ($('invoice-status') as HTMLSelectElement).value ||
     ($('invoice-currency') as HTMLSelectElement).value ||
     ($('invoice-alerts') as HTMLSelectElement).value ||
+    ($('invoice-rfc') as HTMLSelectElement).value ||
     ($('invoice-from') as HTMLInputElement).value ||
     ($('invoice-to') as HTMLInputElement).value ||
     invoiceSortKey !== null
@@ -1158,6 +1192,7 @@ document.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) 
 ($('invoice-status') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-currency') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-alerts') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
+($('invoice-rfc') as HTMLSelectElement).addEventListener('change', () => renderInvoices());
 ($('invoice-from') as HTMLInputElement).addEventListener('change', () => renderInvoices());
 ($('invoice-to') as HTMLInputElement).addEventListener('change', () => renderInvoices());
 
@@ -1528,6 +1563,7 @@ invoiceClearBtn.addEventListener('click', () => {
   ($('invoice-status') as HTMLSelectElement).value = '';
   ($('invoice-currency') as HTMLSelectElement).value = '';
   ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-rfc') as HTMLSelectElement).value = '';
   ($('invoice-from') as HTMLInputElement).value = '';
   ($('invoice-to') as HTMLInputElement).value = '';
   invoiceSortKey = null;
@@ -1612,6 +1648,7 @@ resetBtn.addEventListener('click', (ev) => {
   ($('invoice-status') as HTMLSelectElement).value = '';
   ($('invoice-currency') as HTMLSelectElement).value = '';
   ($('invoice-alerts') as HTMLSelectElement).value = '';
+  ($('invoice-rfc') as HTMLSelectElement).value = '';
   ($('invoice-from') as HTMLInputElement).value = '';
   ($('invoice-to') as HTMLInputElement).value = '';
   ($('payment-search') as HTMLInputElement).value = '';

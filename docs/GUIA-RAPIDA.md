@@ -38,7 +38,8 @@ insoluto MXN, Alertas, Complementos de pago, Moneda extranjera y Notas de crédi
 ### Pestaña Facturas
 
 - Filtra por texto (UUID, RFC, folio, archivo, alertas), estado, moneda, alertas o una
-  **regla específica R01–R12**, y por rango de fechas **Desde/Hasta**.
+  **regla específica R01–R12**, **RFC** de emisor/receptor y por rango de fechas
+  **Desde/Hasta**.
 - Ordena con un clic en Estado, UUID, Fecha, Total, Pagado, Saldo o Parcialidades
   (`aria-sort`).
 - Pulsa **Ver** en una fila para abrir el detalle: pagos aplicados, alertas de la

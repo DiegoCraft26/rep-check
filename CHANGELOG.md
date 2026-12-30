@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## Ronda 83 (2026-12-30, filtro por RFC de emisor o receptor)
+
+- **Nuevo filtro RFC en Facturas:** `invoiceMatches` acepta `rfc` (coincidencia exacta
+  con emisor o receptor); la barra añade `<select id="invoice-rfc">` con los RFC del
+  lote (ordenados), se limpia con “Limpiar filtros” y en navegación/reset; +1 unitaria
+  (`invoiceView.test.ts`) y +1 e2e (opciones, filtrado AAA/BBB, combinación con
+  búsqueda y limpieza) → **239/239** unitarias y **37/37** e2e.
+- **Cobertura motor:** 98.83% stmts / 94.12% ramas / 100% funcs / 99.50% líneas;
+  `invoiceView.ts` 100% en todas las métricas.
+- **Docs:** README, GUIA-RAPIDA, ARQUITECTURA, TRAZABILIDAD, OPERACION, DEPENDENCIAS,
+  KNOWN_ISSUES, PLAN, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 82 (2026-12-30, clon limpio 238/36 y CI 52829202700)
 
 - **Clon limpio del repo público (commit `51a2540`):** `FIXTURES OK`; `npm ci`;

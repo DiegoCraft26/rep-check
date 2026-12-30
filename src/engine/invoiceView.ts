@@ -5,6 +5,8 @@ export interface InvoiceFilters {
   status?: string;
   currency?: string;
   alerts?: string;
+  /** RFC exacto de emisor o receptor. */
+  rfc?: string;
   /** Fecha mínima inclusive YYYY-MM-DD (parte de fecha de la factura). */
   from?: string;
   /** Fecha máxima inclusive YYYY-MM-DD. */
@@ -14,6 +16,9 @@ export interface InvoiceFilters {
 /** Filtra una factura por texto, estado, moneda, alertas/regla y rango de fechas. */
 export function invoiceMatches(inv: InvoiceResult, filters: InvoiceFilters): boolean {
   if (filters.status && inv.status !== filters.status) return false;
+  if (filters.rfc && inv.emisorRfc !== filters.rfc && inv.receptorRfc !== filters.rfc) {
+    return false;
+  }
   if (filters.currency === '__OTRAS__') {
     if (inv.moneda === 'MXN') return false;
   } else if (filters.currency && inv.moneda !== filters.currency) {
