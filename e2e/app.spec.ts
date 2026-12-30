@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import AxeBuilder from '@axe-core/playwright';
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -476,6 +476,28 @@ test('exportación JSON: descarga resultados locales íntegros, deterministas y 
   ]);
   const jsonText2 = fs.readFileSync((await download2.path())!, 'utf8');
   expect(jsonText2).toBe(jsonText);
+});
+
+test('descargar demo ZIP: genera localmente los 65 XML sintéticos sin peticiones de red', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('status')).toContainText('Listo para procesar');
+  const requests: string[] = [];
+  page.on('request', (req) => requests.push(req.url()));
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.getByTestId('demo-zip-btn').click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('rep-check-demo-sintetica.zip');
+  const buf = fs.readFileSync((await download.path())!);
+  const entries = unzipSync(new Uint8Array(buf));
+  const names = Object.keys(entries).sort();
+  expect(names).toHaveLength(65);
+  expect(names).toContain('01-pagada-total/factura.xml');
+  expect(names).toContain('16-xml-roto/roto.xml');
+  expect(strFromU8(entries['01-pagada-total/factura.xml'])).toContain('cfdi:Comprobante');
+  expect(requests).toEqual([]);
 });
 
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {

@@ -17,9 +17,10 @@
 1. Abre **https://diegocraft26.github.io/rep-check/** (o `npm run dev` en local).
 2. Arrastra una **carpeta**, **archivos XML** o un **archivo ZIP con XML** CFDI 4.0
    (facturas Ingreso/Egreso) y Complementos de Pago (Pagos 2.0), o presiona
-   **“Cargar demo (30 casos ficticios)”**. El ZIP se expande localmente en memoria y
-   solo se procesan sus entradas `.xml` (límites anti zip-bomb documentados en
-   `SECURITY.md`).
+   **“Cargar demo (30 casos ficticios)”**. El botón **Descargar demo ZIP** genera
+   localmente un ZIP con los 65 XML sintéticos para probar la carga ZIP; el ZIP se
+   expande en memoria y solo se procesan sus entradas `.xml` (límites anti zip-bomb
+   documentados en `SECURITY.md`).
 3. Revisa el resumen y las tres pestañas:
    - **Facturas**: estado (`PAGADA`, `PARCIAL`, `SIN_REP`, `NO_PPD`, `EXCEDIDA`, `REVISAR`),
      total, pagado, saldo, parcialidades, alertas y archivo; filtros por texto, estado,
@@ -110,6 +111,7 @@ src/engine/
   rules.ts          Metadatos de las 12 reglas (R01–R12)
   parser.ts         Parser CFDI 4.0 y Pagos 2.0 con fast-xml-parser; nunca lanza por XML roto
   zip.ts            Expansión segura de .zip en memoria (solo XML, límites anti zip-bomb)
+  demoZip.ts        Generación local del ZIP con los 65 XML sintéticos de la demo
   reconcile.ts      Motor determinista: cruce por UUID, parcialidades, totales y resumen
   details.ts        Detalle puro por factura: pagos aplicados, alertas y notas de crédito
   sort.ts           Ordenamiento estable de facturas con Decimal y claves validadas
@@ -207,7 +209,7 @@ parcialidades, moneda extranjera, REP multi-pago, REP multi-factura y nota de cr
 ### Verificación
 
 `npm audit` reporta **0 vulnerabilidades**. La cobertura V8 del motor (`src/engine/`)
-es **98.25% de sentencias y 99.06% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
+es **98.27% de sentencias y 99.07% de líneas**. La accesibilidad se verifica con `@axe-core/playwright` (WCAG 2 A/AA) sobre la pantalla
 inicial, resultados, detalle, pagos y alertas. `bash scripts/verify.sh` ejecuta, en orden:
 
 1. `npm test` (Vitest)

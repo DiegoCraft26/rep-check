@@ -43,3 +43,4 @@ Línea base al inicio del proyecto (2026-12-30 10:55 CST). El agente debe agrega
 | 2026-12-30 12:13 | 22 | 9-segunda-pasada | 177/177 | 8/8 | sí | sí | Página privacidad.html en el sitio (CSP, axe) + enlace pie; CI con e2e Playwright; 16/16 e2e |
 | 2026-12-30 12:17 | 23 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Tabla de notas de crédito relacionadas en el detalle por factura; 16/16 e2e; cobertura 98.25%/99.06% |
 | 2026-12-30 12:21 | 24 | 9-segunda-pasada | 180/180 | 8/8 | sí | sí | Filtro por regla R01–R12 en Facturas; capturas actualizadas + detalle NC; 16/16 e2e |
+| 2026-12-30 12:25 | 25 | 9-segunda-pasada | 183/183 | 8/8 | sí | sí | Botón Descargar demo ZIP (65 XML sintéticos, sin red) + try/catch render; 17/17 e2e; cobertura 98.27%/99.07% |

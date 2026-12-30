@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Ronda 25 (2026-12-30, descarga del ZIP de demo sintética)
+
+- **Botón “Descargar demo ZIP”:** genera localmente con `fflate` un ZIP
+  (`rep-check-demo-sintetica.zip`) con los 65 XML sintéticos (30 casos) y lo descarga
+  vía Blob; cero peticiones de red. Nuevo módulo `src/engine/demoZip.ts`
+  (`buildDemoZip`, `cleanFixtureName`, `DEMO_ZIP_FILENAME`) reutilizado por la demo.
+- **Robustez UI:** `renderResult` dentro de `try/catch` en el manejador del worker;
+  si fallara el render se muestra error de estado en lugar de dejar la app colgada.
+- **Pruebas:** +3 unitarias (`tests/demoZip.test.ts`: 65 entradas, lote conciliado
+  30/26/24 y facturado 324800, determinismo, limpieza de nombres) y +1 e2e
+  (`descargar demo ZIP`, 65 XML y 0 peticiones) → **183/183** unitarias y **17/17**
+  e2e; cobertura motor **98.27% stmts / 90.45% ramas / 99.11% funcs / 99.07% líneas**.
+- **Docs:** README, ARQUITECTURA, TRAZABILIDAD, INFORME, SECURITY, METRICS y STATUS.
+
 ## Ronda 24 (2026-12-30, filtro por regla en Facturas y capturas actualizadas)
 
 - **Filtro por regla específica en Facturas:** el selector “Alertas” añade un grupo

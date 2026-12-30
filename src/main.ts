@@ -1,4 +1,5 @@
 import './style.css';
+import { buildDemoZip, cleanFixtureName, DEMO_ZIP_FILENAME } from './engine/demoZip';
 import { buildJsonExport } from './engine/exportJson';
 import { exportWorkbookBuffer, SHEET_NAMES } from './engine/exportExcel';
 import { summarizeAlertsByRule } from './engine/alertSummary';
@@ -72,6 +73,7 @@ app.innerHTML = `
           <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
           <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
           <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
+          <button type="button" class="btn" id="demo-zip-btn" data-testid="demo-zip-btn">Descargar demo ZIP</button>
         </div>
         <input id="file-input" type="file" accept=".xml,.zip,text/xml,application/xml,application/zip" multiple hidden data-testid="file-input" />
         <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
@@ -390,8 +392,7 @@ function demoEntries(): WorkerFileEntry[] {
   return Object.entries(fixtureModules)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([path, text]) => {
-      const idx = path.indexOf('/xml/');
-      const name = idx >= 0 ? path.slice(idx + 5) : path.split('/').pop()!;
+      const name = cleanFixtureName(path);
       const base = name.split('/').pop() || name;
       const file = new File([text], base, { type: 'application/xml' });
       return { name, file };
@@ -508,16 +509,21 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
   if (msg.type === 'result') {
     const elapsed = (performance.now() - runStartedAt) / 1000;
     currentResult = msg.result;
-    setBusy(false);
-    exportBtn.disabled = false;
-    exportJsonBtn.disabled = false;
-    renderResult(msg.result, elapsed);
-    const s = msg.result;
-    setStatus(
-      'done',
-      `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s`,
-    );
-    processTime.textContent = `Motor: ${(msg.result.elapsedMs / 1000).toFixed(2)} s · Lectura: ${(msg.readMs / 1000).toFixed(2)} s · ${s.filesIgnored} archivo(s) no XML ignorados`;
+    try {
+      setBusy(false);
+      exportBtn.disabled = false;
+      exportJsonBtn.disabled = false;
+      renderResult(msg.result, elapsed);
+      const s = msg.result;
+      setStatus(
+        'done',
+        `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s`,
+      );
+      processTime.textContent = `Motor: ${(msg.result.elapsedMs / 1000).toFixed(2)} s · Lectura: ${(msg.readMs / 1000).toFixed(2)} s · ${s.filesIgnored} archivo(s) no XML ignorados`;
+    } catch (err: any) {
+      setBusy(false);
+      setStatus('error', `No se pudieron mostrar los resultados: ${err?.message ?? 'error'}`);
+    }
   }
 };
 
@@ -581,6 +587,22 @@ $('demo-btn').addEventListener('click', (ev) => {
     return;
   }
   startProcessing(entries, 'demo sintética');
+});
+
+$('demo-zip-btn').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const bytes = buildDemoZip(fixtureModules);
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  const blob = new Blob([buffer], { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = DEMO_ZIP_FILENAME;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
 let dragDepth = 0;

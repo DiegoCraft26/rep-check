@@ -116,6 +116,7 @@ Detalle, fundamento SAT/CFF, códigos y comportamiento en [../RULES.md](../RULES
 | `rules.ts` | Metadatos de las 12 reglas y versión | `engine.test.ts` |
 | `parser.ts` | Parseo y validación CFDI/REP | `parser.test.ts`, `edge-cases.test.ts` |
 | `zip.ts` | Expansión segura de `.zip` en memoria (solo XML, límites, errores R01:ZIP_*) | `zip.test.ts` |
+| `demoZip.ts` | Generación local del ZIP con los 65 XML sintéticos de la demo | `demoZip.test.ts` |
 | `reconcile.ts` | Cruce, reglas, estados y resumen | `fixtures.test.ts`, `engine.test.ts`, `properties.test.ts`, `performance.test.ts` |
 | `details.ts` | Detalle puro por factura (pagos, alertas, NC con importes) | `details.test.ts` |
 | `sort.ts` | Ordenamiento estable con Decimal | `sort.test.ts` |
