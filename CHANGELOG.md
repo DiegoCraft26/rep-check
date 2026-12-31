@@ -1,5 +1,17 @@
 # Changelog — rep-check
 
+## 2.0.0 — Revisor de CFDI por lote (2026-12-31)
+
+- **Nuevo revisor**, que es la página principal: separa por cliente y en emitidas y recibidas, 20 alertas con
+  qué hacer y fuente, totales por mes, IVA por flujo, RESICO, nómina y deducciones personales.
+- **Cruce con la lista 69-B y la metadata del SAT** que cargue la persona. El sitio no las incluye.
+- **Excel profesional** de hasta 14 hojas y **reporte imprimible** por cliente con el nombre del despacho.
+- **Demo nueva** de tres clientes inventados y página `presentacion.html`.
+- **La conciliación PPD contra REP** no cambia sus reglas (1.2.0) y pasa a la sección `#rep`. Cada XML se
+  lee una sola vez para las dos secciones. La nómina, el traslado y los acuses ya no cuentan como error ahí.
+- **ZIP:** los límites suben a 120 MB comprimidos y 300 MB descomprimidos.
+- **Pendiente:** correr las pruebas e2e (48) en un equipo con Chromium y rehacer las capturas.
+
 ## Reglas 1.2.0 — Auditoría contra la guía y la matriz del SAT (2026-12-31)
 
 - **R04 estaba invertida:** exigía que el REP lo emitiera el cliente. Lo emite quien cobra.

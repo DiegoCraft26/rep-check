@@ -1,5 +1,8 @@
 # Reglas de conciliación — rep-check
 
+> Estas son las reglas de la conciliación PPD contra REP. Las del revisor de CFDI están en
+> [REGLAS-REVISOR.md](REGLAS-REVISOR.md).
+
 `rep-check` aplica **12 reglas deterministas** (sin IA, sin red) para conciliar facturas
 CFDI 4.0 con método de pago **PPD** contra Complementos de Pago (REP) **Pagos 2.0**.
 Cada alerta lleva el identificador de regla (`R01`–`R12`), un código estable

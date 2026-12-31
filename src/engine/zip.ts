@@ -11,8 +11,8 @@ export interface ZipLimits {
 }
 
 export const DEFAULT_ZIP_LIMITS: ZipLimits = {
-  maxCompressedBytes: 50_000_000,
-  maxTotalUncompressedBytes: 100_000_000,
+  maxCompressedBytes: 120_000_000,
+  maxTotalUncompressedBytes: 300_000_000,
   maxEntries: 20_000,
   maxFileBytes: MAX_FILE_BYTES,
 };
@@ -143,4 +143,29 @@ export function expandZip(
     );
   }
   return out;
+}
+
+/** Extrae de un ZIP los .txt y .csv (metadata del SAT, lista 69-B) con los mismos límites. */
+export function extraerAuxiliares(
+  zipName: string,
+  data: Uint8Array,
+  limits: Partial<ZipLimits> = {},
+): { nombre: string; bytes: Uint8Array }[] {
+  const lim: ZipLimits = { ...DEFAULT_ZIP_LIMITS, ...limits };
+  if (data.byteLength > lim.maxCompressedBytes) return [];
+  let total = 0;
+  try {
+    const archivos = unzipSync(data, {
+      filter: (f) => {
+        const n = f.name.toLowerCase();
+        if (n.startsWith('__macosx/') || !/\.(txt|csv)$/.test(n)) return false;
+        total += f.originalSize;
+        return total <= lim.maxTotalUncompressedBytes;
+      },
+    });
+    return Object.entries(archivos).map(([n, bytes]) => ({ nombre: `${zipName}/${n}`, bytes }));
+  } catch {
+    // expandZip ya reporta el ZIP ilegible.
+    return [];
+  }
 }

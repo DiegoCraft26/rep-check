@@ -54,11 +54,11 @@ https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.2.0`).
 - **XXE / entidades externas:** el parser no resuelve DTD ni entidades externas; la
   prueba `DOCTYPE con entidad externa no expande archivos locales` verifica que el
   contenido de `file:///etc/passwd` no aparece en el resultado.
-- Los archivos que no terminan en `.xml` (salvo `.zip`) se ignoran y solo se cuentan
-  como ignorados.
+- Los `.txt` y `.csv` se leen para saber si son la metadata del SAT o la lista 69-B; si no lo son, se
+  ignoran. Los demás archivos se ignoran sin leerlos y solo se cuentan.
 - **ZIP no confiable (`src/engine/zip.ts`):** se expande en memoria con `fflate` y solo
-  se extraen entradas `.xml`; límites anti zip-bomb: 50,000,000 bytes comprimidos,
-  100,000,000 bytes descomprimidos totales, 5,000,000 bytes por archivo y 20,000
+  se extraen entradas `.xml`, `.txt` y `.csv`; límites anti zip-bomb: 120,000,000 bytes comprimidos,
+  300,000,000 bytes descomprimidos totales, 5,000,000 bytes por archivo y 20,000
   entradas. Las entradas omitidas emiten `R01:ZIP_LIMITE` (aviso); ZIP corrupto
   `R01:ZIP_INVALIDO`, ZIP sin XML `R01:ZIP_SIN_XML`, ZIP grande `R01:ZIP_GRANDE`. No
   se escriben archivos al sistema: los nombres internos solo se muestran como texto

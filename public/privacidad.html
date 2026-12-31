@@ -98,7 +98,7 @@
           <div class="logo" aria-hidden="true">RC</div>
           <div>
             <h1>Privacidad — rep-check</h1>
-            <p>Conciliador CFDI 4.0 PPD vs Complementos de Pago (REP / Pagos 2.0)</p>
+            <p>Revisor de CFDI por lote para despachos contables</p>
           </div>
         </div>
       </div>
@@ -119,10 +119,14 @@
         <section class="card">
           <h2>Qué datos se procesan</h2>
           <ul>
-            <li>Los archivos XML que arrastras o seleccionas (facturas CFDI 4.0 y complementos
-              de pago Pagos 2.0), leídos localmente con las APIs <code>File</code>/<code>Blob</code>.</li>
+            <li>Los archivos XML que arrastras o seleccionas (facturas, notas de crédito,
+              complementos de pago y nómina), leídos localmente con las APIs <code>File</code>/<code>Blob</code>.</li>
             <li>Los archivos <code>.zip</code> se expanden <strong>en memoria</strong> dentro del Web Worker
-              con <code>fflate</code>; solo se leen sus entradas <code>.xml</code>, nunca se escriben en disco.</li>
+              con <code>fflate</code>; solo se leen sus entradas <code>.xml</code>, <code>.txt</code> y <code>.csv</code>, nunca se escriben en disco.</li>
+            <li>Si las cargas, la lista del artículo 69-B y la metadata del SAT. Se descargan del
+              portal del SAT por tu cuenta: este sitio no las incluye ni las consulta.</li>
+            <li>El nombre del despacho, quién preparó y las notas que escribas para el reporte. Se
+              usan solo para dibujarlo y se pierden al recargar la página.</li>
             <li>El contenido se procesa en memoria en un Web Worker local con un motor
               determinista: sin IA ni servicio externo.</li>
             <li>Los resultados (tablas, resumen y alertas) viven solo en la memoria de la
@@ -200,7 +204,7 @@
             <a href="https://github.com/DiegoCraft26/rep-check/blob/main/PRIVACY.md" rel="noopener noreferrer">PRIVACY.md en GitHub</a>
           </div>
           <p class="muted">Esta página es estática, no ejecuta scripts y no realiza peticiones de red.</p>
-          <a class="back" href="./">← Volver al conciliador</a>
+          <a class="back" href="./">← Volver al revisor</a>
         </section>
       </main>
       <footer class="page">

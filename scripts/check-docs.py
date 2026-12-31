@@ -25,6 +25,7 @@ required = [
     "docs/ARQUITECTURA.md", "docs/TRAZABILIDAD.md", "docs/OPERACION.md",
     "docs/DEPENDENCIAS.md", "docs/GUIA-RAPIDA.md", "docs/schema-conciliacion-v1.json",
     "fixtures/generate.py", "fixtures/manifest.json",
+    "REGLAS-REVISOR.md", "public/presentacion.html",
     "public/privacidad.html", "public/manifest.webmanifest", "public/icon.svg",
     "scripts/verify.sh", "scripts/deploy.sh", "scripts/screenshots.mjs",
     "scripts/smoke-live.mjs", ".github/workflows/ci.yml",
@@ -51,7 +52,7 @@ for md in md_files:
             errors.append(f"enlace roto en {md.relative_to(ROOT)}: {target}")
 
 # 3. Referencias locales de index.html / privacidad.html (los assets públicos se copian a la raíz)
-for rel in ["index.html", "public/privacidad.html"]:
+for rel in ["index.html", "public/privacidad.html", "public/presentacion.html"]:
     html = (ROOT / rel).read_text(encoding="utf-8")
     for m in re.finditer(r'(?:href|src)="(\./[^"]+)"', html):
         ref = m.group(1)[2:]
@@ -100,7 +101,7 @@ check(f"| {last_round} |" in metrics_md or f" {last_round} |" in metrics_md,
 # 6. Documentación clave enlazada desde README
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 for target in [
-    "RULES.md", "PRIVACY.md", "SECURITY.md", "KNOWN_ISSUES.md", "CHANGELOG.md",
+    "RULES.md", "REGLAS-REVISOR.md", "PRIVACY.md", "SECURITY.md", "KNOWN_ISSUES.md", "CHANGELOG.md",
     "INFORME-FINAL.md", "docs/ARQUITECTURA.md", "docs/TRAZABILIDAD.md",
     "docs/OPERACION.md", "docs/DEPENDENCIAS.md", "docs/GUIA-RAPIDA.md",
     "docs/schema-conciliacion-v1.json",

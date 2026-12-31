@@ -17,6 +17,8 @@ import {
 import { processXmlFiles } from './engine/reconcile';
 import { RULES, RULES_VERSION } from './engine/rules';
 import type { Alert, InvoiceResult, ReconcileResult, StatusCounts } from './engine/types';
+import { archivosDemo } from './revisor/demo';
+import { VistaRevisor } from './revisor/ui';
 import type { WorkerFileEntry, WorkerRequest, WorkerResponse } from './worker/protocol';
 
 const fixtureModules = import.meta.glob('../fixtures/xml/*/*.xml', {
@@ -25,7 +27,7 @@ const fixtureModules = import.meta.glob('../fixtures/xml/*/*.xml', {
   eager: true,
 }) as Record<string, string>;
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '2.0.0';
 const MAX_RENDER_ROWS = 300;
 const STATUS_ORDER: (keyof StatusCounts)[] = [
   'PAGADA',
@@ -55,7 +57,7 @@ app.innerHTML = `
         <div class="logo" aria-hidden="true">RC</div>
         <div>
           <h1>rep-check</h1>
-          <div class="sub">Conciliador CFDI 4.0 PPD vs Complementos de Pago (REP / Pagos 2.0)</div>
+          <div class="sub">Revisor de CFDI por lote para despachos contables</div>
         </div>
       </div>
       <div class="privacy-pill" title="Todo el procesamiento ocurre en tu navegador; no se envía ningún XML a ningún servidor.">
@@ -65,20 +67,26 @@ app.innerHTML = `
   </header>
 
   <div class="wrap">
+    <nav class="vistas no-print" aria-label="Secciones">
+      <a href="#revisor" id="nav-revisor" data-testid="nav-revisor">Revisor de CFDI</a>
+      <a href="#rep" id="nav-rep" data-testid="nav-rep">Conciliación PPD y REP</a>
+      <a href="./presentacion.html" data-testid="nav-presentacion">Qué es y cómo se usa</a>
+    </nav>
     <main id="main-content" tabindex="-1">
       <section class="card" aria-labelledby="drop-title">
         <div id="dropzone" class="dropzone" role="button" tabindex="0" data-testid="dropzone" aria-describedby="drop-help drop-privacy">
           <h2 id="drop-title">Arrastra tu carpeta o archivos XML aquí</h2>
-          <p id="drop-help">Facturas CFDI 4.0 (Ingreso / Egreso) y Complementos de Pago (REP / Pagos 2.0). También puedes arrastrar un archivo ZIP con XML o seleccionarlos manualmente.</p>
+          <p id="drop-help">Facturas, notas de crédito, complementos de pago (REP) y nómina, en XML sueltos, carpetas o ZIP. También la lista 69-B (CSV) y la metadata del SAT (TXT).</p>
           <span class="sr-only">Presiona Enter o Espacio para seleccionar archivos.</span>
         </div>
         <div class="actions" role="group" aria-label="Acciones de carga de archivos">
           <button type="button" class="btn btn-primary" id="pick-files" data-testid="pick-files">Seleccionar archivos XML</button>
           <button type="button" class="btn" id="pick-folder" data-testid="pick-folder">Seleccionar carpeta</button>
-          <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn">Cargar demo (30 casos ficticios)</button>
-          <button type="button" class="btn" id="demo-zip-btn" data-testid="demo-zip-btn">Descargar demo ZIP</button>
+          <button type="button" class="btn btn-accent" id="demo-revisor-btn" data-testid="demo-revisor-btn" data-solo="revisor">Ver demo con datos ficticios</button>
+          <button type="button" class="btn btn-accent" id="demo-btn" data-testid="demo-btn" data-solo="rep">Cargar demo (30 casos ficticios)</button>
+          <button type="button" class="btn" id="demo-zip-btn" data-testid="demo-zip-btn" data-solo="rep">Descargar demo ZIP</button>
         </div>
-        <input id="file-input" type="file" accept=".xml,.zip,text/xml,application/xml,application/zip" multiple hidden data-testid="file-input" />
+        <input id="file-input" type="file" accept=".xml,.zip,.csv,.txt,text/xml,application/xml,application/zip,text/csv,text/plain" multiple hidden data-testid="file-input" />
         <input id="folder-input" type="file" webkitdirectory multiple hidden data-testid="folder-input" />
         <p class="privacy-note" id="drop-privacy"><strong>Privacidad:</strong> tus XML se procesan localmente en un Web Worker de este navegador. No se suben a ningún servidor y no se hace ninguna petición de red al procesar.</p>
 
@@ -89,6 +97,7 @@ app.innerHTML = `
         </div>
       </section>
 
+      <div id="vista-rep" class="vista" data-testid="vista-rep">
       <section id="results" hidden aria-label="Resultados de la conciliación" data-testid="results">
         <div class="card">
           <div class="results-head">
@@ -317,10 +326,14 @@ app.innerHTML = `
           El XML no indica si una factura fue cancelada después de emitirse ni sustituye la consulta en el SAT. Esta herramienta no constituye asesoría fiscal.
         </p>
       </section>
+      </div>
+
+      <div id="vista-revisor" class="vista" data-testid="vista-revisor"></div>
 
       <footer class="foot">
-        <div>rep-check v${APP_VERSION} · reglas v${RULES_VERSION} · Motor determinista sin IA · Exportación Excel: ${SHEET_NAMES.length} hojas (${SHEET_NAMES.join(' / ')})</div>
+        <div>rep-check v${APP_VERSION} · reglas v${RULES_VERSION} · Motor determinista sin IA · Excel de la conciliación: ${SHEET_NAMES.length} hojas (${SHEET_NAMES.join(' / ')})</div>
         <div class="links">
+          <a href="./presentacion.html">Qué es y cómo se usa</a>
           <a href="./privacidad.html">Privacidad del sitio</a>
           <a href="https://github.com/DiegoCraft26/rep-check" rel="noopener noreferrer">Código en GitHub</a>
           <a href="https://github.com/DiegoCraft26/rep-check/blob/main/PRIVACY.md" rel="noopener noreferrer">Privacidad (PRIVACY.md)</a>
@@ -329,6 +342,7 @@ app.innerHTML = `
       </footer>
     </main>
   </div>
+  <div id="impresion" class="impresion"></div>
 `;
 
 function $(id: string): HTMLElement {
@@ -360,6 +374,76 @@ const resetBtn = $('reset-btn') as HTMLButtonElement;
 const worker = new Worker(new URL('./worker/rep.worker.ts', import.meta.url), {
   type: 'module',
 });
+
+function enviar(req: WorkerRequest) {
+  worker.postMessage(req);
+}
+
+// ---------- Secciones: revisor (inicio) y conciliación REP ----------
+type Vista = 'revisor' | 'rep';
+/** Otros enlaces internos, como el de saltar al contenido, no cambian de sección. */
+const vistaDeHash = (actual: Vista): Vista => {
+  if (location.hash === '#rep') return 'rep';
+  return location.hash === '' || location.hash === '#revisor' ? 'revisor' : actual;
+};
+let vista: Vista = vistaDeHash('revisor');
+/** Mensaje final de cada sección para la misma carga. */
+let mensajes: Record<Vista, string> | null = null;
+let nombreExcel = '';
+
+const revisor = new VistaRevisor($('vista-revisor'), $('impresion'), {
+  analizar: (opciones) => enviar({ type: 'analizar', runId: activeRun, opciones }),
+  excel: (opciones, despacho, nombre) => {
+    if (busy) return;
+    nombreExcel = nombre;
+    revisor.setOcupado(true);
+    setStatus('busy', 'Generando Excel…');
+    enviar({ type: 'excel', runId: activeRun, opciones, despacho });
+  },
+  elegirArchivos: () => fileInput.click(),
+  limpiar: () => resetBtn.click(),
+  irARep: () => {
+    location.hash = '#rep';
+  },
+});
+
+function mostrarVista() {
+  vista = vistaDeHash(vista);
+  document.body.dataset.vista = vista;
+  $('vista-rep').hidden = vista !== 'rep';
+  $('vista-revisor').hidden = vista !== 'revisor';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-solo]')) {
+    el.hidden = el.dataset.solo !== vista;
+  }
+  for (const v of ['revisor', 'rep'] as Vista[]) {
+    if (v === vista) $(`nav-${v}`).setAttribute('aria-current', 'page');
+    else $(`nav-${v}`).removeAttribute('aria-current');
+  }
+  processTime.hidden = vista !== 'rep';
+  if (mensajes && !busy) setStatus('done', mensajes[vista]);
+  revisor.pintar();
+}
+window.addEventListener('hashchange', mostrarVista);
+window.addEventListener('beforeprint', () => {
+  // Con Ctrl+P sale el reporte del cliente abierto, no la pantalla.
+  if (vista === 'revisor' && revisor.hayLote && !$('impresion').hasChildNodes()) revisor.prepararImpresion();
+  document.body.classList.toggle('imprime-reporte', vista === 'revisor' && $('impresion').hasChildNodes());
+});
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('imprime-reporte');
+  $('impresion').replaceChildren();
+});
+
+function descargar(partes: BlobPart, tipo: string, nombre: string) {
+  const url = URL.createObjectURL(new Blob([partes], { type: tipo }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 let currentResult: ReconcileResult | null = null;
 let runSeq = 0;
@@ -552,17 +636,19 @@ async function entriesFromDrop(dt: DataTransfer): Promise<WorkerFileEntry[]> {
   return out;
 }
 
+/** Mensaje si la carga no trae CFDI ni una lista reconocible. */
+let sinXml = '';
+
 function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
   const processable = entries.filter((e) => /\.(xml|zip)$/i.test(e.name));
+  const listas = entries.filter((e) => /\.(csv|txt)$/i.test(e.name));
   if (entries.length === 0) {
     setStatus('error', 'No se encontraron archivos en la selección. Arrastra una carpeta, archivos XML o un ZIP.');
     return;
   }
-  if (processable.length === 0) {
-    setStatus(
-      'error',
-      `No se encontraron archivos .xml (${entries.length} archivo(s) recibidos) en ${originLabel}.`,
-    );
+  sinXml = `No se encontraron archivos .xml (${entries.length} archivo(s) recibidos) en ${originLabel}.`;
+  if (processable.length === 0 && listas.length === 0) {
+    setStatus('error', sinXml);
     return;
   }
   expandedInvoices.clear();
@@ -571,10 +657,11 @@ function startProcessing(entries: WorkerFileEntry[], originLabel: string) {
   runStartedAt = performance.now();
   setBusy(
     true,
-    `Procesando ${processable.length} archivo(s) XML/ZIP de ${originLabel}…`,
+    processable.length > 0
+      ? `Procesando ${processable.length} archivo(s) XML/ZIP de ${originLabel}…`
+      : `Leyendo ${listas.length} archivo(s) de ${originLabel}…`,
   );
-  const req: WorkerRequest = { type: 'process', runId, entries };
-  worker.postMessage(req);
+  enviar({ type: 'process', runId, entries });
 }
 
 worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
@@ -587,7 +674,37 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
     statusText.textContent = `Leyendo XML: ${msg.processed} / ${msg.total} (${pct}%)`;
     return;
   }
+  if (msg.type === 'analisis') {
+    revisor.actualizar(msg.analisis);
+    return;
+  }
+  if (msg.type === 'excel') {
+    revisor.setOcupado(false);
+    descargar(
+      msg.bytes as Uint8Array<ArrayBuffer>,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      `revision-cfdi-${nombreExcel.replace(/[^A-Z0-9Ñ&]/gi, '')}-${timestampForFile(new Date())}.xlsx`,
+    );
+    setStatus('done', 'Excel generado. Búscalo en tus descargas.');
+    return;
+  }
+  if (msg.type === 'auxiliares') {
+    setBusy(false);
+    if (msg.reconocidos.length === 0) {
+      setStatus('error', sinXml);
+      return;
+    }
+    revisor.actualizar(msg.analisis, msg.listas);
+    const l = msg.listas;
+    const partes = [
+      l.lista69B && `lista 69-B con ${l.lista69B.total} registros${l.lista69B.corte ? ` al ${l.lista69B.corte}` : ''}`,
+      l.metadata > 0 && `metadata de ${l.metadata} comprobantes`,
+    ].filter(Boolean);
+    setStatus('done', `Cargada: ${partes.join(' y ')}.${revisor.hayLote ? ' Las alertas ya se actualizaron.' : ' Ahora arrastra los XML.'}`);
+    return;
+  }
   if (msg.type === 'error') {
+    revisor.setOcupado(false);
     setBusy(false);
     setStatus('error', `Error al procesar: ${msg.message}`);
     return;
@@ -601,14 +718,23 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
       exportJsonBtn.disabled = false;
       renderResult(msg.result, elapsed);
       const s = msg.result;
-      setStatus(
-        'done',
-        `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s${
+      const rv = msg.revision;
+      const urgentes = rv.analisis.clientes.reduce(
+        (n, c) => n + c.alertas.filter((x) => x.gravedad === 'alta').length,
+        0,
+      );
+      mensajes = {
+        revisor: `Listo: ${rv.cfdis.length} CFDI leídos en ${elapsed.toFixed(2)} s · ${rv.analisis.clientes.length} cliente(s) · ${urgentes} alerta(s) por atender primero${
+          rv.problemas.length > 0 ? ` · ATENCIÓN: ${rv.problemas.length} archivo(s) no entraron` : ''
+        }`,
+        rep: `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s${
           s.summary.fileErrors > 0
             ? ` · ATENCIÓN: ${s.summary.fileErrors} archivo(s) no entraron a la conciliación (ver Alertas)`
             : ''
         }`,
-      );
+      };
+      setStatus('done', mensajes[vista]);
+      revisor.mostrar(rv);
       processTime.textContent = `Motor: ${(msg.result.elapsedMs / 1000).toFixed(2)} s · Lectura: ${(msg.readMs / 1000).toFixed(2)} s · ${s.filesIgnored} archivo(s) no XML ignorados`;
     } catch (err: any) {
       setBusy(false);
@@ -677,6 +803,14 @@ $('demo-btn').addEventListener('click', (ev) => {
     return;
   }
   startProcessing(entries, 'demo sintética');
+});
+
+$('demo-revisor-btn').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  startProcessing(
+    archivosDemo().map(({ nombre, texto }) => ({ name: nombre, file: new File([texto], nombre.split('/').pop()!) })),
+    'demo ficticia',
+  );
 });
 
 $('demo-zip-btn').addEventListener('click', (ev) => {
@@ -1232,7 +1366,7 @@ document.addEventListener('keydown', (ev) => {
       target.tagName === 'SELECT' ||
       target.isContentEditable);
   if (ev.key === '/' && !editable && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-    if (currentResult && !busy) {
+    if (currentResult && !busy && vista === 'rep') {
       ev.preventDefault();
       activeTab = 'invoices';
       renderActiveTab();
@@ -1676,6 +1810,9 @@ resetBtn.addEventListener('click', (ev) => {
   if (busy) return;
   currentResult = null;
   activeRun = -1;
+  mensajes = null;
+  enviar({ type: 'limpiar' });
+  revisor.limpiar();
   expandedInvoices.clear();
   invoiceSortKey = null;
   invoiceSortDir = 'asc';
@@ -1718,6 +1855,8 @@ resetBtn.addEventListener('click', (ev) => {
 $('print-btn').addEventListener('click', () => {
   window.print();
 });
+
+mostrarVista();
 
 // Compatibilidad para pruebas de rendimiento sin UI: API mínima de solo lectura.
 declare global {

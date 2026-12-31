@@ -35,12 +35,12 @@ export type ParseResult =
   | { kind: 'payment'; payment: PaymentDoc }
   | { kind: 'error'; error: FileErrorDetail };
 
-function arr<T = any>(value: T | T[] | undefined | null): T[] {
+export function arr<T = any>(value: T | T[] | undefined | null): T[] {
   if (value === undefined || value === null) return [];
   return Array.isArray(value) ? value : [value];
 }
 
-function attr(node: any, key: string): string {
+export function attr(node: any, key: string): string {
   if (!node || typeof node !== 'object') return '';
   const v = node[`@_${key}`];
   if (v === undefined || v === null) return '';
@@ -53,7 +53,7 @@ function attr(node: any, key: string): string {
     .trim();
 }
 
-function validFecha(raw: string): boolean {
+export function validFecha(raw: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(raw)) return false;
   const [datePart, timePart] = raw.split('T');
   const [y, m, d] = datePart.split('-').map(Number);
@@ -76,7 +76,7 @@ function errorResult(
   };
 }
 
-function findComplemento(root: any): { timbres: any[]; pagos: any[] } {
+export function findComplemento(root: any): { timbres: any[]; pagos: any[] } {
   const timbres: any[] = [];
   const pagos: any[] = [];
   for (const comp of arr(root.Complemento)) {
@@ -120,7 +120,7 @@ function checkTimbre(
   return { uuid: uuid.toUpperCase() };
 }
 
-function parseRelaciones(root: any): CfdiRelacion[] {
+export function parseRelaciones(root: any): CfdiRelacion[] {
   const out: CfdiRelacion[] = [];
   for (const rel of arr(root.CfdiRelacionados)) {
     if (!rel || typeof rel !== 'object') continue;
@@ -425,7 +425,12 @@ function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): Pa
  * Parsea un XML CFDI 4.0 (factura I/E) o Complemento de Pago (P).
  * Nunca lanza excepción por XML mal formado: devuelve kind:'error'.
  */
-export function parseXmlFile(file: string, xml: string): ParseResult {
+export function parseXmlFile(
+  file: string,
+  xml: string,
+  /** Recibe el documento ya interpretado, para no leer dos veces el mismo XML. */
+  onDocumento?: (doc: any) => void,
+): ParseResult {
   if (typeof xml !== 'string' || xml.length === 0) {
     return errorResult(file, 'R01', 'XML_INVALIDO', 'Archivo vacío o ilegible.');
   }
@@ -461,6 +466,7 @@ export function parseXmlFile(file: string, xml: string): ParseResult {
   if (!doc || typeof doc !== 'object') {
     return errorResult(file, 'R01', 'XML_INVALIDO', 'El XML no contiene un documento reconocible.');
   }
+  onDocumento?.(doc);
   const root = arr(doc.Comprobante)[0];
   if (!root || typeof root !== 'object') {
     return errorResult(
