@@ -7,9 +7,8 @@ Complementos de Pago (REP / Pagos 2.0).
 **Sitio publicado:** https://diegocraft26.github.io/rep-check/
 **Página de privacidad publicada:** https://diegocraft26.github.io/rep-check/privacidad.html
 **Reglas:** v1.1.0 (`RULES.md`, `src/engine/rules.ts`).
-**Estado de esta edición:** MVP completo desplegado y verificado; segunda pasada de
-calidad en curso (ronda 116). El estado permanece `en_curso` hasta la ventana de cierre
-(18:25 CST del 2026-12-30); este informe se actualiza al cierre.
+**Estado de esta edición:** **COMPLETADO** — MVP completo desplegado en GitHub Pages,
+verificado y con segunda pasada de calidad cerrada el 2026-12-30 a las 18:25 CST.
 
 ## Resumen ejecutivo
 
@@ -195,3 +194,26 @@ La herramienta no sustituye asesoría fiscal ni la consulta de estatus en el SAT
 El detalle por ronda está en `CHANGELOG.md`, `METRICS.md` y `metrics.jsonl`; la
 evidencia de cada verificación y smoke test está en
 `~/.local/state/persistente/runs/20261230-105632-proyecto-autonomo-de-8-horas/agente/evidencia/`.
+
+
+## Cierre final — 2026-12-30 18:25 CST
+
+- **Estado:** `completo`; 8/8 hitos cumplidos; sin bloqueos (`STATUS.json`).
+- **Pruebas:** **240/240** unitarias (29 archivos; 5,000 XML ~1.0 s y XLSX de
+  5,000 XML ~0.2–1.2 s), **39/39** e2e, **858/858** en 22 repeticiones completas de
+  e2e, `stress` 4/4, cobertura motor **98.84% stmts / 94.73% ramas / 100% funcs /
+  99.51% líneas** (umbrales 95/90/95/95).
+- **Clon limpio final (commit `58fcdb7`, 18:09–18:11 CST):** `FIXTURES OK`; `npm ci`;
+  `npm audit` 0; `npm test` 240/240; cobertura OK; `stress` 4/4; build JS 315.23 kB
+  (68.87 kB gzip), CSS 15.14 kB, worker 126.90 kB; `test:e2e` 39/39; `verify.sh` →
+  `VERIFY OK` (`clean-clone-verify-final.log`). Temporal eliminado.
+- **GitHub Pages:** https://diegocraft26.github.io/rep-check/ responde HTTP 200;
+  demo sintética (30 facturas, 26 REP, 24 alertas) y `privacidad.html` publicadas.
+- **Privacidad:** 0 peticiones de red al procesar/exportar, CSP estricta, storage 0 y
+  script inline bloqueado (e2e); sin XML reales: 30 casos/65 XML sintéticos.
+- **Repositorio:** público `DiegoCraft26/rep-check`, rama `main` y `gh-pages`;
+  CI verde en el último run verificado (`52867689692`, commit `58fcdb7`→pre-final docs;
+  ver `github-ci-ronda116.log`); `bash scripts/verify.sh` final → **`VERIFY OK`**
+  (`verify-final.log`).
+- **Evidencia:** `clean-clone-verify-final.log`, `e2e-repeat22-final.log`,
+  `verify-final.log`, `live-suite-ronda116.log` y bitácora de `metrics.jsonl`.

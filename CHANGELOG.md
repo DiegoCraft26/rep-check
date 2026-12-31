@@ -1,5 +1,18 @@
 # Changelog — rep-check
 
+## Ronda 117 — Cierre final (2026-12-30, >=18:25 CST)
+
+- **Estado:** objetivo cumplido y verificado; MVP completo desplegado en GitHub
+  Pages y segunda pasada de calidad cerrada.
+- **Verificación final:** clon limpio del commit final `58fcdb7` (`clean-clone-verify-final.log`):
+  `FIXTURES OK`, `npm ci`, `npm audit` 0, `npm test` 240/240, cobertura 98.84% /
+  94.73% / 100% / 99.51%, `npm run stress` 4/4, build JS 315.23 kB / 68.87 kB gzip,
+  `npm run test:e2e` 39/39 y `bash scripts/verify.sh` → `VERIFY OK`.
+- **Estabilidad final:** e2e `--repeat-each=22` → **858/858** en 10.8 min
+  (`e2e-repeat22-final.log`).
+- **Evidencia:** `INFORME-FINAL.md`, `STATUS.json`, `METRICS.md`, `metrics.jsonl`,
+  `clean-clone-verify-final.log`, `verify-final.log` y `e2e-repeat22-final.log`.
+
 ## Ronda 116 (2026-12-30, e2e 22× 858/858 y CI 52865687646)
 
 - **Estabilidad:** `--repeat-each=22` → **858/858** en 10.8 min
