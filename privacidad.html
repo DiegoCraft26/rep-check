@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Política de privacidad de rep-check: procesamiento 100% local de XML en el navegador, sin subida de archivos ni peticiones de red."
+    />
+    <title>Privacidad — rep-check</title>
+    <link rel="canonical" href="https://diegocraft26.github.io/rep-check/privacidad.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content="Privacidad — rep-check" />
+    <meta
+      property="og:description"
+      content="rep-check procesa tus XML 100% localmente en tu navegador; sin subida de archivos ni peticiones de red."
+    />
+    <meta property="og:url" content="https://diegocraft26.github.io/rep-check/privacidad.html" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f5fa;
+        --surface: #fff;
+        --ink: #152238;
+        --muted: #5a6b82;
+        --line: #d9e2ee;
+        --brand: #1e3a5f;
+        --brand-2: #146c94;
+        --ok: #0f7a52;
+        --ok-bg: #e3f6ec;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        line-height: 1.55;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c141f;
+          --surface: #132031;
+          --ink: #e8eff8;
+          --muted: #b4c3d5;
+          --line: #2c4058;
+          --brand: #9cc8f5;
+          --brand-2: #7cc0e8;
+          --ok: #7ee2b8;
+          --ok-bg: #10382c;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; overflow-wrap: anywhere; }
+      code, a { overflow-wrap: anywhere; word-break: break-word; }
+      a { color: var(--brand-2); }
+      a:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; border-radius: 4px; }
+      header {
+        background: linear-gradient(135deg, #16304f 0%, #1e3a5f 55%, #146c94 100%);
+        color: #fff;
+        padding: 20px 0 24px;
+        border-bottom: 4px solid #0f8f78;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .logo {
+        width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+        background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+        font-weight: 800; color: #7ff0cf;
+      }
+      header h1 { margin: 0; font-size: 1.4rem; }
+      header p { margin: 3px 0 0; color: #cfe2f5; font-size: .92rem; }
+      main { padding: 24px 0 40px; display: grid; gap: 16px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 20px; box-shadow: 0 8px 24px rgba(21,34,56,.07);
+      }
+      .pill {
+        display: inline-block; background: var(--ok-bg); color: var(--ok);
+        border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .82rem;
+      }
+      h2 { color: var(--brand); font-size: 1.08rem; margin: 0 0 8px; }
+      p, li { font-size: .94rem; }
+      ul { margin: 6px 0 0; padding-left: 20px; }
+      .muted { color: var(--muted); font-size: .86rem; }
+      footer.page { padding: 0 0 32px; color: var(--muted); font-size: .86rem; }
+      .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+      .back { display: inline-block; margin-top: 8px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">RC</div>
+          <div>
+            <h1>Privacidad — rep-check</h1>
+            <p>Revisor de CFDI por lote para despachos contables</p>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="wrap">
+      <main id="contenido">
+        <section class="card">
+          <span class="pill">100% local · cero red al procesar</span>
+          <h2>Resumen</h2>
+          <p>
+            <strong>rep-check</strong> procesa tus XML <strong>100% dentro de tu navegador</strong>.
+            Tus archivos no se suben, no se envían a ningún servidor y no se comparten con
+            terceros. Al procesar XML o generar el Excel/JSON <strong>no se realiza ninguna
+            petición de red</strong>.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Qué datos se procesan</h2>
+          <ul>
+            <li>Los archivos XML que arrastras o seleccionas (facturas, notas de crédito,
+              complementos de pago y nómina), leídos localmente con las APIs <code>File</code>/<code>Blob</code>.</li>
+            <li>Los archivos <code>.zip</code> se expanden <strong>en memoria</strong> dentro del Web Worker
+              con <code>fflate</code>; solo se leen sus entradas <code>.xml</code>, <code>.txt</code> y <code>.csv</code>, nunca se escriben en disco.</li>
+            <li>Si las cargas, la lista del artículo 69-B y la metadata del SAT. Se descargan del
+              portal del SAT por tu cuenta: este sitio no las incluye ni las consulta.</li>
+            <li>El nombre del despacho, quién preparó y las notas que escribas para el reporte. Se
+              usan solo para dibujarlo y se pierden al recargar la página.</li>
+            <li>El contenido se procesa en memoria en un Web Worker local con un motor
+              determinista: sin IA ni servicio externo.</li>
+            <li>Los resultados (tablas, resumen y alertas) viven solo en la memoria de la
+              pestaña. No se guardan en <code>localStorage</code>, <code>sessionStorage</code>,
+              IndexedDB ni cookies.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Qué datos se transmiten</h2>
+          <ul>
+            <li><strong>Ninguno.</strong> No hay analítica, fuentes externas, CDN, publicidad ni
+              llamadas <code>fetch</code>/<code>XMLHttpRequest</code>/<code>WebSocket</code>/<code>sendBeacon</code>
+              hacia servidores.</li>
+            <li>El build de producción publica una <strong>Content-Security-Policy</strong> con
+              <code>connect-src 'none'</code>, <code>script-src 'self'</code> y
+              <code>worker-src 'self'</code>: el navegador bloquea cualquier intento de conexión
+              de red o script externo.</li>
+            <li>La demo “Cargar demo (30 casos ficticios)” usa datos sintéticos empaquetados
+              en el propio sitio; no descarga archivos ni consulta al SAT.</li>
+            <li>Las exportaciones Excel/JSON se generan en el navegador con Blob y descarga
+              local; no se suben a ningún servicio de conversión.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Hospedaje en GitHub Pages</h2>
+          <p>
+            El sitio se publica como páginas estáticas en
+            <a href="https://diegocraft26.github.io/rep-check/" rel="noopener noreferrer">GitHub Pages</a>.
+            Como cualquier sitio web, el servidor de GitHub registra las peticiones iniciales
+            de los archivos estáticos (HTML/JS/CSS) necesarias para cargar la página y puede
+            registrar IP y agente de usuario según la política de privacidad de GitHub. Esa
+            carga inicial <strong>no incluye ningún XML tuyo</strong>: los XML solo existen en tu
+            equipo y se leen localmente después de la carga.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Cómo se verifica</h2>
+          <p>La suite e2e de Playwright (`e2e/app.spec.ts`) comprueba que:</p>
+          <ul>
+            <li>Al procesar XML y exportar Excel/JSON se registran <strong>0 peticiones de red</strong>.</li>
+            <li>La meta CSP contiene <code>connect-src 'none'</code> y <code>worker-src 'self'</code>.</li>
+            <li>Un <code>fetch()</code> a un dominio externo es rechazado por el navegador.</li>
+            <li>La carga inicial solo pide recursos del propio origen.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Seguridad y borrado</h2>
+          <ul>
+            <li>La interfaz inserta datos con <code>textContent</code>/DOM APIs (sin
+              <code>innerHTML</code> con datos del usuario).</li>
+            <li>La exportación neutraliza celdas de texto que comienzan con <code>=</code>,
+              <code>+</code>, <code>-</code>, <code>@</code>, tabulador o retorno de carro.</li>
+            <li>Los XML se limitan a 5,000,000 de caracteres por archivo; los ZIP tienen límites
+              anti zip-bomb documentados en <code>SECURITY.md</code>.</li>
+            <li>No hay almacenamiento persistente: al cerrar o recargar la pestaña se descarta
+              todo lo procesado. El Excel/JSON descargado queda en tu equipo bajo tu control.</li>
+            <li>El repositorio y los fixtures contienen exclusivamente datos sintéticos.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Contacto</h2>
+          <p>
+            Para reportar una duda de privacidad o seguridad, abre un
+            <a href="https://github.com/DiegoCraft26/rep-check/issues" rel="noopener noreferrer">issue en GitHub</a>
+            sin adjuntar XML reales ni datos fiscales sensibles.
+          </p>
+          <div class="links">
+            <a href="./privacidad.html" aria-current="page">Privacidad (esta página)</a>
+            <a href="./">Volver a rep-check</a>
+            <a href="https://github.com/DiegoCraft26/rep-check/blob/main/PRIVACY.md" rel="noopener noreferrer">PRIVACY.md en GitHub</a>
+          </div>
+          <p class="muted">Esta página es estática, no ejecuta scripts y no realiza peticiones de red.</p>
+          <a class="back" href="./">← Volver al revisor</a>
+        </section>
+      </main>
+      <footer class="page">
+        rep-check · Procesamiento local en el navegador · <a href="./">Inicio</a>
+      </footer>
+    </div>
+  </body>
+</html>
