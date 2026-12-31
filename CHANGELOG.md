@@ -1,5 +1,12 @@
 # Changelog — rep-check
 
+## Ronda 116 (2026-12-30, e2e 22× 858/858 y CI 52865687646)
+
+- **Estabilidad:** `--repeat-each=22` → **858/858** en 10.8 min
+  (`e2e-repeat22-ronda116.log`). **Smoke live:** 35/35 (`live-suite-ronda116.log`).
+- **CI:** run `52865687646` del commit `f7f6383` → **success**.
+- **Docs:** INFORME, CHANGELOG, METRICS y STATUS. **240/240** unitarias y **39/39** e2e.
+
 ## Ronda 115 (2026-12-30, clon limpio 8d94add y e2e 22× 858/858)
 
 - **Clon limpio del repo público (commit `8d94add`):** `FIXTURES OK`; `npm ci`;
