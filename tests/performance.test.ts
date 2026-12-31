@@ -21,14 +21,14 @@ function syntheticPair(i: number): [InputFile, InputFile] {
 </cfdi:Comprobante>`;
   const rep = `<?xml version="1.0" encoding="UTF-8"?>
 <cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="P" Folio="${i}" Fecha="2026-01-15T12:05:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
-<cfdi:Emisor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" RegimenFiscal="603"/>
-<cfdi:Receptor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="CP01"/>
+<cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/>
+<cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="CP01"/>
 <cfdi:Conceptos/>
 <cfdi:Complemento>
 <pago20:Pagos xmlns:pago20="http://www.sat.gob.mx/Pagos20" Version="2.0">
 <pago20:Totales MontoTotalPagos="116.00"/>
 <pago20:Pago FechaPago="2026-01-15T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="116.00">
-<pago20:DoctoRelacionado IdDocumento="${invUuid}" Serie="A" Folio="${i}" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="116.00" ImpPagado="116.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02"/>
+<pago20:DoctoRelacionado IdDocumento="${invUuid}" Serie="A" Folio="${i}" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="116.00" ImpPagado="116.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02"><pago20:ImpuestosDR><pago20:TrasladosDR><pago20:TrasladoDR BaseDR="100.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="16.000000"/></pago20:TrasladosDR></pago20:ImpuestosDR></pago20:DoctoRelacionado>
 </pago20:Pago>
 </pago20:Pagos>
 <tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${repUuid}" FechaTimbrado="2026-01-15T12:06:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/>

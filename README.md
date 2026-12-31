@@ -143,7 +143,7 @@ Playwright sobre el build de producción.
 
 ## Privacidad
 
-Reglas en versión **1.1.0** (verificadas contra la documentación oficial del SAT; ver
+Reglas en versión **1.2.0** (verificadas contra la documentación oficial del SAT; ver
 `RULES.md`). El procesamiento es local y **cero peticiones de red al procesar o exportar**. El build de
 producción incluye una **Content-Security-Policy** estricta con `connect-src 'none'`,
 `script-src 'self'` y `worker-src 'self'` (inyectada por un plugin de Vite solo en build;

@@ -5,12 +5,13 @@ CFDI 4.0 con método de pago **PPD** contra Complementos de Pago (REP) **Pagos 2
 Cada alerta lleva el identificador de regla (`R01`–`R12`), un código estable
 (p. ej. `R06:SALDO_INSOLUTO`), severidad (`error` / `warn`), archivo y mensaje.
 
-- **Versión de reglas:** `1.1.0` (constante `RULES_VERSION` en `src/engine/rules.ts`).
-- **Verificación de fuentes:** 2026-12-30, documentación oficial del SAT consultada y
+- **Versión de reglas:** `1.2.0` (constante `RULES_VERSION` en `src/engine/rules.ts`).
+- **Verificación de fuentes:** 2026-12-31 (guía de pagos revisión 4 y matriz de errores revisión B) y 2026-12-30, documentación oficial del SAT consultada y
 descargada (ver “Fuentes oficiales verificadas” al final de este documento).
 - **Tolerancia de redondeo:** `0.01` (un centavo) en comparaciones de importes. Es una
   tolerancia **absoluta**: una diferencia de ≤ 0.01 se tolera y > 0.01 se reporta
-  (verificado en `tests/tolerance.test.ts` para R06, R07, R08 y R10).
+  (verificado en `tests/tolerance.test.ts` para R06, R07 y R08). Es una decisión de esta
+  herramienta: el SAT no concede tolerancia en R06 (CRP20244). R10 usa los límites de la guía.
 - **Aritmética:** `decimal.js` con precisión de 28 dígitos y redondeo comercial
   (`ROUND_HALF_UP`); nunca se comparan ni suman montos con punto flotante.
 - **Sin ajuste silencioso:** el motor reporta; no modifica XML ni saldos de forma
@@ -58,9 +59,12 @@ Federación (CFF):
   con formato válido.
 - **Códigos:** `R01:XML_INVALIDO`, `R01:VERSION_NO_SOPORTADA`,
   `R01:TIPO_NO_SOPORTADO`, `R01:SIN_TIMBRE`, `R01:UUID_INVALIDO`,
-  `R01:CAMPOS_FALTANTES`, `R01:ARCHIVO_GRANDE`, `R01:UUID_DUPLICADO` (aviso),
+  `R01:CAMPOS_FALTANTES`, `R01:ARCHIVO_GRANDE`, `R01:UUID_DUPLICADO` (aviso, copia
+  idéntica), `R01:UUID_CONFLICTO` (mismo UUID con otro contenido: las facturas afectadas
+  pasan a `REVISAR`), `R01:CODIFICACION`, `R01:ARCHIVO_NO_LEIDO` (aviso, `.rar`, `.7z`),
+  `R01:ZIP_ANIDADO`, `R01:ZIP_REPETIDOS`,
   `R01:ZIP_INVALIDO`, `R01:ZIP_GRANDE`, `R01:ZIP_SIN_XML` (aviso),
-  `R01:ZIP_LIMITE` (aviso).
+  `R01:ZIP_LIMITE`.
 - **ZIP:** los archivos `.zip` se expanden en memoria; solo se procesan sus entradas
   `.xml` y los errores/avisos del contenedor se reportan con los códigos `R01:ZIP_*`
   sin abortar el resto del lote (ver `SECURITY.md` y `KNOWN_ISSUES.md` para límites).
@@ -68,6 +72,10 @@ Federación (CFF):
   hoja Excel de Alertas, y **no aborta** el resto del lote. Los XML mayores a
   5,000,000 de caracteres se rechazan. Un UUID duplicado conserva el primer archivo
   (orden alfabético) y avisa.
+- **Archivos rechazados que mencionan una factura:** si un archivo que no se pudo usar
+  (roto, sin timbre, Pagos 1.0…) contiene el UUID de una factura del lote, la alerta se
+  adjunta a esa factura, que deja de mostrarse `PAGADA` o `PARCIAL`.
+- **Codificación:** se respetan BOM y `encoding` (UTF-8, UTF-16, ISO-8859-1, Windows-1252).
 - **Fixture:** `16-xml-roto`, `17-sin-timbre`, `18-version-3-3`,
   `22-uuid-duplicado`, `24-campos-faltantes`, `30-xml-invalido`.
 
@@ -81,7 +89,9 @@ Federación (CFF):
   `R02:SIN_REP`: **“sin REP en estos archivos”**, que no equivale a incumplimiento
   (el complemento pudo no incluirse en la carpeta o la factura puede estar pendiente).
   Las facturas `PUE` se muestran como `NO_PPD` y no requieren REP. Si un REP
-  referencia una factura PUE se emite `R02:DOCTO_A_NO_PPD`.
+  referencia una factura PUE se emite `R02:DOCTO_A_NO_PPD`. Una PUE con `FormaPago="99"`
+  se avisa con `R02:PUE_POR_DEFINIR`; un método distinto de PPD o PUE es error R01.
+  Una PPD con `FormaPago` distinta de 99 se avisa con `R02:PPD_FORMA_PAGO`.
 - **Fixture:** `05-sin-rep`, `06-pue`, `23-rep-version-1`.
 
 ## R03 — Estructura del Complemento de Pago Pagos 2.0
@@ -93,7 +103,9 @@ Federación (CFF):
   `Pago` con `FechaPago`, `FormaDePagoP`, `MonedaP`, `Monto` y al menos un
   `DoctoRelacionado` con `IdDocumento` (UUID válido), `MonedaDR`, `EquivalenciaDR`
   numérica **mayor que cero**, `NumParcialidad` entero ≥ 1, `ImpSaldoAnt`, `ImpPagado`
-  e `ImpSaldoInsoluto` numéricos.
+  e `ImpSaldoInsoluto` numéricos. `Monto`, `ImpSaldoAnt` e `ImpPagado` deben ser mayores
+  que cero (CRP20218, CRP20239, CRP20241), las monedas distintas de `XXX` (CRP20213,
+  CRP20236) y solo puede haber un complemento Pagos (guía, pág. 20).
 - **Códigos:** `R03:SIN_COMPLEMENTO_PAGOS`, `R03:VERSION_PAGOS`,
   `R03:REP_INCOMPLETO`.
 - **Comportamiento:** un REP inválido no aporta pagos al cruce; las facturas que
@@ -103,11 +115,15 @@ Federación (CFF):
 ## R04 — Coincidencia de RFC emisor y receptor
 
 - **Severidad:** error.
-- **Fuente:** Anexo 20 CFDI 4.0; Guía de llenado Complemento de Pago 2.0 (SAT).
-- **Descripción:** el REP debe ser emitido por el receptor de la factura
-  (`REP.Emisor.Rfc == Factura.Receptor.Rfc`) y recibido por el emisor de la factura
-  (`REP.Receptor.Rfc == Factura.Emisor.Rfc`). La comparación es por cadena exacta en
-  mayúsculas tal como aparece en el XML.
+- **Fuente:** Guía de llenado Complemento de Pago 2.0 (SAT), pág. 20: “El emisor del CFDI
+  con Complemento para recepción de Pagos debe ser quien recibe el pago”; nota 5 (pág. 55)
+  y apéndice 9 para factoraje.
+- **Descripción:** el REP lo emite el emisor de la factura
+  (`REP.Emisor.Rfc == Factura.Emisor.Rfc`) a nombre del cliente
+  (`REP.Receptor.Rfc == Factura.Receptor.Rfc`). La comparación es por cadena exacta tal
+  como aparece en el XML. En factoraje un lado puede cambiar legítimamente y el mismo saldo
+  venir en dos REP: se marca para revisión, no se resuelve.
+- **Corrección 1.2.0:** hasta la versión 1.1.0 la regla estaba invertida.
 - **Código:** `R04:RFC_MISMATCH` (una alerta por REP y factura afectada).
 - **Efecto:** la factura pasa a estado `REVISAR`; sus montos pagados se conservan para
   no ocultar el cálculo.
@@ -121,7 +137,10 @@ Federación (CFF):
   ingreso incluida en el lote. Si no existe, se reporta un UUID huérfano en Alertas
   (y en el contador de huérfanos) sin afectar a otras facturas. Los UUID se normalizan
   a mayúsculas al cruzar.
-- **Código:** `R05:UUID_HUERFANO`.
+- **Sustituciones (`TipoRelacion="04"`, aviso):** si un REP del lote sustituye a otro, el
+  sustituido no se suma (`R05:REP_SUSTITUIDO`); una factura sustituida por otra se marca con
+  `R05:FACTURA_SUSTITUIDA`. Ambas quedan en `REVISAR`: el XML no dice si ya se canceló.
+- **Código:** `R05:UUID_HUERFANO`, `R05:REP_SUSTITUIDO`, `R05:FACTURA_SUSTITUIDA`.
 - **Fixture:** `08-uuid-huerfano`.
 
 ## R06 — Consistencia del saldo insoluto
@@ -130,7 +149,8 @@ Federación (CFF):
 - **Fuente:** Guía de llenado Complemento de Pago 2.0 (SAT), `ImpSaldoAnt`,
   `ImpPagado`, `ImpSaldoInsoluto`.
 - **Descripción:** por cada documento relacionado,
-  `ImpSaldoInsoluto = ImpSaldoAnt − ImpPagado` con tolerancia de 0.01.
+  `ImpSaldoInsoluto = ImpSaldoAnt − ImpPagado` con tolerancia de 0.01 (el SAT no da
+  tolerancia, CRP20244).
 - **Código:** `R06:SALDO_INSOLUTO`.
 - **Efecto:** la factura afectada pasa a `REVISAR`.
 - **Fixture:** `10-saldo-insoluto-malo`.
@@ -140,12 +160,15 @@ Federación (CFF):
 - **Severidad:** error.
 - **Fuente:** Guía de llenado Complemento de Pago 2.0 (SAT), `NumParcialidad`,
   `ImpSaldoAnt`.
-- **Descripción:** las parcialidades de una factura se ordenan por `FechaPago`, nombre
-  de archivo y `NumParcialidad`. La primera debe tener `NumParcialidad = 1` e
+- **Descripción:** las parcialidades de una factura se ordenan por `FechaPago`,
+  `NumParcialidad` y nombre de archivo. La primera debe tener `NumParcialidad = 1` e
   `ImpSaldoAnt` igual al total de la factura; cada siguiente debe incrementar
   `NumParcialidad` en 1 y usar como `ImpSaldoAnt` el `ImpSaldoInsoluto` anterior
   (tolerancia 0.01). Se emite una alerta por factura con la primera inconsistencia.
-- **Código:** `R07:PARCIALIDAD_ORDEN`.
+  Si hay notas de crédito del lote relacionadas solo con esa factura, se acepta el saldo ya
+  disminuido por ellas (nota 4, pág. 55; apéndice 8). Al final el último insoluto debe
+  coincidir con total − notas − pagado (`R07:SALDO_ACUMULADO`).
+- **Código:** `R07:PARCIALIDAD_ORDEN`, `R07:SALDO_ACUMULADO`.
 - **Fixture:** `11-parcialidad-desordenada`,
   `21-parcialidad-saldo-anterior-malo`, `27-imp-pagado-excede-saldo-ant`.
 
@@ -170,8 +193,9 @@ Federación (CFF):
     (`R09:MONEDA_MISMATCH`).
   - Si la moneda de la factura no es `MXN`, su `TipoCambio` debe existir y ser > 0.
   - Si `MonedaP` del pago no es `MXN`, `TipoCambioP` debe existir y ser > 0
-    (`R09:TIPOCAMBIO_INVALIDO`).
-  - Si `MonedaDR == MonedaP`, la guía exige `EquivalenciaDR = 1`
+    (`R09:TIPOCAMBIO_INVALIDO`). Si es `MXN`, debe ser 1 (CRP20215).
+    Un pago en divisa con `TipoCambioP` 1 se avisa con `R09:TIPOCAMBIO_UNO` (criterio propio).
+  - Si `MonedaDR == MonedaP`, la guía exige `EquivalenciaDR = 1`, sin tolerancia (CRP20238)
     (`R09:EQUIVALENCIA_INVALIDA`).
   - Si `MonedaDR != MonedaP`, `EquivalenciaDR` son las unidades de `MonedaDR` que
     equivalen a una unidad de `MonedaP` (la guía pide registrarla hasta 10 decimales)
@@ -186,26 +210,35 @@ Federación (CFF):
 - **Fuente:** Guía de llenado Complemento de Pago 2.0 (SAT),
   `Totales.MontoTotalPagos`, `Pago.Monto`.
 - **Descripción (verificada contra la guía SAT):**
-  - `Totales.MontoTotalPagos` debe igualar la suma de `Pago.Monto` (tolerancia 0.01).
-  - Cada `Pago.Monto` debe igualar la suma convertida de `ImpPagado` de sus
+  - `Totales.MontoTotalPagos` va en MXN: debe igualar la suma de `Pago.Monto ×
+    TipoCambioP` (CRP20211). Tolerancia: 0.01 más medio centavo de divisa por su tipo de
+    cambio, porque el ejemplo del SAT (pág. 77) redondea 348,000.03 a 348,000.00.
+  - La suma convertida de `ImpPagado` no debe exceder `Pago.Monto` (CRP20217); con
+    monedas distintas se aplican los límites inferior y superior de la guía (pág. 33). Si
+    sobra monto, el SAT lo permite y se avisa con `R10:MONTO_SIN_APLICAR`. Conversión de sus
     `DoctoRelacionado`: factor 1 si `MonedaDR == MonedaP`; y **división**
     `ImpPagado / EquivalenciaDR` si las monedas difieren (la guía SAT indica
     literalmente “convertir los importes pagados (dividiendo ImpPagado/EquivalenciaDR)
-    de cada Documento Relacionado a la moneda de pago”; tolerancia 0.01 para absorber
-    el truncado/redondeo a los decimales de la moneda de pago).
+    de cada Documento Relacionado a la moneda de pago”; ver límites arriba).
   - Debe existir el nodo `Totales`.
-- **Código:** `R10:TOTALES_INCONSISTENTES` (una alerta por REP).
+- **Impuestos (aviso `R10:IMPUESTOS_DR`):** los de cada `DoctoRelacionado` se comparan con
+  los de la factura × `ImpPagado / Total` (el pago se aplica proporcionalmente, pág. 4),
+  con tolerancia propia de 0.10. No se comparan bases, exentos ni impuestos locales, ni se
+  recalculan `ImpuestosP` y los totales de IVA (los valida el PAC: CRP20201 a CRP20210).
+- **Código:** `R10:TOTALES_INCONSISTENTES` (una alerta por REP), `R10:MONTO_SIN_APLICAR`,
+  `R10:IMPUESTOS_DR`.
 - **Efecto:** las facturas referenciadas por ese REP pasan a `REVISAR`.
 - **Fixture:** `13-rep-totales-mal`, `26-pago-monto-mismatch`.
 
 ## R11 — Fecha de pago no anterior a la factura
 
 - **Severidad:** error.
-- **Fuente:** Anexo 20 CFDI 4.0; Guía de llenado Complemento de Pago 2.0 (SAT),
-  `FechaPago`.
+- **Fuente:** criterio propio para la fecha anterior (la matriz del SAT no la valida);
+  pregunta 11 de la guía de pagos (pág. 66) para la fecha futura.
 - **Descripción:** la parte de fecha (YYYY-MM-DD) de `Pago.FechaPago` no puede ser
   anterior a la fecha de emisión de la factura relacionada.
-- **Código:** `R11:FECHA_PAGO_ANTERIOR`.
+  `FechaPago` posterior a la emisión del REP se avisa.
+- **Código:** `R11:FECHA_PAGO_ANTERIOR`, `R11:FECHA_PAGO_FUTURA`.
 - **Fixture:** `14-fecha-pago-anterior`.
 
 ## R12 — Notas de crédito (CFDI Egreso) para revisión
@@ -217,7 +250,8 @@ Federación (CFF):
   disminuir el saldo cobrable; se marca la factura como `REVISAR` y se conserva el
   UUID de la nota de crédito (`R12:NOTA_CREDITO_RELACIONADA`). El motor **no ajusta**
   automáticamente el saldo ni el estado de pago. Un egreso sin relación con facturas
-  del lote genera `R12:NOTA_CREDITO_SIN_RELACION`.
+  del lote genera `R12:NOTA_CREDITO_SIN_RELACION`. Una factura PPD con
+  `TipoRelacion="07"` se marca con `R12:ANTICIPO_RELACIONADO`.
 - **Fixture:** `15-nota-credito`, `29-egreso-sin-relacion`.
 
 ---
@@ -248,18 +282,18 @@ Federación (CFF):
 
 | Regla | Códigos |
 |---|---|
-| R01 | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO`, `ZIP_INVALIDO`, `ZIP_GRANDE`, `ZIP_SIN_XML`, `ZIP_LIMITE` |
-| R02 | `SIN_REP`, `DOCTO_A_NO_PPD` |
+| R01 | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO`, `UUID_CONFLICTO`, `CODIFICACION`, `ARCHIVO_NO_LEIDO`, `ZIP_INVALIDO`, `ZIP_GRANDE`, `ZIP_SIN_XML`, `ZIP_LIMITE`, `ZIP_ANIDADO`, `ZIP_REPETIDOS` |
+| R02 | `SIN_REP`, `DOCTO_A_NO_PPD`, `PUE_POR_DEFINIR`, `PPD_FORMA_PAGO` |
 | R03 | `SIN_COMPLEMENTO_PAGOS`, `VERSION_PAGOS`, `REP_INCOMPLETO` |
 | R04 | `RFC_MISMATCH` |
-| R05 | `UUID_HUERFANO` |
+| R05 | `UUID_HUERFANO`, `REP_SUSTITUIDO`, `FACTURA_SUSTITUIDA` |
 | R06 | `SALDO_INSOLUTO` |
-| R07 | `PARCIALIDAD_ORDEN` |
+| R07 | `PARCIALIDAD_ORDEN`, `SALDO_ACUMULADO` |
 | R08 | `PAGO_EXCEDE_SALDO`, `SOBREPAGO` |
-| R09 | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO`, `EQUIVALENCIA_INVALIDA` |
-| R10 | `TOTALES_INCONSISTENTES` |
-| R11 | `FECHA_PAGO_ANTERIOR` |
-| R12 | `NOTA_CREDITO_RELACIONADA`, `NOTA_CREDITO_SIN_RELACION` |
+| R09 | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO`, `TIPOCAMBIO_UNO`, `EQUIVALENCIA_INVALIDA` |
+| R10 | `TOTALES_INCONSISTENTES`, `MONTO_SIN_APLICAR`, `IMPUESTOS_DR` |
+| R11 | `FECHA_PAGO_ANTERIOR`, `FECHA_PAGO_FUTURA` |
+| R12 | `NOTA_CREDITO_RELACIONADA`, `NOTA_CREDITO_SIN_RELACION`, `ANTICIPO_RELACIONADO` |
 
 ---
 
@@ -283,6 +317,13 @@ campos y reglas citados:
    recepción de pagos** (PDF, 111 páginas, 1,962,569 bytes; portada: “Aplica para la
    versión 4.0 del CFDI”):
    <http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/Guia_llenado_pagos.pdf>
+
+4. **Matriz de errores del complemento de pagos 2.0, revisión B** (XLS, códigos CRP20101 en
+   adelante), enlazada desde la pestaña “Información especializada” de la página del SAT
+   del complemento de pagos (consultada el 2026-12-31):
+   <https://ampocdevbuk01a.s3.us-east-1.amazonaws.com/Matriz_De_Errores_CRP_V20_Rev_B_b6fdbe7f31.xls>
+5. **Guía de llenado de pagos, revisión 4 (16-ene-2026)**, misma página:
+   <https://ampocdevbuk01a.s3.us-east-1.amazonaws.com/Guia_llenado_pago_0a0d7b758a.pdf>
 
 Extractos relevantes comprobados en la guía de pagos:
 

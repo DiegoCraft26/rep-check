@@ -171,11 +171,21 @@ def docto_xml(
     insoluto: str = "0.00",
     objeto_imp: str = "02",
 ) -> str:
+    # ObjetoImpDR 02 exige ImpuestosDR (CRP20246): IVA 16% proporcional al pago.
+    impuestos = ""
+    if objeto_imp == "02":
+        base = float(pagado) / 1.16
+        impuestos = (
+            "<pago20:ImpuestosDR><pago20:TrasladosDR>"
+            f'<pago20:TrasladoDR BaseDR="{base:.6f}" ImpuestoDR="002" TipoFactorDR="Tasa" '
+            f'TasaOCuotaDR="0.160000" ImporteDR="{base * 0.16:.6f}"/>'
+            "</pago20:TrasladosDR></pago20:ImpuestosDR>"
+        )
     return (
         f'<pago20:DoctoRelacionado IdDocumento="{id_documento}" Serie="A" Folio="{folio}" '
         f'MonedaDR="{moneda_dr}" EquivalenciaDR="{equivalencia}" NumParcialidad="{num_parcialidad}" '
         f'ImpSaldoAnt="{saldo_ant}" ImpPagado="{pagado}" ImpSaldoInsoluto="{insoluto}" '
-        f'ObjetoImpDR="{objeto_imp}"/>'
+        f'ObjetoImpDR="{objeto_imp}">{impuestos}</pago20:DoctoRelacionado>'
     )
 
 
@@ -198,8 +208,9 @@ def rep_xml(
     *,
     uuid_value: str,
     fecha: str = "2026-01-15T12:05:00",
-    emisor_rfc: str = RECEPTOR_RFC,
-    receptor_rfc: str = EMISOR_RFC,
+    # El REP lo emite quien recibe el pago (emisor de la factura) a nombre del cliente.
+    emisor_rfc: str = EMISOR_RFC,
+    receptor_rfc: str = RECEPTOR_RFC,
     pagos: list[str] | None = None,
     monto_total: str | None = None,
     version_pagos: str = "2.0",
@@ -213,9 +224,10 @@ def rep_xml(
         for p in pagos:
             import re
 
-            m = re.search(r'Monto="([0-9.]+)"', p)
+            # MontoTotalPagos va en MXN: suma de Monto x TipoCambioP (CRP20211).
+            m = re.search(r'TipoCambioP="([0-9.]+)" Monto="([0-9.]+)"', p)
             if m:
-                total += float(m.group(1))
+                total += float(m.group(1)) * float(m.group(2))
         monto_total = money(total)
     pagos_block = "".join(pagos)
     ns_pagos = "http://www.sat.gob.mx/Pagos20"
@@ -243,9 +255,9 @@ def rep_xml(
         f'Version="4.0" Serie="P" Folio="2001" Fecha="{fecha}" '
         'NoCertificado="00001000000700000000" Certificado="c2VsbG8tc2ludGV0aWNv" '
         'SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">'
-        f'<cfdi:Emisor Rfc="{emisor_rfc}" Nombre="{RECEPTOR_NOMBRE}" RegimenFiscal="603"/>'
-        f'<cfdi:Receptor Rfc="{receptor_rfc}" Nombre="{EMISOR_NOMBRE}" '
-        'DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="CP01"/>'
+        f'<cfdi:Emisor Rfc="{emisor_rfc}" Nombre="{EMISOR_NOMBRE}" RegimenFiscal="601"/>'
+        f'<cfdi:Receptor Rfc="{receptor_rfc}" Nombre="{RECEPTOR_NOMBRE}" '
+        'DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="CP01"/>'
         f"<cfdi:Conceptos/>"
         f"<cfdi:Complemento>{comp_inner}{timbre_block}</cfdi:Complemento>"
         "</cfdi:Comprobante>\n"
@@ -489,7 +501,7 @@ def build_cases() -> list[dict]:
     # 09 RFC mismatch
     add(
         "09-rfc-mismatch",
-        "REP emitido por un RFC distinto al receptor de la factura.",
+        "REP emitido por un RFC distinto al emisor de la factura.",
         {
             "factura.xml": invoice_xml(uuid_value=inv1),
             "rep.xml": rep_xml(uuid_value=rep1, emisor_rfc="CCC010101CCC"),
@@ -599,7 +611,7 @@ def build_cases() -> list[dict]:
     # 13 totales REP mal
     add(
         "13-rep-totales-mal",
-        "MontoTotalPagos del complemento no coincide con la suma de Pago.Monto.",
+        "MontoTotalPagos del complemento no coincide con la suma de Pago.Monto en MXN.",
         {
             "factura.xml": invoice_xml(uuid_value=inv1),
             "rep.xml": rep_xml(uuid_value=rep1, monto_total="11000.00"),
@@ -748,6 +760,7 @@ def build_cases() -> list[dict]:
             ),
             "rep.xml": rep_xml(
                 uuid_value=rep1,
+                fecha="2026-01-20T12:05:00",
                 pagos=[
                     pago_xml(
                         fecha="2026-01-15T12:00:00", monto="11600.00",

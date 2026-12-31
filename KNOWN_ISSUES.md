@@ -24,34 +24,31 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 6. **Regla R10 y pagos con moneda distinta a `MonedaDR`.** Conforme a la guía oficial
    del SAT, si `MonedaDR == MonedaP` se usa factor 1 (y `EquivalenciaDR` debe ser 1),
    y si difieren se **divide `ImpPagado / EquivalenciaDR`** (con hasta 10 decimales en
-   `EquivalenciaDR`). La comparación contra `Pago.Monto` usa tolerancia de 0.01; la
-   guía SAT contempla además truncado/redondeo de la moneda y un margen de variación
-   por redondeo de hasta 10 decimales que el motor no replica exactamente en casos
-   extremos (se marca `R10:TOTALES_INCONSISTENTES` para revisión, no se descarta).
+   `EquivalenciaDR`). La comparación contra `Pago.Monto` usa los
+   límites inferior y superior de la guía SAT (pág. 33). Los decimales por moneda salen de
+   una lista corta (JPY 0, KWD 3…); las que no están en ella se tratan con 2.
 7. **Comparación de RFC y fechas.** Los RFC se comparan como texto exacto en mayúsculas
    tal como aparecen en el XML (sin validar dígito verificador ni régimen fiscal). Las
    fechas se comparan por la parte `YYYY-MM-DD` de `FechaPago` contra la fecha de la
    factura; no se valida zona horaria ni hora.
 8. **Duplicados.** Si el mismo UUID aparece en varios archivos se conserva el primero en
    orden alfabético y se emite aviso `R01:UUID_DUPLICADO`. Si el lote contiene dos
-   versiones distintas del mismo comprobante, la segunda se ignora (se informa en
-   alertas, no se fusiona).
+   versiones distintas del mismo comprobante se usa la primera y se emite el error
+   `R01:UUID_CONFLICTO`, que deja las facturas afectadas en `REVISAR`.
 9. **UUID huérfanos.** Un REP que referencia una factura fuera del lote se reporta como
    `R05:UUID_HUERFANO`; no se intenta adivinar ni emparejar por folio o importe.
 10. **Tolerancia de redondeo fija de 0.01.** No es configurable desde la interfaz.
 11. **Un REP con varios pagos y varias monedas.** `Totales.MontoTotalPagos` se compara
-    contra la suma simple de `Pago.Monto`; si el SAT o el emisor mezclan monedas en un
-    mismo complemento sin un total homogéneo, puede marcar inconsistencia (se avisa para
-    revisión).
-12. **Parcialidades fuera de orden.** Se ordenan por `FechaPago`, archivo y
-    `NumParcialidad`; si dos pagos tienen la misma fecha y archivos distintos, el orden
-    alfabético del nombre de archivo decide. Un `NumParcialidad` que inicia en 2 sin la
+    en MXN contra la suma de `Pago.Monto × TipoCambioP`. No se verifica que el tipo de
+    cambio sea el publicado en el DOF.
+12. **Parcialidades fuera de orden.** Se ordenan por `FechaPago`,
+    `NumParcialidad` y archivo. Un `NumParcialidad` que inicia en 2 sin la
     parcialidad 1 en el lote se marca `R07:PARCIALIDAD_ORDEN`.
 13. **XML mal formado o sin timbre.** Se reporta como error de archivo y no se incluye en
     la conciliación. Un XML con BOM o espacios iniciales se limpia; entidades externas
     (XXE) no se resuelven (se usa `fast-xml-parser` sin DTD/entidades externas).
-14. **Archivos que no son `.xml`** se ignoran silenciosamente y solo se cuentan como
-    “archivos no XML ignorados” en el detalle de tiempo.
+14. **Archivos que no son `.xml`** se ignoran y se cuentan como “archivos no XML
+    ignorados”; los `.rar`, `.7z` y similares además generan `R01:ARCHIVO_NO_LEIDO`.
 
 ## Rendimiento y navegador
 
@@ -106,7 +103,8 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     mayúsculas); los demás archivos del ZIP se ignoran. No hay ZIP recursivo ni ZIP
     cifrados (se reportan como `R01:ZIP_INVALIDO`). Límites: 50 MB comprimidos, 100 MB
     descomprimidos totales, 5 MB por archivo y 20,000 entradas; lo que exceda el límite
-    se omite con aviso `R01:ZIP_LIMITE`. Solo se soportan métodos de compresión
+    se omite con el error `R01:ZIP_LIMITE`. Un comprimido dentro del ZIP no se abre
+    (`R01:ZIP_ANIDADO`). Solo se soportan métodos de compresión
     estándar de `fflate` (almacenar/deflate). Los nombres internos (incluidos `../`)
     se conservan solo como etiqueta de texto en memoria; nunca se escriben en disco.
 27. **Sin service worker:** el manifest y el ícono son metadatos locales; la app no

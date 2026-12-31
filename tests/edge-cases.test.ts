@@ -107,11 +107,11 @@ ${factura01()
       { name: 'factura.xml', text: factura },
       { name: 'rep.xml', text: repMal },
     ]);
-    expect(mal.alerts.map((a) => a.code)).toContain('R10:TOTALES_INCONSISTENTES');
+    expect(mal.alerts.map((a) => a.code)).toContain('R10:MONTO_SIN_APLICAR');
     expect(mal.invoices[0].status).toBe('REVISAR');
 
-    // Diferencia mayor a la tolerancia de 0.01 en Monto también se detecta.
-    const repTol = repOk.replace('Monto="17500.00"', 'Monto="17500.02"');
+    // Un Monto por debajo del límite inferior de la guía SAT (17499.91) también se detecta.
+    const repTol = repOk.replace('Monto="17500.00"', 'Monto="17499.80"');
     const tol = processXmlFiles([
       { name: 'factura.xml', text: factura },
       { name: 'rep.xml', text: repTol },

@@ -66,7 +66,7 @@ describe('30 fixtures sintéticos con resultado esperado', () => {
       expect(orphanUuids).toEqual([...expected.orphanUuids].sort());
 
       expect(result.payments).toHaveLength(expected.paymentDocs);
-      expect(result.rulesVersion).toBe('1.1.0');
+      expect(result.rulesVersion).toBe('1.2.0');
       expect(result.filesProcessed).toBe(fixture.files.length);
     },
   );

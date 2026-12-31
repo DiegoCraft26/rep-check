@@ -513,7 +513,7 @@ test('exportación JSON: descarga resultados locales íntegros, deterministas y 
   const jsonText = fs.readFileSync((await download.path())!, 'utf8');
   const data = JSON.parse(jsonText);
   expect(data.schema).toBe('rep-check/conciliacion/v1');
-  expect(data.rulesVersion).toBe('1.1.0');
+  expect(data.rulesVersion).toBe('1.2.0');
   expect(data.summary.facturadoMxn).toBe('324800.00');
   expect(data.invoices).toHaveLength(30);
   expect(data.payments).toHaveLength(26);
@@ -620,7 +620,7 @@ test('copiar resumen: texto plano con totales, estados y reglas en el portapapel
   await page.getByTestId('copy-summary-btn').click();
   await expect(page.getByTestId('copy-summary-btn')).toContainText('Resumen copiado ✓');
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clip).toContain('rep-check — Conciliación CFDI 4.0 PPD vs Complementos de Pago (reglas v1.1.0)');
+  expect(clip).toContain('rep-check — Conciliación CFDI 4.0 PPD vs Complementos de Pago (reglas v1.2.0)');
   expect(clip).toContain('Facturas: 30 (28 MXN, 2 moneda extranjera)');
   expect(clip).toContain('Facturado (MXN): $324800.00');
   expect(clip).toContain('Pagado (MXN): $261400.00');
@@ -900,7 +900,7 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
   await expect(page.locator('.rule-item')).toHaveCount(12);
   await expect(page.locator('details.rules')).toContainText('R01');
   await expect(page.locator('details.rules')).toContainText('R12');
-  await expect(page.locator('footer.foot')).toContainText('reglas v1.1.0');
+  await expect(page.locator('footer.foot')).toContainText('reglas v1.2.0');
   await expect(page.locator('section[aria-labelledby="rules-title"] .notice')).toContainText('no constituye asesoría fiscal');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('role', 'button');
   await expect(page.getByTestId('dropzone')).toHaveAttribute('tabindex', '0');
@@ -1772,7 +1772,7 @@ test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos'
       const invUuid = `11000000-0000-4000-8000-${pad12(i)}`;
       const repUuid = `21000000-0000-4000-8000-${pad12(i)}`;
       const invoice = `<?xml version="1.0" encoding="UTF-8"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="A" Folio="${i}" Fecha="2026-01-10T10:00:00" SubTotal="100.00" Moneda="MXN" Total="116.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" FormaPago="99" LugarExpedicion="64000"><cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/><cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="G03"/><cfdi:Conceptos/><cfdi:Complemento><tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${invUuid}" FechaTimbrado="2026-01-10T10:01:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/></cfdi:Complemento></cfdi:Comprobante>`;
-      const rep = `<?xml version="1.0" encoding="UTF-8"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="P" Folio="${i}" Fecha="2026-01-15T12:05:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000"><cfdi:Emisor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" RegimenFiscal="603"/><cfdi:Receptor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="CP01"/><cfdi:Conceptos/><cfdi:Complemento><pago20:Pagos xmlns:pago20="http://www.sat.gob.mx/Pagos20" Version="2.0"><pago20:Totales MontoTotalPagos="116.00"/><pago20:Pago FechaPago="2026-01-15T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="116.00"><pago20:DoctoRelacionado IdDocumento="${invUuid}" Serie="A" Folio="${i}" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="116.00" ImpPagado="116.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02"/></pago20:Pago></pago20:Pagos><tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${repUuid}" FechaTimbrado="2026-01-15T12:06:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/></cfdi:Complemento></cfdi:Comprobante>`;
+      const rep = `<?xml version="1.0" encoding="UTF-8"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="P" Folio="${i}" Fecha="2026-01-15T12:05:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000"><cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/><cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="CP01"/><cfdi:Conceptos/><cfdi:Complemento><pago20:Pagos xmlns:pago20="http://www.sat.gob.mx/Pagos20" Version="2.0"><pago20:Totales MontoTotalPagos="116.00"/><pago20:Pago FechaPago="2026-01-15T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="116.00"><pago20:DoctoRelacionado IdDocumento="${invUuid}" Serie="A" Folio="${i}" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="116.00" ImpPagado="116.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02"/></pago20:Pago></pago20:Pagos><tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="1.1" UUID="${repUuid}" FechaTimbrado="2026-01-15T12:06:00" RfcProvCertif="SAT970701NN3" SelloCFD="x" NoCertificadoSAT="00001000000500000000" SelloSAT="x"/></cfdi:Complemento></cfdi:Comprobante>`;
       dt.items.add(makeFile(`facturas/factura_${i}.xml`, invoice));
       dt.items.add(makeFile(`reps/rep_${i}.xml`, rep));
     }

@@ -8,7 +8,7 @@ const allResult = processXmlFiles(readAllFixtureXml());
 describe('resumen en texto plano (exportText)', () => {
   it('incluye cabecera, archivos, totales MXN exactos, REP y estados', () => {
     const text = buildSummaryText(allResult);
-    expect(text).toContain('rep-check — Conciliación CFDI 4.0 PPD vs Complementos de Pago (reglas v1.1.0)');
+    expect(text).toContain('rep-check — Conciliación CFDI 4.0 PPD vs Complementos de Pago (reglas v1.2.0)');
     expect(text).toContain('Archivos: 65 XML procesados (0 no XML ignorados)');
     expect(text).toContain('Facturas: 30 (28 MXN, 2 moneda extranjera)');
     expect(text).toContain('Facturado (MXN): $324800.00');

@@ -603,7 +603,11 @@ worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
       const s = msg.result;
       setStatus(
         'done',
-        `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s`,
+        `Listo: ${s.summary.facturasTotal} factura(s), ${s.summary.pagosDocs} REP, ${s.summary.alertasTotal} alerta(s) · ${s.filesProcessed} XML procesados en ${elapsed.toFixed(2)} s${
+          s.summary.fileErrors > 0
+            ? ` · ATENCIÓN: ${s.summary.fileErrors} archivo(s) no entraron a la conciliación (ver Alertas)`
+            : ''
+        }`,
       );
       processTime.textContent = `Motor: ${(msg.result.elapsedMs / 1000).toFixed(2)} s · Lectura: ${(msg.readMs / 1000).toFixed(2)} s · ${s.filesIgnored} archivo(s) no XML ignorados`;
     } catch (err: any) {
@@ -1496,7 +1500,7 @@ function renderAlerts() {
     td.className = 'empty';
     td.textContent =
       result.alerts.length === 0
-        ? 'Sin alertas: las facturas y complementos del lote son consistentes.'
+        ? 'Sin alertas en estos archivos. No confirma cancelaciones, sellos ni que el lote esté completo: eso se revisa en el SAT.'
         : 'No hay alertas que coincidan con los filtros.';
     tr.append(td);
     tbody.append(tr);

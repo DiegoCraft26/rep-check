@@ -18,7 +18,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 | 8 | Cruce por UUID | `src/engine/reconcile.ts` (mapa de facturas, normalización mayúsculas, huérfanos, duplicados) | `tests/fixtures.test.ts` (casos 01–30); `tests/engine.test.ts`; `tests/parser-robustness.test.ts` |
 | 9 | Parcialidades | `reconcile.ts` R06/R07; `details.ts` detalle por factura | Fixtures 02, 03, 11, 21, 27, 28; `tests/engine.test.ts`; `tests/details.test.ts` |
 | 10 | Un REP pagando varias facturas | `parser.ts` (`DoctoRelacionado[]`), `reconcile.ts` | Fixtures 07, 20; `tests/engine.test.ts`; `tests/details.test.ts` |
-| 11 | 12 reglas SAT documentadas | `RULES.md`, `src/engine/rules.ts` (`RULES_VERSION = 1.1.0`), alertas en `reconcile.ts`/`parser.ts` | `tests/engine.test.ts` (RULES.md contiene R01–R12, fuentes y URLs); `tests/fixtures.test.ts`; `tests/alertSummary.test.ts` |
+| 11 | 12 reglas SAT documentadas | `RULES.md`, `src/engine/rules.ts` (`RULES_VERSION = 1.2.0`), alertas en `reconcile.ts`/`parser.ts` | `tests/engine.test.ts` (RULES.md contiene R01–R12, fuentes y URLs); `tests/fixtures.test.ts`; `tests/alertSummary.test.ts` |
 | 12 | 30 fixtures sintéticos con resultado esperado | `fixtures/generate.py` → `fixtures/xml/<30 casos>` (65 XML) + `fixtures/manifest.json` | `tests/fixtures.test.ts` (30 casos + `generate.py --check`); `python3 fixtures/generate.py --check` → `FIXTURES OK` |
 | 13 | ≥ 40 pruebas unitarias | `tests/` | **240/240** en verde (29 archivos) |
 | 14 | UI arrastrar carpeta/archivos XML | `src/main.ts` (dropzone, drop, inputs archivo/carpeta `webkitdirectory`, demo local) | `e2e/app.spec.ts` (carpeta 65 XML, entradas inválidas, rendimiento con drop de 5,000) |
@@ -39,7 +39,7 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 
 | Hito | Estado | Evidencia principal |
 |---|---|---|
-| 1. Reglas y datos (12 reglas + 30 fixtures + generador) | Cumplido | `RULES.md` v1.1.0; `fixtures/generate.py`; `fixtures/manifest.json`; `tests/fixtures.test.ts` |
+| 1. Reglas y datos (12 reglas + 30 fixtures + generador) | Cumplido | `RULES.md` v1.2.0; `fixtures/generate.py`; `fixtures/manifest.json`; `tests/fixtures.test.ts` |
 | 2. Lector (CFDI 4.0 y Pagos 2.0; XML roto no truena) | Cumplido | `src/engine/parser.ts`; `tests/parser.test.ts`; `tests/edge-cases.test.ts` |
 | 3. Cruce por UUID (parcialidades, REP multi-factura) | Cumplido | `src/engine/reconcile.ts`; fixtures 02, 03, 07, 08, 11, 20, 21, 27; `tests/engine.test.ts` |
 | 4. Saldos exactos y ≥40 pruebas | Cumplido | `src/engine/decimal.ts`; **240** pruebas unitarias; cobertura motor 98.84% sentencias / 94.73% ramas / 100% funciones / 99.51% líneas |
@@ -52,15 +52,15 @@ que lo implementan y a las pruebas/comandos que lo comprueban.
 
 | Regla | Tema | Códigos | Fixtures | Pruebas |
 |---|---|---|---|---|
-| R01 | Estructura CFDI 4.0 y timbre | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO`, `ZIP_*` | 16, 17, 18, 22, 24, 30 (+ ZIP en pruebas) | parser, edge-cases, fixtures, properties |
-| R02 | PPD requiere REP; PUE informativa | `SIN_REP`, `DOCTO_A_NO_PPD` | 05, 06, 23 | fixtures, engine |
+| R01 | Estructura CFDI 4.0 y timbre | `XML_INVALIDO`, `VERSION_NO_SOPORTADA`, `TIPO_NO_SOPORTADO`, `SIN_TIMBRE`, `UUID_INVALIDO`, `CAMPOS_FALTANTES`, `ARCHIVO_GRANDE`, `UUID_DUPLICADO`, `UUID_CONFLICTO`, `CODIFICACION`, `ARCHIVO_NO_LEIDO`, `ZIP_*` | 16, 17, 18, 22, 24, 30 (+ ZIP en pruebas) | parser, edge-cases, fixtures, properties |
+| R02 | PPD requiere REP; PUE informativa | `SIN_REP`, `DOCTO_A_NO_PPD`, `PUE_POR_DEFINIR`, `PPD_FORMA_PAGO` | 05, 06, 23 | fixtures, engine |
 | R03 | Pagos 2.0 | `SIN_COMPLEMENTO_PAGOS`, `VERSION_PAGOS`, `REP_INCOMPLETO` | 23 (+ edge-cases) | parser, edge-cases |
 | R04 | RFC emisor/receptor | `RFC_MISMATCH` | 09 | fixtures |
-| R05 | UUID huérfano | `UUID_HUERFANO` | 08 | fixtures, engine, alertSummary |
+| R05 | UUID huérfano | `UUID_HUERFANO`, `REP_SUSTITUIDO`, `FACTURA_SUSTITUIDA` | 08 | fixtures, engine, alertSummary |
 | R06 | Saldo insoluto | `SALDO_INSOLUTO` | 10 | fixtures |
 | R07 | Secuencia de parcialidades | `PARCIALIDAD_ORDEN` | 11, 21, 27 | fixtures, edge-cases, properties |
 | R08 | Sin sobrepagos | `PAGO_EXCEDE_SALDO`, `SOBREPAGO` | 04, 27 | fixtures, properties |
-| R09 | Moneda, tipo de cambio, equivalencia | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO`, `EQUIVALENCIA_INVALIDA` | 12, 19, 25 | fixtures, edge-cases, engine (ejemplo SAT EUR/USD) |
+| R09 | Moneda, tipo de cambio, equivalencia | `MONEDA_MISMATCH`, `TIPOCAMBIO_INVALIDO`, `TIPOCAMBIO_UNO`, `EQUIVALENCIA_INVALIDA` | 12, 19, 25 | fixtures, edge-cases, engine (ejemplo SAT EUR/USD) |
 | R10 | Totales del REP | `TOTALES_INCONSISTENTES` | 13, 26 | fixtures, edge-cases, engine, properties |
 | R11 | Fecha de pago ≥ factura | `FECHA_PAGO_ANTERIOR` | 14 | fixtures, details |
 | R12 | Notas de crédito para revisión | `NOTA_CREDITO_RELACIONADA`, `NOTA_CREDITO_SIN_RELACION` | 15, 29 | fixtures, edge-cases, details |

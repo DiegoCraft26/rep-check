@@ -35,6 +35,12 @@ function rowValues(row: ExcelJS.Row): any[] {
 }
 
 describe('exportación Excel de 3 hojas', () => {
+  it('EquivalenciaDR conserva sus 10 decimales y no se redondea como dinero', () => {
+    const celdas = buildSheets(allResult)[1].rows.flat().map((c) => (c && typeof c === 'object' ? c.value : c));
+    expect(celdas).toContain('0.0571428571');
+    expect(celdas).not.toContain(0.06);
+  });
+
   it('genera un XLSX válido con exactamente 3 hojas', async () => {
     const bytes = await exportWorkbookBuffer(allResult);
     expect(bytes.length).toBeGreaterThan(1000);

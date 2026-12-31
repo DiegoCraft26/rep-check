@@ -1,3 +1,4 @@
+import { decodeXmlBytes } from '../engine/decode';
 import { isXmlFileName } from '../engine/parser';
 import { processXmlFiles } from '../engine/reconcile';
 import type { InputFile } from '../engine/types';
@@ -27,13 +28,22 @@ ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       processed += 1;
       const lowerName = entry.name.toLowerCase();
       if (isXmlFileName(entry.name)) {
-        let text = '';
+        let bytes = new Uint8Array(0);
         try {
-          text = await entry.file.text();
+          bytes = new Uint8Array(await entry.file.arrayBuffer());
         } catch {
-          text = '';
+          // Queda vacío y el motor lo reporta como ilegible.
         }
-        inputs.push({ name: entry.name, text });
+        const decoded = decodeXmlBytes(bytes);
+        inputs.push(
+          decoded.ok
+            ? { name: entry.name, text: decoded.text }
+            : {
+                name: entry.name,
+                text: '',
+                error: { ruleId: 'R01', code: 'R01:CODIFICACION', message: decoded.message },
+              },
+        );
       } else if (lowerName.endsWith('.zip')) {
         // Expande el ZIP en memoria (con límites anti zip-bomb) y añade solo sus XML.
         try {

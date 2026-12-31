@@ -1,5 +1,7 @@
 import { Decimal } from 'decimal.js';
 import { TOL, ZERO, formatMoney, parseAmount, withinTol } from './decimal';
+import { diferenciasImpuestos } from './impuestos';
+import { montoAplicado, totalPagosMxn } from './montoPago';
 import { isXmlFileName, parseXmlFile } from './parser';
 import { RULES_VERSION } from './rules';
 import type {
@@ -35,6 +37,41 @@ function datePart(value: string): string {
   return (value || '').slice(0, 10);
 }
 
+const UUID_EN_TEXTO_RE = /[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/g;
+
+/** Archivos que no se abren pero que pueden contener CFDI. */
+const CONTENEDOR_NO_LEIDO_RE = /\.(rar|7z|tar|gz|tgz|xml\.[a-z0-9]+)$/i;
+
+/** Contenido del comprobante sin el nombre de archivo, para distinguir copia de conflicto. */
+function mismoContenido(a: Invoice | PaymentDoc, b: Invoice | PaymentDoc): boolean {
+  return JSON.stringify({ ...a, file: '' }) === JSON.stringify({ ...b, file: '' });
+}
+
+function facturasDe(doc: Invoice | PaymentDoc): string[] {
+  if ('pagos' in doc) return doc.pagos.flatMap((p) => p.doctos.map((x) => x.idDocumento));
+  return doc.tipo === 'E' ? doc.relatedUuids : [doc.uuid];
+}
+
+/**
+ * Compara los RFC del REP con los de la factura. El REP lo emite quien recibe el pago
+ * (guía de llenado del complemento de pagos, pág. 20), es decir el emisor de la factura, y lo
+ * recibe el cliente. En factoraje o cobranza de terceros uno de los dos lados cambia
+ * (nota 5 de la pág. 55 y apéndice 9): sigue siendo revisión manual, no un pago aplicable sin más.
+ */
+function problemaRfc(pay: PaymentDoc, inv: Invoice): string | null {
+  const emisor = pay.emisorRfc === inv.emisorRfc;
+  const receptor = pay.receptorRfc === inv.receptorRfc;
+  if (emisor && receptor) return null;
+  const base = `RFC del REP (${pay.emisorRfc} → ${pay.receptorRfc}) no coincide con la factura ${inv.uuid} (${inv.emisorRfc} → ${inv.receptorRfc})`;
+  if (emisor || receptor) {
+    return `${base}; si hubo factoraje o cobro por un tercero puede ser correcto y el mismo saldo puede venir en dos REP: revísalo a mano.`;
+  }
+  if (pay.emisorRfc === inv.receptorRfc && pay.receptorRfc === inv.emisorRfc) {
+    return `${base}: están invertidos; el REP lo emite quien cobra, no quien paga.`;
+  }
+  return `${base}.`;
+}
+
 export interface ProcessOptions {
   /** Marca de tiempo para elapsedMs (inyectable en pruebas). */
   now?: () => number;
@@ -56,6 +93,9 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
   const parseInvoiceOrder: Invoice[] = [];
   let filesProcessed = 0;
   let filesIgnored = 0;
+  /** Archivos rechazados, para avisar en las facturas que mencionan. */
+  const rechazados: { alert: Alert; text: string }[] = [];
+  const vistos = new Map<string, { doc: Invoice | PaymentDoc; clase: string }>();
 
   const pushAlert = (alert: Alert) => alerts.push(alert);
 
@@ -83,6 +123,15 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
     }
     if (!isXmlFileName(f.name)) {
       filesIgnored += 1;
+      if (CONTENEDOR_NO_LEIDO_RE.test(f.name)) {
+        pushAlert({
+          ruleId: 'R01',
+          code: 'R01:ARCHIVO_NO_LEIDO',
+          severity: 'warn',
+          file: f.name,
+          message: `${f.name} no se abrió: solo se leen .xml y .zip. Si trae CFDI, extráelos y vuelve a cargar; la conciliación no los incluye.`,
+        });
+      }
       continue;
     }
     filesProcessed += 1;
@@ -96,15 +145,35 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
         message: err.message,
       };
       fileErrors.push(fileError);
-      pushAlert({
+      const alert: Alert = {
         ruleId: err.ruleId,
         code: err.code,
         severity: err.severity,
         file: err.file,
         message: err.message,
+      };
+      pushAlert(alert);
+      // Traslados, nómina, etc. mencionan facturas sin afectar su cobro.
+      if (err.code !== 'R01:TIPO_NO_SOPORTADO') rechazados.push({ alert, text: f.text });
+      continue;
+    }
+    // Mismo folio fiscal con contenido u origen distinto: no hay forma de saber cuál es el bueno.
+    const doc = parsed.kind === 'invoice' ? parsed.invoice : parsed.payment;
+    const clase = parsed.kind === 'payment' ? 'REP' : parsed.invoice.tipo === 'E' ? 'egreso' : 'factura';
+    const previo = vistos.get(doc.uuid);
+    if (previo && !mismoContenido(previo.doc, doc)) {
+      pushAlert({
+        ruleId: 'R01',
+        code: 'R01:UUID_CONFLICTO',
+        severity: 'error',
+        file: doc.file,
+        uuid: doc.uuid,
+        invoiceUuids: [...new Set([...facturasDe(previo.doc), ...facturasDe(doc)])],
+        message: `El UUID ${doc.uuid} aparece con contenido distinto en ${previo.doc.file} (${previo.clase}) y ${doc.file} (${clase}); se usó el primero. Verifica cuál es el timbrado antes de confiar en el saldo.`,
       });
       continue;
     }
+    if (!previo) vistos.set(doc.uuid, { doc, clase });
     if (parsed.kind === 'invoice') {
       const inv = parsed.invoice;
       if (inv.tipo === 'E') {
@@ -156,6 +225,86 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
 
   const invoices = [...invoiceMap.values()];
   const payments = [...paymentMap.values()];
+
+  for (const { alert, text } of rechazados) {
+    const menciones = new Set((text.match(UUID_EN_TEXTO_RE) ?? []).map((u) => u.toUpperCase()));
+    const afectadas = [...menciones].filter((u) => invoiceMap.has(u));
+    if (afectadas.length > 0) alert.invoiceUuids = afectadas;
+  }
+
+  // R05: un REP con TipoRelacion 04 sustituye a otro; sus importes no se suman dos veces.
+  const sustituidos = new Set<string>();
+  for (const pay of payments) {
+    for (const rel of pay.relaciones) {
+      if (rel.tipo !== '04') continue;
+      for (const u of rel.uuids) {
+        const previo = paymentMap.get(u);
+        if (!previo || u === pay.uuid || sustituidos.has(u)) continue;
+        sustituidos.add(u);
+        pushAlert({
+          ruleId: 'R05',
+          code: 'R05:REP_SUSTITUIDO',
+          severity: 'warn',
+          file: previo.file,
+          uuid: u,
+          invoiceUuids: [...new Set([...facturasDe(previo), ...facturasDe(pay)])],
+          message: `El REP ${u} fue sustituido (TipoRelacion 04) por ${pay.uuid} (${pay.file}); no se sumó su importe. Confirma en el SAT que el sustituido esté cancelado.`,
+        });
+      }
+    }
+  }
+  const vigentes = payments.filter((p) => !sustituidos.has(p.uuid));
+
+  for (const inv of invoices) {
+    for (const rel of inv.relaciones) {
+      if (rel.tipo === '04') {
+        for (const u of rel.uuids) {
+          if (u === inv.uuid || !invoiceMap.has(u)) continue;
+          pushAlert({
+            ruleId: 'R05',
+            code: 'R05:FACTURA_SUSTITUIDA',
+            severity: 'warn',
+            file: invoiceMap.get(u)!.file,
+            uuid: u,
+            invoiceUuids: [u],
+            message: `La factura ${u} fue sustituida (TipoRelacion 04) por ${inv.uuid} (${inv.file}); si está cancelada no debe contarse en el saldo. Confirma su estatus en el SAT.`,
+          });
+        }
+      } else if (rel.tipo === '07' && inv.metodoPago === 'PPD') {
+        pushAlert({
+          ruleId: 'R12',
+          code: 'R12:ANTICIPO_RELACIONADO',
+          severity: 'warn',
+          file: inv.file,
+          uuid: inv.uuid,
+          invoiceUuids: [inv.uuid],
+          message: `La factura ${inv.uuid} aplica un anticipo (TipoRelacion 07: ${rel.uuids.join(', ')}); revisa si falta el CFDI de egreso y cuánto quedaba realmente por cobrar.`,
+        });
+      }
+    }
+    if (inv.metodoPago === 'PPD' && inv.formaPago && inv.formaPago !== '99') {
+      pushAlert({
+        ruleId: 'R02',
+        code: 'R02:PPD_FORMA_PAGO',
+        severity: 'warn',
+        file: inv.file,
+        uuid: inv.uuid,
+        invoiceUuids: [inv.uuid],
+        message: `La factura ${inv.uuid} es PPD con FormaPago ${inv.formaPago}; la guía del Anexo 20 pide 99 (por definir) en PPD. Revisa si en realidad se pagó al emitirla (PUE).`,
+      });
+    }
+    if (inv.metodoPago === 'PUE' && inv.formaPago === '99') {
+      pushAlert({
+        ruleId: 'R02',
+        code: 'R02:PUE_POR_DEFINIR',
+        severity: 'warn',
+        file: inv.file,
+        uuid: inv.uuid,
+        invoiceUuids: [inv.uuid],
+        message: `La factura ${inv.uuid} es PUE con FormaPago 99 (por definir), clave que la guía del Anexo 20 reserva a operaciones PPD; revisa si debía ser PPD y llevar REP.`,
+      });
+    }
+  }
   const egresos = [...egresoMap.values()];
 
   const pagadoMap = new Map<string, Decimal>();
@@ -163,6 +312,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
   const ncMap = new Map<string, string[]>();
   const orphans: OrphanDocto[] = [];
   const alertKeys = new Set<string>();
+  const conSaldoMalo = new Set<string>();
 
   const addInvoiceAlert = (
     alert: Alert,
@@ -207,7 +357,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
   }
 
   // Cruce docto por docto
-  for (const pay of payments) {
+  for (const pay of vigentes) {
     pay.pagos.forEach((pago, pagoIndex) => {
       for (const docto of pago.doctos) {
         const inv = invoiceMap.get(docto.idDocumento);
@@ -247,7 +397,8 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
         }
 
         // R04 RFC
-        if (pay.emisorRfc !== inv.receptorRfc || pay.receptorRfc !== inv.emisorRfc) {
+        const rfc = problemaRfc(pay, inv);
+        if (rfc !== null) {
           addInvoiceAlert(
             {
               ruleId: 'R04',
@@ -256,7 +407,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
               file: pay.file,
               uuid: inv.uuid,
               invoiceUuids: [inv.uuid],
-              message: `RFC del REP (${pay.emisorRfc} → ${pay.receptorRfc}) no coincide con la factura ${inv.uuid} (${inv.emisorRfc} → ${inv.receptorRfc}).`,
+              message: rfc,
             },
             ['R04:RFC_MISMATCH', pay.file, inv.uuid],
           );
@@ -281,7 +432,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
         // R09: EquivalenciaDR debe ser 1 cuando MonedaDR == MonedaP
         if (docto.monedaDR === pago.monedaP) {
           const eq = d(docto.equivalenciaDR);
-          if (!withinTol(eq, new Decimal(1), TOL)) {
+          if (!eq.eq(1)) {
             addInvoiceAlert(
               {
                 ruleId: 'R09',
@@ -319,12 +470,47 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
           );
         }
 
+        if (datePart(pago.fechaPago) > datePart(pay.fecha)) {
+          addInvoiceAlert(
+            {
+              ruleId: 'R11',
+              code: 'R11:FECHA_PAGO_FUTURA',
+              severity: 'warn',
+              file: pay.file,
+              uuid: inv.uuid,
+              invoiceUuids: [inv.uuid],
+              message: `FechaPago ${datePart(pago.fechaPago)} es posterior a la emisión del REP ${datePart(pay.fecha)} (factura ${inv.uuid}); el SAT no permite REP por pagos futuros.`,
+            },
+            ['R11:FECHA_PAGO_FUTURA', pay.file, inv.uuid],
+          );
+        }
+
+        // R10 impuestos del documento relacionado contra los de la factura
+        if (docto.monedaDR === inv.moneda) {
+          const difs = diferenciasImpuestos(inv, docto);
+          if (difs.length > 0) {
+            addInvoiceAlert(
+              {
+                ruleId: 'R10',
+                code: 'R10:IMPUESTOS_DR',
+                severity: 'warn',
+                file: pay.file,
+                uuid: inv.uuid,
+                invoiceUuids: [inv.uuid],
+                message: `Impuestos del REP distintos de la parte proporcional de la factura ${inv.uuid} (parcialidad ${docto.numParcialidad}): ${difs.join('; ')}.`,
+              },
+              ['R10:IMPUESTOS_DR', pay.file, inv.uuid, String(pagoIndex), String(docto.numParcialidad)],
+            );
+          }
+        }
+
         const saldoAnt = d(docto.impSaldoAnt);
         const pagado = d(docto.impPagado);
         const insoluto = d(docto.impSaldoInsoluto);
 
         // R06
         if (!withinTol(insoluto, saldoAnt.minus(pagado), TOL)) {
+          conSaldoMalo.add(inv.uuid);
           addInvoiceAlert(
             {
               ruleId: 'R06',
@@ -406,8 +592,8 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
     const sortedRefs = [...refs].sort(
       (a, b) =>
         a.pago.fechaPago.localeCompare(b.pago.fechaPago) ||
-        a.payment.file.localeCompare(b.payment.file) ||
         a.docto.numParcialidad - b.docto.numParcialidad ||
+        a.payment.file.localeCompare(b.payment.file) ||
         a.docto.idDocumento.localeCompare(b.docto.idDocumento),
     );
 
@@ -415,10 +601,27 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
       let expectedNum = 1;
       let expectedSaldoAnt: Decimal = total;
       let orderReported = false;
+      // Un egreso se aplica directo a la factura (guía de pagos, nota 4), así que el saldo anterior
+      // puede venir ya disminuido, como en el ejemplo del apéndice 8.
+      let notas = (ncMap.get(inv.uuid) ?? [])
+        .map((u) => egresoMap.get(u)!)
+        .filter((e) => e.moneda === inv.moneda && e.relatedUuids.length === 1)
+        .map((e) => d(e.total));
+      let notasAplicadas: Decimal = ZERO;
       for (const ref of sortedRefs) {
         const saldoAnt = d(ref.docto.impSaldoAnt);
         const numOk = ref.docto.numParcialidad === expectedNum;
-        const saldoOk = withinTol(saldoAnt, expectedSaldoAnt, TOL);
+        let saldoOk = withinTol(saldoAnt, expectedSaldoAnt, TOL);
+        if (!saldoOk && notas.length > 0) {
+          const todas = notas.reduce((acc, n) => acc.plus(n), ZERO);
+          const falta = expectedSaldoAnt.minus(saldoAnt);
+          const una = notas.findIndex((n) => withinTol(n, falta, TOL));
+          if (withinTol(todas, falta, TOL) || una >= 0) {
+            saldoOk = true;
+            notasAplicadas = notasAplicadas.plus(falta);
+            notas = una >= 0 ? notas.filter((_, i) => i !== una) : [];
+          }
+        }
         if ((!numOk || !saldoOk) && !orderReported) {
           orderReported = true;
           addInvoiceAlert(
@@ -436,6 +639,23 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
         }
         expectedNum = ref.docto.numParcialidad + 1;
         expectedSaldoAnt = d(ref.docto.impSaldoInsoluto);
+      }
+      // Cada paso tolera un centavo; al final no deben haberse acumulado.
+      const saldoReal = total.minus(notasAplicadas).minus(pagado);
+      if (!orderReported && !conSaldoMalo.has(inv.uuid) && !withinTol(expectedSaldoAnt, saldoReal, TOL)) {
+        const ultimo = sortedRefs[sortedRefs.length - 1];
+        addInvoiceAlert(
+          {
+            ruleId: 'R07',
+            code: 'R07:SALDO_ACUMULADO',
+            severity: 'error',
+            file: ultimo.payment.file,
+            uuid: inv.uuid,
+            invoiceUuids: [inv.uuid],
+            message: `El último ImpSaldoInsoluto (${ultimo.docto.impSaldoInsoluto}) no coincide con el total menos lo pagado (${formatMoney(saldoReal)}) en la factura ${inv.uuid}: se acumularon diferencias de centavos.`,
+          },
+          ['R07:SALDO_ACUMULADO', inv.uuid],
+        );
       }
     }
 
@@ -456,7 +676,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
   }
 
   // R10 totales del REP y R09 tipo de cambio del pago
-  for (const pay of payments) {
+  for (const pay of vigentes) {
     const referenced = new Set<string>();
     for (const pago of pay.pagos) {
       for (const docto of pago.doctos) {
@@ -464,26 +684,38 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
       }
     }
     const problems: string[] = [];
-    let sumPagos = ZERO;
     for (const pago of pay.pagos) {
       const monto = d(pago.monto);
-      sumPagos = sumPagos.plus(monto);
-      let converted = ZERO;
-      for (const docto of pago.doctos) {
-        // Guía SAT Pagos 2.0: con monedas distintas se divide ImpPagado / EquivalenciaDR
-        // (EquivalenciaDR = unidades de MonedaDR por una unidad de MonedaP).
-        const convertedDocto =
-          docto.monedaDR === pago.monedaP
-            ? d(docto.impPagado)
-            : d(docto.impPagado).dividedBy(d(docto.equivalenciaDR));
-        converted = converted.plus(convertedDocto);
-      }
-      if (!withinTol(converted, monto, TOL)) {
+      const { suma, inferior, superior } = montoAplicado(pago);
+      if (suma.minus(monto).gt(TOL) && (monto.lt(inferior) || monto.gt(superior))) {
         problems.push(
-          `Pago ${pago.fechaPago}: Monto ${pago.monto} ≠ suma convertida de doctos ${formatMoney(converted)}`,
+          `Pago ${pago.fechaPago}: Monto ${pago.monto} es menor que la suma convertida de doctos ${formatMoney(suma)}`,
         );
+      } else if (monto.minus(Decimal.max(suma, superior)).gt(TOL)) {
+        pushAlert({
+          ruleId: 'R10',
+          code: 'R10:MONTO_SIN_APLICAR',
+          severity: 'warn',
+          file: pay.file,
+          uuid: pay.uuid,
+          invoiceUuids: [...referenced],
+          message: `Pago ${pago.fechaPago} de ${pay.file}: se recibieron ${pago.monto} ${pago.monedaP} y solo se aplicaron ${formatMoney(suma)} a facturas. El SAT lo permite, pero falta explicar ${formatMoney(monto.minus(suma))} (¿falta un documento relacionado o la equivalencia está invertida?).`,
+        });
       }
-      if (pago.monedaP !== 'MXN') {
+      if (pago.monedaP === 'MXN') {
+        const tc = parseAmount(pago.tipoCambioP);
+        if (tc === null || !tc.eq(1)) {
+          pushAlert({
+            ruleId: 'R09',
+            code: 'R09:TIPOCAMBIO_INVALIDO',
+            severity: 'error',
+            file: pay.file,
+            uuid: pay.uuid,
+            invoiceUuids: [...referenced],
+            message: `El pago del REP ${pay.file} es en MXN y su TipoCambioP es ${pago.tipoCambioP || '(vacío)'}; debe ser 1.`,
+          });
+        }
+      } else {
         const tc = parseAmount(pago.tipoCambioP);
         if (tc === null || tc.lte(0)) {
           pushAlert({
@@ -495,14 +727,25 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
             invoiceUuids: [...referenced],
             message: `El pago del REP ${pay.file} está en moneda ${pago.monedaP} y no tiene TipoCambioP válido.`,
           });
+        } else if (tc.eq(1)) {
+          pushAlert({
+            ruleId: 'R09',
+            code: 'R09:TIPOCAMBIO_UNO',
+            severity: 'warn',
+            file: pay.file,
+            uuid: pay.uuid,
+            invoiceUuids: [...referenced],
+            message: `El pago del REP ${pay.file} está en ${pago.monedaP} con TipoCambioP 1, como si valiera un peso; el total en MXN quedaría mal. Compáralo con el tipo de cambio del DOF.`,
+          });
         }
       }
     }
+    const totalMxn = totalPagosMxn(pay.pagos);
     if (!pay.hasTotales) {
       problems.push('falta el nodo Totales');
-    } else if (!withinTol(sumPagos, d(pay.montoTotalPagos), TOL)) {
+    } else if (totalMxn && !withinTol(totalMxn.total, d(pay.montoTotalPagos), totalMxn.tolerancia)) {
       problems.push(
-        `Totales.MontoTotalPagos ${pay.montoTotalPagos} ≠ suma de Pago.Monto ${formatMoney(sumPagos)}`,
+        `Totales.MontoTotalPagos ${pay.montoTotalPagos} ≠ suma de Pago.Monto × TipoCambioP en MXN ${formatMoney(totalMxn.total)}`,
       );
     }
     if (problems.length > 0) {

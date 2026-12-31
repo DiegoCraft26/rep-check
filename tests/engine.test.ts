@@ -183,11 +183,11 @@ describe('motor de conciliación (reglas y agregados)', () => {
         name: 'rep.xml',
         text: makeRepXml({
           ...baseRep,
-          pagos: [{ ...baseRep.pagos[0], montoCents: 10002, doctos: baseRep.pagos[0].doctos }],
+          pagos: [{ ...baseRep.pagos[0], montoCents: 10003, doctos: baseRep.pagos[0].doctos }],
         }),
       },
     ]);
-    expect(bad.alerts.map((a) => a.code)).toContain('R10:TOTALES_INCONSISTENTES');
+    expect(bad.alerts.map((a) => a.code)).toEqual(['R10:MONTO_SIN_APLICAR']);
     expect(bad.invoices[0].status).toBe('REVISAR');
   });
 

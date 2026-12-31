@@ -176,12 +176,12 @@ describe('robustez del parser: pagos y doctos', () => {
   });
 
   it('Pago sin DoctoRelacionado se reporta como REP_INCOMPLETO', () => {
-    const xml = repXml().replace(/<pago20:DoctoRelacionado[\s\S]*?\/>/, '');
+    const xml = repXml().replace(/<pago20:DoctoRelacionado[\s\S]*?<\/pago20:DoctoRelacionado>/, '');
     expectError(xml, 'R03:REP_INCOMPLETO', 'DoctoRelacionado');
   });
 
   it('DoctoRelacionado con campos ausentes los enumera', () => {
-    const xml = repXml().replace(/<pago20:DoctoRelacionado[\s\S]*?\/>/, '<pago20:DoctoRelacionado Folio="1"/>');
+    const xml = repXml().replace(/<pago20:DoctoRelacionado[\s\S]*?<\/pago20:DoctoRelacionado>/, '<pago20:DoctoRelacionado Folio="1"/>');
     const res = parseXmlFile('rep.xml', xml);
     expect(res.kind).toBe('error');
     if (res.kind !== 'error') return;

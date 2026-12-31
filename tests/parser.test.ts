@@ -113,7 +113,7 @@ describe('parser CFDI 4.0 y Pagos 2.0', () => {
 
   it('REP sin DoctoRelacionado se reporta con R03:REP_INCOMPLETO', () => {
     const xml = readFixtureFile('01-pagada-total', 'rep.xml').replace(
-      /<pago20:DoctoRelacionado[\s\S]*?\/>/,
+      /<pago20:DoctoRelacionado[\s\S]*?<\/pago20:DoctoRelacionado>/,
       '',
     );
     const res = parseXmlFile('rep_incompleto.xml', xml);

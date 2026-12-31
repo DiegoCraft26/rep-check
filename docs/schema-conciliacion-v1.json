@@ -155,7 +155,7 @@
                 "formaDePago": { "type": "string" },
                 "monedaP": { "type": "string" },
                 "tipoCambioP": { "type": "string" },
-                "monto": { "$ref": "#/definitions/money" },
+                "monto": { "type": "string" },
                 "doctos": {
                   "type": "array",
                   "minItems": 1,
