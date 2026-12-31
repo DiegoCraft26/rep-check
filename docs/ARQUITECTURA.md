@@ -54,6 +54,23 @@ fixtures/generate.py ──► fixtures/xml/<30 casos, 65 XML> + manifest.json
   tests/*.test.ts (Vitest) + stress/ (npm run stress) + e2e/app.spec.ts (Playwright)
 ```
 
+## Revisor de CFDI (`src/revisor/`)
+
+| Archivo | Qué hace |
+| --- | --- |
+| `lote.ts` | Lee cada XML una vez y alimenta la conciliación (`src/engine/`) y el revisor. |
+| `lector.ts` | Convierte el documento en un registro con importes en centavos de peso. |
+| `clientes.ts` | Propone qué RFC son clientes del despacho. |
+| `listas.ts` | Lee el CSV del 69-B y la metadata del SAT. |
+| `analisis.ts` | Alertas A01 a A20, totales por mes, IVA por flujo, RESICO y nómina por cliente. |
+| `reglas.ts`, `catalogos.ts` | Texto, fuente y límites de cada regla; catálogos del SAT. |
+| `excel.ts` | Hojas del Excel, con el mismo escritor de `src/engine/xlsxWriter.ts`. |
+| `ui.ts` | Pantalla y reporte imprimible. Todo dato entra como nodo de texto. |
+| `demo.ts`, `xmlFicticio.ts` | Demo de tres clientes inventados y generador de XML para pruebas. |
+
+El worker conserva el lote en memoria. Cambiar de periodo, de clientes o cargar una lista solo repite el
+análisis, no la lectura.
+
 ## Flujo de datos
 
 1. **Entrada:** el usuario arrastra una carpeta/archivos, selecciona archivos o carpeta

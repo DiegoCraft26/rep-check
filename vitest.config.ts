@@ -9,8 +9,9 @@ export default defineConfig({
     reporters: ['default'],
     coverage: {
       provider: 'v8',
-      include: ['src/engine/**/*.ts'],
-      exclude: ['src/engine/types.ts'],
+      include: ['src/engine/**/*.ts', 'src/revisor/**/*.ts'],
+      // ui.ts dibuja en el navegador: la cubre e2e/revisor.spec.ts.
+      exclude: ['src/engine/types.ts', 'src/revisor/tipos.ts', 'src/revisor/ui.ts'],
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
       thresholds: {

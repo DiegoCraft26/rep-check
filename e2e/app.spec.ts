@@ -10,6 +10,8 @@ const ROOT = process.cwd();
 const jsonSchema = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'docs', 'schema-conciliacion-v1.json'), 'utf8'),
 );
+/** La conciliación PPD contra REP es una sección del sitio desde la versión 2.0. */
+const REP = '/#rep';
 const FIXTURES_XML = path.join(ROOT, 'fixtures', 'xml');
 
 function fixtureFile(...parts: string[]): string {
@@ -33,7 +35,7 @@ function findRowNumber(sheet: ExcelJS.Worksheet, predicate: (row: ExcelJS.Row) =
 test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales consistentes', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByRole('heading', { name: 'rep-check' })).toBeVisible();
   await expect(page.getByTestId('dropzone')).toContainText('Arrastra tu carpeta o archivos XML');
   await expect(page.locator('.privacy-note')).toContainText('Privacidad');
@@ -183,7 +185,7 @@ test('demo: carga 30 casos ficticios, filtra tabla y exporta Excel con totales c
 test('ordenamiento de facturas: Total y Estado con aria-sort, orden exacto y reinicio', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
 
@@ -242,7 +244,7 @@ test('ordenamiento de facturas: Total y Estado con aria-sort, orden exacto y rei
 test('entradas inválidas: archivos no XML, drop vacío, XML roto y archivo vacío', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
 
   // Archivo que no es XML
@@ -295,7 +297,7 @@ test('entradas inválidas: archivos no XML, drop vacío, XML roto y archivo vac�
 });
 
 test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-alerts').click();
@@ -397,7 +399,7 @@ test('resumen por regla en Alertas, filtro rápido y estilos/impresión', async 
 test('pagos: filtros por moneda y alertas REP, orden por fecha/monto/archivo y reinicio', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-payments').click();
@@ -502,7 +504,7 @@ test('pagos: filtros por moneda y alertas REP, orden por fecha/monto/archivo y r
 test('exportación JSON: descarga resultados locales íntegros, deterministas y sin red', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   const [download] = await Promise.all([
@@ -535,7 +537,7 @@ test('exportación JSON: descarga resultados locales íntegros, deterministas y 
 test('descargar demo ZIP: genera localmente los 65 XML sintéticos sin peticiones de red', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const requests: string[] = [];
   page.on('request', (req) => requests.push(req.url()));
@@ -557,7 +559,7 @@ test('descargar demo ZIP: genera localmente los 65 XML sintéticos sin peticione
 test('filtros por rango de fechas en Facturas y Pagos, con reinicio de controles', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
 
@@ -612,7 +614,7 @@ test('copiar resumen: texto plano con totales, estados y reglas en el portapapel
   page,
 }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('copy-summary-btn')).toBeDisabled();
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
@@ -636,7 +638,7 @@ test('copiar resumen sin portapapeles: muestra error y conserva la etiqueta', as
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { get: () => undefined, configurable: true });
   });
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   const btn = page.getByTestId('copy-summary-btn');
@@ -650,7 +652,7 @@ test('copiar resumen sin portapapeles: muestra error y conserva la etiqueta', as
 test('limpiar filtros por pestaña conserva resultados y los filtros de las otras vistas', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-payments').click();
@@ -707,7 +709,7 @@ test('limpiar filtros por pestaña conserva resultados y los filtros de las otra
 test('roundtrip demo ZIP: descargar la demo y volver a cargarla reproduce los 30 casos', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 30_000 }),
     page.getByTestId('demo-zip-btn').click(),
@@ -728,7 +730,7 @@ test('roundtrip demo ZIP: descargar la demo y volver a cargarla reproduce los 30
 });
 
 test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   const zip = zipSync({
     'facturas/factura.xml': strToU8(fs.readFileSync(fixtureFile('01-pagada-total', 'factura.xml'), 'utf8')),
     'reps/rep.xml': strToU8(fs.readFileSync(fixtureFile('01-pagada-total', 'rep.xml'), 'utf8')),
@@ -762,7 +764,7 @@ test('archivo ZIP: expande XML en el worker, concilia y reporta ZIP corrupto', a
 test('detalle por factura: muestra parcialidades y alertas, conserva foco y se limpia al reiniciar', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
 
@@ -813,7 +815,7 @@ test('detalle por factura: muestra parcialidades y alertas, conserva foco y se l
 });
 
 test('privacidad: cero peticiones de red al procesar XML y exportar Excel', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
 
   const requestsDuringProcessing: string[] = [];
@@ -866,7 +868,7 @@ test('privacidad: cero peticiones de red al procesar XML y exportar Excel', asyn
 test('carpeta: seleccionar carpeta con webkitdirectory procesa los 65 XML y muestra resultados', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.setInputFiles('[data-testid="folder-input"]', FIXTURES_XML);
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await expect(page.getByTestId('status')).toContainText('65 XML procesados');
@@ -888,7 +890,7 @@ test('accesibilidad y alcance: 12 reglas, aviso de privacidad y sin recursos ext
 }) => {
   const loadedRequests: string[] = [];
   page.on('request', (req) => loadedRequests.push(req.url()));
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   expect(loadedRequests.length).toBeGreaterThan(0);
   for (const url of loadedRequests) {
@@ -990,7 +992,7 @@ test('accesibilidad WCAG 2 A/AA automatizada con axe-core (inicio, demo, detalle
       )
       .join('\n');
 
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const initial = await new AxeBuilder({ page }).withTags(tags).analyze();
   if (initial.violations.length) throw new Error('AXE initial:\n' + format(initial.violations));
@@ -1041,7 +1043,7 @@ test('móvil 390x844: sin desbordamiento horizontal, demo usable y axe-core WCAG
   const overflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   expect(await overflow()).toBeLessThanOrEqual(1);
   const initial = await new AxeBuilder({ page }).withTags(tags).analyze();
@@ -1113,7 +1115,9 @@ test('WCAG 1.4.12 espaciado de texto: sin pérdida de contenido ni overflow a 12
     { width: 320, height: 640 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto('/');
+    // Volver a la misma dirección con # no recarga la página.
+    await page.goto('about:blank');
+    await page.goto(REP);
     await page.addStyleTag({ content: spacing });
     expect(await overflow()).toBeLessThanOrEqual(1);
     await expect(page.getByTestId('dropzone')).toBeVisible();
@@ -1139,7 +1143,7 @@ test('WCAG 1.4.12 espaciado de texto: sin pérdida de contenido ni overflow a 12
 test('lote mixto: archivos no XML se ignoran y se informan sin afectar la conciliación', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const factura = fs.readFileSync('fixtures/xml/01-pagada-total/factura.xml', 'utf8');
   const rep = fs.readFileSync('fixtures/xml/01-pagada-total/rep.xml', 'utf8');
@@ -1166,7 +1170,7 @@ test('lote mixto: archivos no XML se ignoran y se informan sin afectar la concil
 test('un nuevo lote colapsa detalles expandidos y conserva la factura filtrada actualizada', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   const firstRow = page.getByTestId('invoice-row').first();
@@ -1183,7 +1187,7 @@ test('un nuevo lote colapsa detalles expandidos y conserva la factura filtrada a
 test('teclado: skip link, orden, filtros, detalle y enlaces se operan sin ratón', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
 
   // Skip link visible al tabular y mueve el foco al contenido principal
@@ -1192,6 +1196,8 @@ test('teclado: skip link, orden, filtros, detalle y enlaces se operan sin ratón
   await expect(skip).toBeFocused();
   await skip.press('Enter');
   await expect(page.locator('#main-content')).toBeFocused();
+  // Saltar al contenido no cambia de sección
+  await expect(page.getByTestId('vista-rep')).toBeVisible();
 
   // Cargar demo con Enter desde el botón enfocado
   await page.getByTestId('demo-btn').focus();
@@ -1243,7 +1249,7 @@ test('teclado: skip link, orden, filtros, detalle y enlaces se operan sin ratón
 test('axe-core con reglas abiertas y Pagos filtrados en modo oscuro', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.locator('details.rules summary').click();
@@ -1269,7 +1275,7 @@ test('axe-core con reglas abiertas y Pagos filtrados en modo oscuro', async ({ p
 test('recuperación tras selección sin XML: error claro y la demo siguiente funciona', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   await page.getByTestId('file-input').setInputFiles({
     name: 'solo-notas.txt',
@@ -1290,7 +1296,7 @@ test('recuperación tras selección sin XML: error claro y la demo siguiente fun
 test('lote mixto en una sola carga: ZIP con XML + XML suelto + archivo no XML', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const f02 = fs.readFileSync('fixtures/xml/02-parcialidad-1de2/factura.xml', 'utf8');
   const r02 = fs.readFileSync('fixtures/xml/02-parcialidad-1de2/rep.xml', 'utf8');
@@ -1315,7 +1321,7 @@ test('lote mixto en una sola carga: ZIP con XML + XML suelto + archivo no XML', 
 });
 
 test('filtro por RFC de emisor o receptor y limpieza de filtros', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   const rfcSel = page.getByTestId('invoice-rfc');
@@ -1341,7 +1347,7 @@ test('filtro por RFC de emisor o receptor y limpieza de filtros', async ({ page 
 test('zoom de texto 200% a 1280 px: sin desbordamiento horizontal y UI usable', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
   const overflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -1360,7 +1366,7 @@ test('zoom de texto 200% a 1280 px: sin desbordamiento horizontal y UI usable', 
 });
 
 test('atajos de teclado: / enfoca búsqueda de Facturas y Escape la limpia', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-alerts').click();
@@ -1390,7 +1396,7 @@ test('prefers-reduced-motion: transiciones/animaciones reducidas y scroll autom�
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const res = await page.evaluate(() => {
     const dur = (sel: string) => {
@@ -1438,7 +1444,7 @@ test('accesibilidad 320px y estados filtrados: sin desbordamiento y axe WCAG 2 A
   const overflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-  await page.goto('/');
+  await page.goto(REP);
   expect(await overflow()).toBeLessThanOrEqual(1);
   await assertAxe('inicio');
 
@@ -1498,7 +1504,7 @@ test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móv
   };
 
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   expect(bg).toBe('rgb(12, 20, 31)');
@@ -1539,7 +1545,7 @@ test('modo oscuro automático: paleta oscura, axe WCAG 2 A/AA en escritorio/móv
 });
 
 test('página de privacidad estática: navegación local, CSP, axe-core y sin red', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(REP);
   // Sin almacenamiento persistente ni cookies
   const storage = await page.evaluate(() => ({
     local: localStorage.length,
@@ -1621,7 +1627,7 @@ test('página de privacidad estática: navegación local, CSP, axe-core y sin re
 test('desde Alertas se abre el detalle de la factura relacionada en Facturas', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-alerts').click();
@@ -1651,7 +1657,7 @@ test('desde Alertas se abre el detalle de la factura relacionada en Facturas', a
 test('desde Pagos se abre el detalle de la factura relacionada y las huérfanas no enlazan', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await page.getByTestId('demo-btn').click();
   await expect(page.getByTestId('status')).toContainText('Listo:', { timeout: 30_000 });
   await page.getByTestId('tab-payments').click();
@@ -1682,7 +1688,7 @@ test('desde Pagos se abre el detalle de la factura relacionada y las huérfanas 
 test('límite de archivo en UI: un XML mayor a 5 MB se reporta como R01:ARCHIVO_GRANDE', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   await page.getByTestId('file-input').setInputFiles({
     name: 'enorme.xml',
@@ -1701,7 +1707,7 @@ test('límite de archivo en UI: un XML mayor a 5 MB se reporta como R01:ARCHIVO_
 test('seguridad de renderizado: nombres y datos maliciosos se muestran como texto sin XSS', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   const factura = fs.readFileSync('fixtures/xml/01-pagada-total/factura.xml', 'utf8');
   const conHtml = factura.replace(
@@ -1733,7 +1739,7 @@ test('seguridad de renderizado: nombres y datos maliciosos se muestran como text
 test('paginación incremental en Alertas: 305 alertas muestran 300 y luego 305', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
   await page.evaluate(() => {
     const dt = new DataTransfer();
@@ -1760,7 +1766,7 @@ test('rendimiento UI: 5,000 XML arrastrados se procesan en menos de 10 segundos'
   page,
 }) => {
   test.setTimeout(90_000);
-  await page.goto('/');
+  await page.goto(REP);
   await expect(page.getByTestId('status')).toContainText('Listo para procesar');
 
   await page.evaluate(() => {

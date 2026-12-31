@@ -1,12 +1,27 @@
 import { strToU8, zipSync } from 'fflate';
 
-export type XlsxStyle = 'default' | 'header' | 'title' | 'total' | 'money' | 'moneyTotal';
+export type XlsxStyle =
+  | 'default'
+  | 'header'
+  | 'title'
+  | 'total'
+  | 'money'
+  | 'moneyTotal'
+  | 'date'
+  | 'percent'
+  | 'note'
+  | 'wrap'
+  | 'alta'
+  | 'media'
+  | 'baja';
 
 export type XlsxCellValue = string | number | null | undefined;
 
 export interface XlsxCell {
   value: XlsxCellValue;
   style?: XlsxStyle;
+  /** Fórmula sin el signo =; `value` es el resultado guardado para quien no recalcula. */
+  formula?: string;
 }
 
 export type XlsxCellInput = XlsxCellValue | XlsxCell;
@@ -24,6 +39,10 @@ export interface XlsxSheet {
   columns: number[];
   /** Número de filas superiores congeladas (0 = sin congelar). */
   freezeRows?: number;
+  /** Número de columnas izquierdas congeladas (0 = sin congelar). */
+  freezeCols?: number;
+  /** Imprime en horizontal y ajusta el ancho a una página. */
+  landscape?: boolean;
   autoFilter?: XlsxAutoFilter;
   rows: XlsxCellInput[][];
 }
@@ -42,34 +61,53 @@ const STYLE_INDEX: Record<XlsxStyle, number> = {
   total: 3,
   money: 4,
   moneyTotal: 5,
+  date: 6,
+  percent: 7,
+  note: 8,
+  wrap: 9,
+  alta: 10,
+  media: 11,
+  baja: 12,
 };
 
 const STYLE_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="4">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>
+<fonts count="5">
 <font><sz val="11"/><name val="Calibri"/></font>
 <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
 <font><b/><sz val="14"/><color rgb="FF1E3A5F"/><name val="Calibri"/></font>
 <font><b/><sz val="11"/><name val="Calibri"/></font>
+<font><i/><sz val="10"/><color rgb="FF5A6B82"/><name val="Calibri"/></font>
 </fonts>
-<fills count="4">
+<fills count="7">
 <fill><patternFill patternType="none"/></fill>
 <fill><patternFill patternType="gray125"/></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/><bgColor indexed="64"/></patternFill></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF5"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFBD9DC"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFEDBF"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFE3F0FB"/><bgColor indexed="64"/></patternFill></fill>
 </fills>
 <borders count="2">
 <border><left/><right/><top/><bottom/><diagonal/></border>
 <border><left style="thin"><color rgb="FFC9D5E3"/></left><right style="thin"><color rgb="FFC9D5E3"/></right><top style="thin"><color rgb="FFC9D5E3"/></top><bottom style="thin"><color rgb="FFC9D5E3"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="6">
+<cellXfs count="13">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
 <xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
 <xf numFmtId="4" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+<xf numFmtId="10" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -105,7 +143,8 @@ function cellXml(ref: string, input: XlsxCellInput): string {
   const styleAttr = style ? ` s="${style}"` : '';
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return '';
-    return `<c r="${ref}"${styleAttr}><v>${value}</v></c>`;
+    const f = cell.formula ? `<f>${escapeXmlText(cell.formula)}</f>` : '';
+    return `<c r="${ref}"${styleAttr}>${f}<v>${value}</v></c>`;
   }
   return `<c r="${ref}"${styleAttr} t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(
     String(value),
@@ -116,8 +155,7 @@ function sheetXml(sheet: XlsxSheet): string {
   const rows = sheet.rows;
   const maxCols = Math.max(
     sheet.columns.length,
-    ...rows.map((r) => r.length),
-    1,
+    rows.reduce((m, r) => Math.max(m, r.length), 1),
   );
   const lastRow = Math.max(rows.length, 1);
   const dimension = `A1:${colRef(maxCols - 1)}${lastRow}`;
@@ -130,22 +168,27 @@ function sheetXml(sheet: XlsxSheet): string {
     .join('');
   const colsBlock = colsXml ? `<cols>${colsXml}</cols>` : '';
 
+  const letras = Array.from({ length: maxCols }, (_, i) => colRef(i));
   const rowXml = rows
     .map((cells, rIdx) => {
       const rowNum = rIdx + 1;
-      const cellsXml = cells
-        .map((cell, cIdx) => cellXml(`${colRef(cIdx)}${rowNum}`, cell))
-        .join('');
+      let cellsXml = '';
+      for (let i = 0; i < cells.length; i++) cellsXml += cellXml(letras[i] + rowNum, cells[i]);
       if (!cellsXml) return '';
       return `<row r="${rowNum}">${cellsXml}</row>`;
     })
     .join('');
 
   const freezeRows = sheet.freezeRows ?? 0;
-  const paneXml =
-    freezeRows > 0
-      ? `<pane ySplit="${freezeRows}" topLeftCell="A${freezeRows + 1}" activePane="bottomLeft" state="frozen"/>`
-      : '';
+  const freezeCols = sheet.freezeCols ?? 0;
+  let paneXml = '';
+  if (freezeRows > 0 && freezeCols > 0) {
+    paneXml = `<pane xSplit="${freezeCols}" ySplit="${freezeRows}" topLeftCell="${colRef(freezeCols)}${freezeRows + 1}" activePane="bottomRight" state="frozen"/>`;
+  } else if (freezeRows > 0) {
+    paneXml = `<pane ySplit="${freezeRows}" topLeftCell="A${freezeRows + 1}" activePane="bottomLeft" state="frozen"/>`;
+  } else if (freezeCols > 0) {
+    paneXml = `<pane xSplit="${freezeCols}" topLeftCell="${colRef(freezeCols)}1" activePane="topRight" state="frozen"/>`;
+  }
   const viewsXml = `<sheetViews><sheetView workbookViewId="0">${paneXml}</sheetView></sheetViews>`;
 
   let filterXml = '';
@@ -155,7 +198,7 @@ function sheetXml(sheet: XlsxSheet): string {
   }
 
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="${dimension}"/>${viewsXml}<sheetFormatPr defaultRowHeight="15"/>${colsBlock}<sheetData>${rowXml}</sheetData>${filterXml}</worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${sheet.landscape ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ''}<dimension ref="${dimension}"/>${viewsXml}<sheetFormatPr defaultRowHeight="15"/>${colsBlock}<sheetData>${rowXml}</sheetData>${filterXml}${sheet.landscape ? '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' : ''}</worksheet>`;
 }
 
 function workbookXml(sheets: XlsxSheet[]): string {
@@ -194,7 +237,7 @@ function workbookRelsXml(sheetCount: number): string {
 
 /**
  * Generador XLSX mínimo y determinista (OOXML) con celdas inline string,
- * números, 6 estilos, anchos de columna, paneles congelados y autofiltro.
+ * números, fórmulas con resultado guardado, estilos, anchos de columna, paneles congelados y autofiltro.
  * Sin dependencias de Node: usa fflate para comprimir el ZIP.
  */
 export function buildXlsx(spec: XlsxWorkbookSpec): Uint8Array {

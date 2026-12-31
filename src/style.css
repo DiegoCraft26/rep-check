@@ -1199,3 +1199,381 @@ th[aria-sort='descending'] .sort-icon {
     margin-top: 10px;
   }
 }
+
+/* ---------- Secciones y revisor de CFDI ---------- */
+.vistas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.vistas a {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  color: var(--brand);
+  border: 1px solid transparent;
+}
+
+.vistas a:hover {
+  background: var(--surface);
+  text-decoration: underline;
+}
+
+.vistas a[aria-current='page'] {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.vistas a:focus-visible,
+.vista summary:focus-visible,
+.rv-notas textarea:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+}
+
+.vistas + main {
+  margin-top: 14px;
+}
+
+.vista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.vista[hidden],
+.impresion {
+  display: none;
+}
+
+#vista-revisor h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+#vista-revisor summary {
+  cursor: pointer;
+}
+
+.rv-pasos {
+  margin: 14px 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  max-width: 76ch;
+}
+
+.rv-listas {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-size: 0.88rem;
+}
+
+.rv-listas details p {
+  margin: 4px 0 0;
+  max-width: 76ch;
+}
+
+.rv-listas summary,
+.rv-elegir > summary {
+  color: var(--brand-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  width: fit-content;
+}
+
+.rv-acciones {
+  margin-top: 0;
+  justify-content: flex-start;
+}
+
+.rv-sub {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+}
+
+.rv-rfc {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+#vista-revisor .notice {
+  margin: 12px 0 0;
+}
+
+#vista-revisor .notice ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.link-btn[aria-current='true'] strong::after {
+  content: ' (abierto)';
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rv-elegir {
+  margin-top: 14px;
+  font-size: 0.88rem;
+}
+
+.rv-candidatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 6px 16px;
+  margin: 10px 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.rv-panel {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.tab[aria-pressed='true'] {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  background: var(--surface-2);
+}
+
+.badge.rv-alta {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.badge.rv-media {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.badge.rv-baja {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.rv-grupo {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.rv-grupo > summary {
+  padding: 11px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.rv-grupo > summary::before {
+  content: '▸';
+  color: var(--muted);
+}
+
+.rv-grupo[open] > summary::before {
+  content: '▾';
+}
+
+.rv-grupo > summary:hover {
+  background: var(--surface-2);
+}
+
+.rv-grupo-titulo {
+  font-weight: 700;
+}
+
+.rv-grupo-n {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-grupo-cuerpo {
+  padding: 0 14px 12px;
+  font-size: 0.88rem;
+}
+
+.rv-grupo-cuerpo > p {
+  margin: 8px 0;
+  max-width: 90ch;
+}
+
+.rv-grupo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rv-nota {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  max-width: 100ch;
+}
+
+.rv-bloque h4 {
+  margin: 8px 0 0;
+  color: var(--brand);
+}
+
+#vista-revisor table.data td {
+  overflow-wrap: anywhere;
+  min-width: 78px;
+}
+
+#vista-revisor table.data tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--line);
+}
+
+.rv-notas textarea {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+}
+
+.rv-reglas summary {
+  font-weight: 700;
+  color: var(--brand);
+  padding: 6px 0;
+}
+
+.rv-regla {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.rv-regla p {
+  margin: 4px 0 0;
+}
+
+.rv-previa {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.rv-reporte {
+  max-width: 900px;
+  font-size: 0.9rem;
+}
+
+.rv-reporte > header {
+  border-bottom: 3px solid var(--brand);
+  padding-bottom: 10px;
+}
+
+.rv-reporte > header p {
+  margin: 4px 0 0;
+}
+
+.rv-despacho {
+  font-weight: 700;
+  color: var(--brand);
+  font-size: 1.05rem;
+}
+
+.rv-reporte h3 {
+  margin: 18px 0 6px;
+  color: var(--brand);
+}
+
+.rv-puntos {
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.rv-puntos ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.rv-reporte footer {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+
+.rv-firma {
+  margin-top: 26px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .rv-previa {
+    padding: 14px;
+  }
+  .rv-grupo-n {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .vista[hidden] {
+    display: none !important;
+  }
+  body.imprime-reporte > #app > :not(.impresion) {
+    display: none !important;
+  }
+  body.imprime-reporte .impresion {
+    display: block;
+  }
+  .rv-reporte {
+    max-width: none;
+    font-size: 10pt;
+  }
+  .rv-reporte + .rv-reporte {
+    break-before: page;
+  }
+  .rv-reporte h3,
+  .rv-reporte h4 {
+    break-after: avoid;
+  }
+  .rv-reporte .table-wrap {
+    border: 0;
+    margin-top: 4px;
+  }
+  .rv-reporte table.data {
+    font-size: 8.5pt;
+  }
+  .rv-reporte table.data th,
+  .rv-reporte table.data td {
+    padding: 3px 5px;
+    white-space: normal;
+    min-width: 0 !important;
+  }
+  .rv-reporte table.data td.num {
+    white-space: nowrap;
+  }
+}

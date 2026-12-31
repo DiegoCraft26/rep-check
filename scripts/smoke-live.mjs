@@ -15,6 +15,8 @@ import Ajv from 'ajv';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL = process.env.REP_CHECK_URL || 'https://diegocraft26.github.io/rep-check/';
+/** Sección de la conciliación PPD contra REP. */
+const REP = `${URL}#rep`;
 const schema = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'docs', 'schema-conciliacion-v1.json'), 'utf-8'),
 );
@@ -27,7 +29,7 @@ function check(name, ok, detail = '') {
 }
 
 async function demo(page) {
-  await page.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await page.goto(REP, { waitUntil: 'load', timeout: 60_000 });
   await page.getByTestId('status').waitFor();
   await page.getByTestId('demo-btn').click();
   await page.waitForFunction(
@@ -48,7 +50,7 @@ try {
     if (m.type() === 'error') pageErrors.push(m.text());
   });
 
-  await page.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await page.goto(REP, { waitUntil: 'load', timeout: 60_000 });
   check('título', (await page.title()).includes('rep-check'));
   check('CSP connect-src none', ((await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')) || '').includes("connect-src 'none'"));
   check('manifest local', (await page.locator('link[rel="manifest"]').getAttribute('href')) === './manifest.webmanifest');
@@ -128,7 +130,7 @@ try {
 
   // Privacidad: 0 peticiones al procesar/exportar
   const p2 = await context.newPage();
-  await p2.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await p2.goto(REP, { waitUntil: 'load', timeout: 60_000 });
   await p2.getByTestId('status').waitFor();
   const reqs = [];
   p2.on('request', (r) => reqs.push(r.url()));
@@ -174,7 +176,7 @@ try {
   // 320 px con espaciado de texto WCAG 1.4.12 y reglas abiertas
   const tctx = await browser.newContext({ viewport: { width: 320, height: 640 } });
   const pt = await tctx.newPage();
-  await pt.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await pt.goto(REP, { waitUntil: 'load', timeout: 60_000 });
   await pt.getByTestId('status').waitFor();
   await pt.addStyleTag({
     content:
@@ -188,7 +190,7 @@ try {
   // Lote mixto: archivos no XML se ignoran y se informan
   const fxctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const pf = await fxctx.newPage();
-  await pf.goto(URL, { waitUntil: 'load', timeout: 60_000 });
+  await pf.goto(REP, { waitUntil: 'load', timeout: 60_000 });
   await pf.getByTestId('status').waitFor();
   const factura = fs.readFileSync(path.join(ROOT, 'fixtures/xml/01-pagada-total/factura.xml'), 'utf-8');
   const rep = fs.readFileSync(path.join(ROOT, 'fixtures/xml/01-pagada-total/rep.xml'), 'utf-8');

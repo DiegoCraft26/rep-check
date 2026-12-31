@@ -3,7 +3,12 @@
 [![CI](https://github.com/DiegoCraft26/rep-check/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoCraft26/rep-check/actions/workflows/ci.yml)
 [![GitHub Pages](https://img.shields.io/badge/Pages-online-0f7a52)](https://diegocraft26.github.io/rep-check/)
 
-**Conciliador 100% local en el navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).**
+**Revisor de CFDI por lote para despachos contables, 100% local en el navegador. Incluye la conciliación de facturas PPD contra Complementos de Pago (REP / Pagos 2.0).**
+
+- **Revisor de CFDI:** separa los XML por cliente y en emitidas y recibidas, revisa 20 puntos
+  ([REGLAS-REVISOR.md](REGLAS-REVISOR.md)), cruza la lista 69-B y la metadata que tú cargues, y entrega
+  un Excel y un reporte imprimible por cliente con el nombre del despacho.
+- **Conciliación PPD y REP:** la herramienta original, ahora en su propia sección (`#rep`).
 
 - Sin servidor, sin cuentas y sin subir archivos: los XML se procesan en un **Web Worker** de tu navegador.
 - Motor **determinista**, sin IA en tiempo de ejecución, con aritmética decimal exacta (`decimal.js`); **240 pruebas unitarias** y **39 e2e** en verde.
@@ -12,22 +17,40 @@
 - Demo con **30 casos sintéticos** incluidos en la aplicación (sin descargar nada de la red).
 - Sitio publicado: **https://diegocraft26.github.io/rep-check/** (ver `deploy-url.txt`).
 
-> No uses XML reales en este repositorio ni en el sitio: todos los fixtures son sintéticos
-> (`fixtures/generate.py`). El sitio publicado funciona con datos ficticios.
+> No subas XML reales a este repositorio ni a sus issues: todos los fixtures son sintéticos
+> (`fixtures/generate.py`) y las dos demos usan datos inventados.
 
 ## Contenido
 
 - [Guía rápida](docs/GUIA-RAPIDA.md)
-- [Uso](#uso)
+- [Revisor de CFDI](#revisor-de-cfdi)
+- [Uso de la conciliación](#uso-de-la-conciliación)
 - [Preguntas frecuentes](#preguntas-frecuentes)
 - [Capturas](#capturas)
 - [Privacidad](#privacidad)
 - [Desarrollo](#desarrollo)
 - [Licencia / uso](#licencia--uso)
 
-## Uso
+## Revisor de CFDI
 
-1. Abre **https://diegocraft26.github.io/rep-check/** (o `npm run dev` en local).
+1. Abre el sitio y arrastra carpetas o ZIP con los XML de uno o varios clientes. Lee CFDI 4.0 y 3.3 de
+   ingreso, egreso, pago, nómina y traslado, y acuses de cancelación. Cada carga reemplaza a la anterior.
+2. Confirma los clientes en **Elegir clientes**. Se proponen por el RFC en el nombre de la carpeta o,
+   si no lo hay, por el que más se repite.
+3. Elige el periodo y atiende las alertas. Cada una dice qué pasa, qué hacer y su fuente. **Copiar
+   lista** arma el texto para pedir a cada proveedor lo que falta.
+4. Opcional: arrastra el CSV de la lista 69-B o la metadata (.txt) que descargas del SAT. El sitio no
+   incluye la lista ni consulta al SAT.
+5. En **Reporte para el cliente** escribe el nombre del despacho e imprime o guarda en PDF.
+6. **Excel de todos los clientes** baja encabezados, conceptos, impuestos, pagos, nómina, totales por mes,
+   IVA por flujo, alertas y reglas, con filtros y sumas.
+
+Es apoyo para revisar: no es dictamen ni asesoría fiscal. Lo que no puede saber está en
+[REGLAS-REVISOR.md](REGLAS-REVISOR.md#qué-no-puede-saber).
+
+## Uso de la conciliación
+
+1. Abre **https://diegocraft26.github.io/rep-check/#rep** (o `npm run dev` en local).
 2. Arrastra una **carpeta**, **archivos XML** o un **archivo ZIP con XML** CFDI 4.0
    (facturas Ingreso/Egreso) y Complementos de Pago (Pagos 2.0), o presiona
    **“Cargar demo (30 casos ficticios)”**. El botón **Descargar demo ZIP** genera
@@ -74,8 +97,8 @@ consulta de estatus en el SAT ni constituye asesoría fiscal.
 - **Sí:** CFDI 4.0 factura Ingreso (`I`) y Egreso (`E`, notas de crédito para revisión);
   Complemento de Pago Pagos 2.0 (`P`), cruce por UUID, parcialidades secuenciales, un REP
   con varios pagos o pagando varias facturas, moneda MXN y extranjera con tipo de cambio.
-- **No:** CFDI 3.3, Pagos 1.0, descarga del SAT, consulta de cancelados, nómina, backend,
-  cuentas, cobro o envío de datos.
+- **No:** CFDI 3.3, Pagos 1.0 y nómina (el revisor sí los lee), descarga del SAT, consulta de
+  cancelados, backend, cuentas, cobro o envío de datos.
 
 ## Preguntas frecuentes
 

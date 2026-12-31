@@ -55,7 +55,7 @@ async function main() {
 
     async function loadPage({ viewport, colorScheme = 'light' }) {
       const page = await browser.newPage({ viewport, colorScheme, deviceScaleFactor: 1 });
-      await page.goto(URL, { waitUntil: 'load' });
+      await page.goto(`${URL}#rep`, { waitUntil: 'load' });
       await page.getByTestId('demo-btn').click();
       await page.waitForFunction(
         () => document.querySelector('[data-testid="status"]')?.textContent?.includes('Listo:'),

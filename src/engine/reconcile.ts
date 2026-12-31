@@ -75,13 +75,19 @@ function problemaRfc(pay: PaymentDoc, inv: Invoice): string | null {
 export interface ProcessOptions {
   /** Marca de tiempo para elapsedMs (inyectable en pruebas). */
   now?: () => number;
+  /**
+   * Se llama una vez por archivo con el documento ya interpretado (null si no se pudo leer) y
+   * el motivo por el que la conciliación lo rechaza, si lo hay. Devolver true indica que otro
+   * módulo ya lo atiende (nómina, traslado, acuse): entonces no se reporta como error aquí.
+   */
+  onArchivo?: (archivo: string, doc: any | null, error: string | null) => boolean | void;
 }
 
 /**
  * Motor determinista: parsea CFDI 4.0 / REP Pagos 2.0, cruza por UUID y aplica las 12 reglas.
  * No usa red, IA, reloj ni aleatoriedad en la lógica de negocio.
  */
-export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {}): ReconcileResult {
+export function processXmlFiles(files: InputFile[], options: ProcessOptions = {}): ReconcileResult {
   const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -112,6 +118,7 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
         message: f.error.message,
       };
       fileErrors.push(fileError);
+      options.onArchivo?.(f.name, null, f.error.message);
       pushAlert({
         ruleId: f.error.ruleId,
         code,
@@ -135,8 +142,17 @@ export function processXmlFiles(files: InputFile[], _options: ProcessOptions = {
       continue;
     }
     filesProcessed += 1;
-    const parsed = parseXmlFile(f.name, f.text);
+    let documento: any = null;
+    const parsed = parseXmlFile(f.name, f.text, (doc) => {
+      documento = doc;
+    });
+    const atendido = options.onArchivo?.(
+      f.name,
+      documento,
+      parsed.kind === 'error' ? parsed.error.message : null,
+    );
     if (parsed.kind === 'error') {
+      if (atendido === true) continue;
       const err = parsed.error;
       const fileError: FileError = {
         file: err.file,

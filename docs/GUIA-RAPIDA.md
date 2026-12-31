@@ -12,6 +12,10 @@ CFDI 4.0 PPD contra Complementos de Pago / REP). Guía completa de reglas en
 No necesitas cuenta, instalar nada ni subir archivos: todo el procesamiento ocurre en
 tu navegador.
 
+El sitio abre en **Revisor de CFDI**; sus pasos están en el
+[README](../README.md#revisor-de-cfdi) y en la página «Qué es y cómo se usa». Lo que sigue es para la sección
+**Conciliación PPD y REP**.
+
 ## 2. Cargar tus comprobantes
 
 Tienes cuatro formas de cargar información:

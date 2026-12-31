@@ -1,7 +1,7 @@
 {
-  "name": "rep-check — Conciliador CFDI 4.0 PPD vs Complementos de Pago",
+  "name": "rep-check: revisor de CFDI por lote",
   "short_name": "rep-check",
-  "description": "Conciliador 100% local en navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0).",
+  "description": "Revisor gratuito de CFDI por lote para contadores: alertas, totales, Excel y reporte por cliente, sin subir archivos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

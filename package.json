@@ -1,9 +1,9 @@
 {
   "name": "rep-check",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Conciliador 100% local en navegador de facturas CFDI 4.0 PPD contra Complementos de Pago (REP / Pagos 2.0)",
+  "description": "Revisor de CFDI por lote y conciliador PPD contra REP, 100% local en el navegador",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

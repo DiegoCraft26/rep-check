@@ -69,6 +69,21 @@ Documento vivo. Se actualiza en cada ronda de mejora.
     No hay cancelación explícita de un procesamiento en curso (solo se ignora el
     resultado de una ejecución anterior).
 
+## Revisor de CFDI
+
+- **Vigencia:** no consulta al SAT. Una factura cancelada se ve vigente si no cargas la metadata.
+- **Formatos sin comparar con un archivo real del SAT:** la metadata (`.txt`), el acuse de cancelación y
+  el CSV de la lista 69-B. Se leen por el nombre de sus columnas; si el SAT los cambia, el archivo puede
+  no reconocerse y el sitio lo dice.
+- **Clientes propuestos:** si las carpetas no traen el RFC, se elige el que más se repite. Un proveedor muy
+  frecuente puede salir propuesto: se corrige en «Elegir clientes».
+- **Cada carga reemplaza a la anterior.** Para juntar meses o clientes, arrastra todo en la misma carga.
+- **IVA por flujo e ISR de RESICO:** estimaciones. Una PUE pagada en otro mes queda en el mes de su fecha.
+- **Impuestos locales, IEPS retenido y complementos distintos de pagos, nómina e impuestos locales:** se
+  suman o se ignoran, pero no se revisan.
+- **Navegador:** las pruebas e2e del revisor (`e2e/revisor.spec.ts`) no se corrieron en la máquina donde se
+  escribieron, porque no se pudo descargar Chromium. Falta correrlas antes de publicar.
+
 ## Privacidad / seguridad
 
 19. **GitHub Pages** registra las peticiones estáticas de carga inicial (HTML/JS/CSS,
@@ -101,7 +116,7 @@ Documento vivo. Se actualiza en cada ronda de mejora.
 
 26. **Archivos `.zip`:** solo se procesan entradas con extensión `.xml` (sin distinguir
     mayúsculas); los demás archivos del ZIP se ignoran. No hay ZIP recursivo ni ZIP
-    cifrados (se reportan como `R01:ZIP_INVALIDO`). Límites: 50 MB comprimidos, 100 MB
+    cifrados (se reportan como `R01:ZIP_INVALIDO`). Límites: 120 MB comprimidos, 300 MB
     descomprimidos totales, 5 MB por archivo y 20,000 entradas; lo que exceda el límite
     se omite con el error `R01:ZIP_LIMITE`. Un comprimido dentro del ZIP no se abre
     (`R01:ZIP_ANIDADO`). Solo se soportan métodos de compresión
