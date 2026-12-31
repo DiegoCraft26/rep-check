@@ -1,6 +1,6 @@
 import type { RuleInfo } from './types';
 
-export const RULES_VERSION = '1.1.0';
+export const RULES_VERSION = '1.2.0';
 
 /**
  * Las 12 reglas SAT que aplica el motor determinista.
@@ -37,7 +37,7 @@ export const RULES: RuleInfo[] = [
     severity: 'error',
     source: 'Anexo 20 CFDI 4.0; Guía de llenado Complemento de Pago 2.0',
     description:
-      'El receptor de la factura debe emitir el REP (Emisor.Rfc del REP = Receptor.Rfc de la factura) y el emisor de la factura debe recibirlo (Receptor.Rfc del REP = Emisor.Rfc de la factura).',
+      'El REP lo emite quien recibe el pago: Emisor.Rfc y Receptor.Rfc del REP deben ser los mismos que los de la factura. Si uno cambia puede ser factoraje o cobro por un tercero: se marca para revisión.',
   },
   {
     id: 'R05',
@@ -85,7 +85,7 @@ export const RULES: RuleInfo[] = [
     severity: 'error',
     source: 'Guía de llenado del complemento para recepción de pagos 2.0 (SAT), Totales.MontoTotalPagos, Pago.Monto, DoctoRelacionado.ImpPagado/EquivalenciaDR',
     description:
-      'Totales.MontoTotalPagos debe igualar la suma de Pago.Monto, y cada Pago.Monto debe igualar la suma de ImpPagado de sus DoctoRelacionado convertidos a la moneda del pago: factor 1 si MonedaDR = MonedaP y división ImpPagado / EquivalenciaDR si difieren, con tolerancia de 0.01.',
+      'Totales.MontoTotalPagos (en MXN) debe igualar la suma de Pago.Monto por TipoCambioP. La suma de ImpPagado, dividida entre EquivalenciaDR si la moneda difiere, no debe exceder Pago.Monto con los límites de la guía; si sobra monto sin aplicar se avisa. Los impuestos del documento relacionado se comparan con la parte proporcional de los de la factura.',
   },
   {
     id: 'R11',

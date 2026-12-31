@@ -1,8 +1,10 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { parseAmount } from './decimal';
 import type {
+  CfdiRelacion,
   DoctoRelacionado,
   FileError,
+  ImpuestoItem,
   Invoice,
   PagoItem,
   PaymentDoc,
@@ -42,7 +44,13 @@ function attr(node: any, key: string): string {
   if (!node || typeof node !== 'object') return '';
   const v = node[`@_${key}`];
   if (v === undefined || v === null) return '';
-  return String(v).trim();
+  // El parser no resuelve referencias numéricas (&#209; = Ñ), válidas en RFC y nombres.
+  return String(v)
+    .replace(/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));/gi, (todo, hex, dec) => {
+      const cp = hex ? parseInt(hex, 16) : Number(dec);
+      return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : todo;
+    })
+    .trim();
 }
 
 function validFecha(raw: string): boolean {
@@ -68,23 +76,22 @@ function errorResult(
   };
 }
 
-function findComplemento(root: any): { timbre: any; pagos: any } {
-  let timbre: any = null;
-  let pagos: any = null;
+function findComplemento(root: any): { timbres: any[]; pagos: any[] } {
+  const timbres: any[] = [];
+  const pagos: any[] = [];
   for (const comp of arr(root.Complemento)) {
     if (!comp || typeof comp !== 'object') continue;
-    const t = arr(comp.TimbreFiscalDigital)[0];
-    if (t) timbre = t;
-    const p = arr(comp.Pagos)[0];
-    if (p) pagos = p;
+    timbres.push(...arr(comp.TimbreFiscalDigital).filter(Boolean));
+    pagos.push(...arr(comp.Pagos).filter(Boolean));
   }
-  return { timbre, pagos };
+  return { timbres, pagos };
 }
 
 function checkTimbre(
   file: string,
-  timbre: any,
+  timbres: any[],
 ): { uuid: string } | ParseResult {
+  const timbre = timbres[0];
   if (!timbre) {
     return errorResult(
       file,
@@ -102,18 +109,52 @@ function checkTimbre(
       'El TimbreFiscalDigital no tiene un atributo UUID con formato válido.',
     );
   }
+  if (timbres.some((t) => attr(t, 'UUID').toUpperCase() !== uuid.toUpperCase())) {
+    return errorResult(
+      file,
+      'R01',
+      'UUID_INVALIDO',
+      'El comprobante trae más de un TimbreFiscalDigital con UUID distinto; no se sabe cuál es el folio fiscal.',
+    );
+  }
   return { uuid: uuid.toUpperCase() };
 }
 
-function parseRelacionados(root: any): string[] {
-  const out: string[] = [];
+function parseRelaciones(root: any): CfdiRelacion[] {
+  const out: CfdiRelacion[] = [];
   for (const rel of arr(root.CfdiRelacionados)) {
     if (!rel || typeof rel !== 'object') continue;
-    for (const item of arr(rel.CfdiRelacionado)) {
-      const uuid = attr(item, 'UUID').toUpperCase();
-      if (uuid) out.push(uuid);
-    }
+    const uuids = arr(rel.CfdiRelacionado)
+      .map((item) => attr(item, 'UUID').toUpperCase())
+      .filter(Boolean);
+    if (uuids.length > 0) out.push({ tipo: attr(rel, 'TipoRelacion'), uuids });
   }
+  return out;
+}
+
+/**
+ * Lee impuestos de `cfdi:Impuestos` (sufijo '') o de `pago20:ImpuestosDR` (sufijo 'DR').
+ * Solo los que tienen importe: los exentos no lo llevan.
+ */
+function parseImpuestos(node: any, sufijo: '' | 'DR'): ImpuestoItem[] {
+  const out: ImpuestoItem[] = [];
+  const read = (clase: 'T' | 'R', grupo: string, hijo: string) => {
+    for (const g of arr(node?.[`${grupo}${sufijo}`])) {
+      for (const it of arr(g?.[`${hijo}${sufijo}`])) {
+        const importe = attr(it, `Importe${sufijo}`);
+        if (parseAmount(importe) === null) continue;
+        out.push({
+          clase,
+          impuesto: attr(it, `Impuesto${sufijo}`),
+          tipoFactor: attr(it, `TipoFactor${sufijo}`),
+          tasa: attr(it, `TasaOCuota${sufijo}`),
+          importe,
+        });
+      }
+    }
+  };
+  read('T', 'Traslados', 'Traslado');
+  read('R', 'Retenciones', 'Retencion');
   return out;
 }
 
@@ -147,8 +188,10 @@ function parseInvoice(file: string, root: any, timbreInfo: { uuid: string }): Pa
   if (!receptorRfc) missing.push('Receptor.Rfc');
   if (!receptorNombre) missing.push('Receptor.Nombre');
   if (!metodoPago) missing.push('MetodoPago');
+  else if (metodoPago !== 'PPD' && metodoPago !== 'PUE') missing.push('MetodoPago(PPD o PUE)');
   if (parseAmount(subtotal) === null) missing.push('SubTotal(numérico)');
   if (parseAmount(total) === null) missing.push('Total(numérico)');
+  else if (parseAmount(total)!.lt(0)) missing.push('Total(>= 0)');
   if (iva && parseAmount(iva) === null) missing.push('Impuestos.TotalImpuestosTrasladados(numérico)');
   const tipoCambioRaw = attr(root, 'TipoCambio');
   if (tipoCambioRaw && parseAmount(tipoCambioRaw) === null) missing.push('TipoCambio(numérico)');
@@ -164,6 +207,7 @@ function parseInvoice(file: string, root: any, timbreInfo: { uuid: string }): Pa
 
   if (!iva) iva = '0.00';
 
+  const relaciones = parseRelaciones(root);
   const invoice: Invoice = {
     file,
     uuid: timbreInfo.uuid,
@@ -183,7 +227,9 @@ function parseInvoice(file: string, root: any, timbreInfo: { uuid: string }): Pa
     receptorNombre,
     serie: attr(root, 'Serie'),
     folio: attr(root, 'Folio'),
-    relatedUuids: parseRelacionados(root),
+    relatedUuids: relaciones.flatMap((r) => r.uuids),
+    relaciones,
+    impuestos: parseImpuestos(impuestos, ''),
   };
   return { kind: 'invoice', invoice };
 }
@@ -201,13 +247,16 @@ function parseDocto(node: any): DoctoRelacionado | string {
   if (!idDocumento) missing.push('IdDocumento');
   else if (!UUID_RE.test(idDocumento)) missing.push('IdDocumento(UUID inválido)');
   if (!monedaDR) missing.push('MonedaDR');
+  else if (monedaDR === 'XXX') missing.push('MonedaDR(distinta de XXX)');
   if (!equivalenciaDR) missing.push('EquivalenciaDR');
   if (!numRaw) missing.push('NumParcialidad');
   if (!saldoAnt) missing.push('ImpSaldoAnt');
   if (!pagado) missing.push('ImpPagado');
   if (!insoluto) missing.push('ImpSaldoInsoluto');
   if (saldoAnt && parseAmount(saldoAnt) === null) missing.push('ImpSaldoAnt(numérico)');
+  else if (saldoAnt && parseAmount(saldoAnt)!.lte(0)) missing.push('ImpSaldoAnt(> 0)');
   if (pagado && parseAmount(pagado) === null) missing.push('ImpPagado(numérico)');
+  else if (pagado && parseAmount(pagado)!.lte(0)) missing.push('ImpPagado(> 0)');
   if (insoluto && parseAmount(insoluto) === null) missing.push('ImpSaldoInsoluto(numérico)');
   if (equivalenciaDR && parseAmount(equivalenciaDR) === null) missing.push('EquivalenciaDR(numérico)');
   else if (equivalenciaDR && parseAmount(equivalenciaDR)!.lte(0)) {
@@ -228,6 +277,7 @@ function parseDocto(node: any): DoctoRelacionado | string {
     impPagado: pagado,
     impSaldoInsoluto: insoluto,
     objetoImpDR: attr(node, 'ObjetoImpDR'),
+    impuestosDR: arr(node.ImpuestosDR).flatMap((n) => parseImpuestos(n, 'DR')),
   };
 }
 
@@ -243,8 +293,10 @@ function parsePago(node: any): PagoItem | string {
   else if (!validFecha(fechaPago)) missing.push('FechaPago(formato AAAA-MM-DDThh:mm:ss)');
   if (!formaDePago) missing.push('FormaDePagoP');
   if (!monedaP) missing.push('MonedaP');
+  else if (monedaP === 'XXX') missing.push('MonedaP(distinta de XXX)');
   if (!monto) missing.push('Monto');
   if (monto && parseAmount(monto) === null) missing.push('Monto(numérico)');
+  else if (monto && parseAmount(monto)!.lte(0)) missing.push('Monto(> 0)');
   if (tipoCambioP && parseAmount(tipoCambioP) === null) missing.push('TipoCambioP(numérico)');
   if (!tipoCambioP) tipoCambioP = '';
   const doctosRaw = arr(node.DoctoRelacionado);
@@ -296,13 +348,22 @@ function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): Pa
     );
   }
 
-  const { pagos: pagosNode } = findComplemento(root);
+  const { pagos: pagosNodes } = findComplemento(root);
+  const pagosNode = pagosNodes[0];
   if (!pagosNode) {
     return errorResult(
       file,
       'R03',
       'SIN_COMPLEMENTO_PAGOS',
       'El CFDI tipo P no contiene el complemento Pagos 2.0.',
+    );
+  }
+  if (pagosNodes.length > 1) {
+    return errorResult(
+      file,
+      'R03',
+      'REP_INCOMPLETO',
+      `El CFDI trae ${pagosNodes.length} complementos Pagos y la guía del SAT solo permite uno; no se sabe cuál aplicar.`,
     );
   }
   const pagosVersion = attr(pagosNode, 'Version');
@@ -354,6 +415,7 @@ function parsePayment(file: string, root: any, timbreInfo: { uuid: string }): Pa
     folio: attr(root, 'Folio'),
     montoTotalPagos,
     hasTotales,
+    relaciones: parseRelaciones(root),
     pagos,
   };
   return { kind: 'payment', payment };
@@ -425,8 +487,8 @@ export function parseXmlFile(file: string, xml: string): ParseResult {
     return errorResult(file, 'R01', 'CAMPOS_FALTANTES', 'Falta el atributo TipoDeComprobante.');
   }
 
-  const { timbre } = findComplemento(root);
-  const timbreInfo = checkTimbre(file, timbre);
+  const { timbres } = findComplemento(root);
+  const timbreInfo = checkTimbre(file, timbres);
   if ('kind' in timbreInfo) return timbreInfo;
 
   if (tipo === 'I' || tipo === 'E') return parseInvoice(file, root, timbreInfo);

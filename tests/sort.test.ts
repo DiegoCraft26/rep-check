@@ -23,6 +23,8 @@ function makeInv(over: Partial<InvoiceResult> & { uuid: string }): InvoiceResult
     serie: 'A',
     folio: '1',
     relatedUuids: [],
+    relaciones: [],
+    impuestos: [],
     status: 'PAGADA',
     pagado: '116.00',
     saldo: '0.00',

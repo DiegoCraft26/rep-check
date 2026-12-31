@@ -1,5 +1,19 @@
 # Changelog — rep-check
 
+## Reglas 1.2.0 — Auditoría contra la guía y la matriz del SAT (2026-12-31)
+
+- **R04 estaba invertida:** exigía que el REP lo emitiera el cliente. Lo emite quien cobra.
+- **R10:** `MontoTotalPagos` se compara en MXN; se usan los límites de la guía entre divisas;
+  el monto sin aplicar se avisa aparte y se cruzan los impuestos del REP con la factura.
+- **Falsos “todo bien” cerrados:** importes negativos, equivalencia 1.009, UUID repetido con
+  otro contenido, REP y facturas sustituidos, anticipos, dos complementos Pagos,
+  `MetodoPago` inválido, PPD con forma de pago distinta de 99, divisa con tipo de cambio 1,
+  archivos rechazados que mencionan una factura, comprimidos sin
+  abrir y XML que no están en UTF-8.
+- **Excel:** `EquivalenciaDR` y `TipoCambioP` se exportan completos (antes a 2 decimales).
+- **Fixtures:** RFC, impuestos y totales corregidos según la guía; mismos resultados esperados.
+- **Pendiente:** e2e y cifras de `STATUS.json`/`METRICS.md` no se actualizaron en esta ronda.
+
 ## Ronda 117 — Cierre final (2026-12-30, >=18:25 CST)
 
 - **Estado:** objetivo cumplido y verificado; MVP completo desplegado en GitHub

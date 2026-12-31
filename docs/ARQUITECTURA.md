@@ -125,7 +125,7 @@ reglas tengan casos esperados en el manifest.
 |---|---|---|
 | `decimal.ts` | Configuración Decimal, tolerancia, parseo y formato | `decimal.test.ts` |
 | `types.ts` | Contratos de dominio (factura, pago, alerta, resultado) | (tipos) |
-| `rules.ts` | Metadatos de las 12 reglas y versión 1.1.0 | `engine.test.ts`, `rules-doc.test.ts` |
+| `rules.ts` | Metadatos de las 12 reglas y versión 1.2.0 | `engine.test.ts`, `rules-doc.test.ts` |
 | `parser.ts` | Parseo y validación CFDI/REP | `parser.test.ts`, `parser-robustness.test.ts`, `edge-cases.test.ts`, `fuzz.test.ts` |
 | `zip.ts` | Expansión segura de `.zip` en memoria (solo XML, límites, `R01:ZIP_*`) | `zip.test.ts` |
 | `demoZip.ts` | ZIP determinista con los 65 XML sintéticos de la demo | `demoZip.test.ts` |

@@ -76,7 +76,7 @@ describe('soporte de archivos ZIP', () => {
     const porArchivo = expandZip('z.zip', big, { maxFileBytes: 10 });
     const limite = porArchivo.find((f) => f.error);
     expect(limite?.error?.code).toBe('R01:ZIP_LIMITE');
-    expect(limite?.error?.severity).toBe('warn');
+    expect(limite?.error?.severity).toBe('error');
     expect(porArchivo.some((f) => f.name === 'z.zip/chico.xml')).toBe(true);
     expect(porArchivo.some((f) => f.name === 'z.zip/grande.xml')).toBe(false);
 

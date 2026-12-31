@@ -213,7 +213,7 @@
     },
     {
       "id": "09-rfc-mismatch",
-      "description": "REP emitido por un RFC distinto al receptor de la factura.",
+      "description": "REP emitido por un RFC distinto al emisor de la factura.",
       "files": [
         "09-rfc-mismatch/factura.xml",
         "09-rfc-mismatch/rep.xml"
@@ -311,7 +311,7 @@
     },
     {
       "id": "13-rep-totales-mal",
-      "description": "MontoTotalPagos del complemento no coincide con la suma de Pago.Monto.",
+      "description": "MontoTotalPagos del complemento no coincide con la suma de Pago.Monto en MXN.",
       "files": [
         "13-rep-totales-mal/factura.xml",
         "13-rep-totales-mal/rep.xml"

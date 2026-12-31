@@ -64,7 +64,9 @@ export interface RepSpec {
 }
 
 export function makeRepXml(spec: RepSpec): string {
-  const fecha = spec.fecha ?? '2026-01-15T12:05:00';
+  // El REP no puede emitirse antes que el último pago que ampara.
+  const ultimoPago = spec.pagos.map((p) => p.fechaPago).sort().at(-1) ?? '';
+  const fecha = spec.fecha ?? (ultimoPago > '2026-01-15T12:05:00' ? ultimoPago : '2026-01-15T12:05:00');
   const pagosXml = spec.pagos
     .map((pago) => {
       const monto =
@@ -86,15 +88,19 @@ export function makeRepXml(spec: RepSpec): string {
       : spec.pagos.reduce(
           (acc, p) =>
             acc +
-            (p.montoCents !== undefined
-              ? p.montoCents
-              : p.doctos.reduce((a, d) => a + d.pagadoCents, 0)),
+            // MontoTotalPagos va en MXN: Monto × TipoCambioP.
+            Math.round(
+              Number(p.tipoCambioP ?? '1') *
+                (p.montoCents !== undefined
+                  ? p.montoCents
+                  : p.doctos.reduce((a, d) => a + d.pagadoCents, 0)),
+            ),
           0,
         );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" Version="4.0" Serie="${spec.serie ?? 'P'}" Folio="${spec.folio ?? '1'}" Fecha="${fecha}" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
-<cfdi:Emisor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" RegimenFiscal="603"/>
-<cfdi:Receptor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="CP01"/>
+<cfdi:Emisor Rfc="AAA010101AAA" Nombre="EMISORA PRUEBA" RegimenFiscal="601"/>
+<cfdi:Receptor Rfc="BBB010101BBB" Nombre="RECEPTOR PRUEBA" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="603" UsoCFDI="CP01"/>
 <cfdi:Conceptos/>
 <cfdi:Complemento>
 <pago20:Pagos xmlns:pago20="http://www.sat.gob.mx/Pagos20" Version="2.0">

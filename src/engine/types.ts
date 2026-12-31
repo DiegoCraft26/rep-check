@@ -22,6 +22,21 @@ export type InvoiceStatus =
   | 'EXCEDIDA'
   | 'REVISAR';
 
+/** Bloque CfdiRelacionados: tipo de relación (c_TipoRelacion) y UUID en mayúsculas. */
+export interface CfdiRelacion {
+  tipo: string;
+  uuids: string[];
+}
+
+/** Impuesto trasladado ('T') o retenido ('R') de la factura o de un DoctoRelacionado. */
+export interface ImpuestoItem {
+  clase: 'T' | 'R';
+  impuesto: string;
+  tipoFactor: string;
+  tasa: string;
+  importe: string;
+}
+
 export interface Invoice {
   file: string;
   uuid: string;
@@ -42,6 +57,8 @@ export interface Invoice {
   serie: string;
   folio: string;
   relatedUuids: string[];
+  relaciones: CfdiRelacion[];
+  impuestos: ImpuestoItem[];
 }
 
 export interface DoctoRelacionado {
@@ -54,6 +71,7 @@ export interface DoctoRelacionado {
   impPagado: string;
   impSaldoInsoluto: string;
   objetoImpDR: string;
+  impuestosDR: ImpuestoItem[];
 }
 
 export interface PagoItem {
@@ -78,6 +96,7 @@ export interface PaymentDoc {
   folio: string;
   montoTotalPagos: string;
   hasTotales: boolean;
+  relaciones: CfdiRelacion[];
   pagos: PagoItem[];
 }
 

@@ -1,4 +1,5 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { unzipSync } from 'fflate';
+import { decodeXmlBytes } from './decode';
 import { isXmlFileName, MAX_FILE_BYTES } from './parser';
 import type { InputFile, RuleId, Severity } from './types';
 
@@ -57,12 +58,16 @@ export function expandZip(
   let skipped = 0;
   let totalUncompressed = 0;
   let totalEntries = 0;
+  let anidados = 0;
   let extracted: Record<string, Uint8Array>;
   try {
     extracted = unzipSync(data, {
       filter: (file) => {
         totalEntries += 1;
         const lower = file.name.toLowerCase();
+        // Metadatos de macOS (__MACOSX/._x.xml): no son CFDI.
+        if (lower.startsWith('__macosx/')) return false;
+        if (/\.(zip|rar|7z)$/.test(lower)) anidados += 1;
         if (lower.endsWith('/') || !isXmlFileName(lower)) return false;
         if (totalEntries > lim.maxEntries || xmlEntries >= lim.maxEntries) {
           skipped += 1;
@@ -93,29 +98,41 @@ export function expandZip(
   const out: InputFile[] = [];
   const names = Object.keys(extracted).sort((a, b) => a.localeCompare(b));
   for (const name of names) {
-    try {
-      const text = strFromU8(extracted[name]);
-      out.push({ name: `${zipName}/${name}`, text });
-    } catch (err: any) {
-      out.push(
-        zipError(
-          `${zipName}/${name}`,
-          'ZIP_INVALIDO',
-          `No se pudo decodificar ${name} dentro de ${zipName}: ${err?.message ?? 'error'}.`,
-        ),
-      );
-    }
+    const decoded = decodeXmlBytes(extracted[name]);
+    out.push(
+      decoded.ok
+        ? { name: `${zipName}/${name}`, text: decoded.text }
+        : zipError(`${zipName}/${name}`, 'CODIFICACION', decoded.message),
+    );
+  }
+  // unzipSync indexa por nombre: dos entradas con la misma ruta dejan solo la última.
+  if (names.length < xmlEntries) {
+    out.push(
+      zipError(
+        zipName,
+        'ZIP_REPETIDOS',
+        `El ZIP ${zipName} trae ${xmlEntries - names.length} XML con la misma ruta que otro y solo se leyó uno; descomprímelo en carpetas distintas y vuelve a cargar.`,
+      ),
+    );
+  }
+  if (anidados > 0) {
+    out.push(
+      zipError(
+        zipName,
+        'ZIP_ANIDADO',
+        `El ZIP ${zipName} contiene ${anidados} archivo(s) comprimido(s) adentro que no se abrieron; extráelos y vuelve a cargar.`,
+      ),
+    );
   }
   if (skipped > 0) {
     out.push(
       zipError(
         zipName,
         'ZIP_LIMITE',
-        `El ZIP ${zipName} contiene ${skipped} entrada(s) XML omitida(s) por exceder los límites (${lim.maxEntries} archivos, ${lim.maxFileBytes} bytes por archivo o ${lim.maxTotalUncompressedBytes} bytes en total).`,
-        'warn',
+        `El ZIP ${zipName} contiene ${skipped} entrada(s) XML omitida(s) por exceder los límites (${lim.maxEntries} archivos, ${lim.maxFileBytes} bytes por archivo o ${lim.maxTotalUncompressedBytes} bytes en total). La conciliación está incompleta: divide el ZIP.`,
       ),
     );
-  } else if (xmlEntries === 0) {
+  } else if (xmlEntries === 0 && anidados === 0) {
     out.push(
       zipError(
         zipName,

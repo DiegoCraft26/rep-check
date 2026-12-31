@@ -12,7 +12,7 @@ credenciales ni secretos**. Si el reporte requiere discreción, indica solo la
 naturaleza del problema y un canal de contacto.
 
 Versiones soportadas: la rama `main` y el sitio publicado en
-https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.1.0`).
+https://diegocraft26.github.io/rep-check/ (versión `1.0.x`, reglas `1.2.0`).
 
 ## Modelo de amenazas y límites de confianza
 

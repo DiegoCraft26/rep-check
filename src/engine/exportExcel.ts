@@ -194,7 +194,8 @@ export function buildSheets(result: ReconcileResult): XlsxSheet[] {
   for (const pay of result.payments) {
     const repCodes = [...new Set(alertsByFile.get(pay.file) ?? [])].sort();
     for (const pago of pay.pagos) {
-      const impSum = sumMoney(pago.doctos.map((d) => d.impPagado));
+      // ImpPagado va en MonedaDR: no se suman monedas distintas.
+      const unaMoneda = new Set(pago.doctos.map((d) => d.monedaDR)).size === 1;
       pagoRows.push({ moneda: pago.monedaP, monto: pago.monto });
       rows2.push([
         text(pay.file),
@@ -203,11 +204,13 @@ export function buildSheets(result: ReconcileResult): XlsxSheet[] {
         text(pago.fechaPago),
         text(pago.formaDePago),
         text(pago.monedaP),
-        moneyCell(pago.tipoCambioP || '0'),
+        text(pago.tipoCambioP),
         moneyCell(pago.monto),
         { value: pago.doctos.length },
         text(pago.doctos.map((d) => d.idDocumento).join('; ')),
-        moneyCell(impSum),
+        unaMoneda
+          ? moneyCell(sumMoney(pago.doctos.map((d) => d.impPagado)))
+          : text('varias monedas'),
         text(repCodes.join('; ')),
       ]);
     }
@@ -257,7 +260,7 @@ export function buildSheets(result: ReconcileResult): XlsxSheet[] {
           text(d.idDocumento),
           text(d.folio),
           text(d.monedaDR),
-          moneyCell(d.equivalenciaDR),
+          text(d.equivalenciaDR),
           { value: d.numParcialidad },
           moneyCell(d.impSaldoAnt),
           moneyCell(d.impPagado),

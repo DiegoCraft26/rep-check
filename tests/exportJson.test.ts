@@ -19,7 +19,7 @@ describe('exportación JSON de resultados', () => {
     const parsed = JSON.parse(buildJsonExport(allResult));
     expect(parsed.schema).toBe(JSON_SCHEMA);
     expect(parsed.app).toBe('rep-check');
-    expect(parsed.rulesVersion).toBe('1.1.0');
+    expect(parsed.rulesVersion).toBe('1.2.0');
     expect(parsed.filesProcessed).toBe(65);
     expect(parsed.summary).toEqual(allResult.summary);
     expect(parsed.invoices).toHaveLength(30);

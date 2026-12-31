@@ -79,7 +79,7 @@ describe('frontera de la tolerancia de redondeo (0.01)', () => {
     ]);
   });
 
-  it('R10: diferencia de 0.01 en Pago.Monto contra la conversión se tolera; 0.02 se reporta', () => {
+  it('R10: Pago.Monto dentro del margen de variación del SAT se acepta; fuera se reporta', () => {
     const factura = readFixtureFile('25-moneda-usd-pago-mxn', 'factura.xml');
     const baseRep = readFixtureFile('25-moneda-usd-pago-mxn', 'rep.xml');
     const withMonto = (monto: string) =>
@@ -87,19 +87,24 @@ describe('frontera de la tolerancia de redondeo (0.01)', () => {
         .replace('Monto="17500.00"', `Monto="${monto}"`)
         .replace('MontoTotalPagos="17500.00"', `MontoTotalPagos="${monto}"`);
 
-    const ok = processXmlFiles([
-      { name: 'factura.xml', text: factura },
-      { name: 'rep.xml', text: withMonto('17500.01') },
-    ]);
-    expect(ok.alerts).toHaveLength(0);
-    expect(ok.invoices[0].status).toBe('PAGADA');
+    const run = (monto: string) =>
+      processXmlFiles([
+        { name: 'factura.xml', text: factura },
+        { name: 'rep.xml', text: withMonto(monto) },
+      ]);
 
-    const bad = processXmlFiles([
-      { name: 'factura.xml', text: factura },
-      { name: 'rep.xml', text: withMonto('17500.02') },
-    ]);
-    expect(bad.alerts.map((a) => a.code)).toEqual(['R10:TOTALES_INCONSISTENTES']);
-    expect(bad.invoices[0].status).toBe('REVISAR');
+    // ImpPagado 1000.00 y EquivalenciaDR 0.0571428571: límites 17499.91 y 17500.10.
+    for (const monto of ['17499.91', '17500.01', '17500.10']) {
+      const ok = run(monto);
+      expect(ok.alerts, monto).toHaveLength(0);
+      expect(ok.invoices[0].status).toBe('PAGADA');
+    }
+    const menor = run('17499.90');
+    expect(menor.alerts.map((a) => a.code)).toEqual(['R10:TOTALES_INCONSISTENTES']);
+    expect(menor.invoices[0].status).toBe('REVISAR');
+    const mayor = run('17500.12');
+    expect(mayor.alerts.map((a) => a.code)).toEqual(['R10:MONTO_SIN_APLICAR']);
+    expect(mayor.invoices[0].status).toBe('REVISAR');
   });
 
   it('un pago 0.01 menor que el total se tolera como PAGADA con saldo 0.01', () => {
